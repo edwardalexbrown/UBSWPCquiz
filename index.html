@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>UBSWPC Mastermind</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+</head>
+<body class="theme-maroon">
+  <!-- Reusable Official University of Bristol Heraldic Crest Line Vector Definition -->
+  <svg style="display: none;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <g id="bristolCrestSymbol">
+        <!-- OUTER SHIELD -->
+        <!-- Outer contour -->
+        <path d="M 36 24 L 164 24 L 164 116 C 164 158 128 184 100 190 C 72 184 36 158 36 116 Z" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Inner contour -->
+        <path d="M 41 29 L 159 29 L 159 115 C 159 153 126 177 100 183 C 74 177 41 153 41 115 Z" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- STEPPED CROSS OUTLINE -->
+        <path d="M 82 29 L 118 29 L 118 64 L 142 64 L 142 80 L 159 80 L 159 115 L 142 115 L 142 132 L 118 132 L 118 179 C 112 181.5 106 182.8 100 183 C 94 182.8 88 181.5 82 179 L 82 132 L 58 132 L 58 115 L 41 115 L 41 80 L 58 80 L 58 64 L 82 64 Z" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- 1. TOP CHARGE: RADIANT SUN -->
+        <circle cx="100" cy="46" r="8.5" stroke-width="1.6"/>
+        <circle cx="97.2" cy="44.5" r="0.8" fill="currentColor" stroke="none"/>
+        <circle cx="102.8" cy="44.5" r="0.8" fill="currentColor" stroke="none"/>
+        <path d="M 100 45 L 100 47.2" stroke-width="0.8"/>
+        <path d="M 97.5 48.8 Q 100 50.4 102.5 48.8" stroke-width="0.9" fill="none"/>
+        <!-- 16 Sun Rays -->
+        <path d="
+          M 100 37.5 L 100 31 
+          M 100 54.5 L 100 61 
+          M 91.5 46 L 85 46 
+          M 108.5 46 L 115 46 
+          M 94 40 L 89 35 
+          M 106 40 L 111 35 
+          M 94 52 L 89 57 
+          M 106 52 L 111 57
+          M 96.5 38 L 94 33
+          M 103.5 38 L 106 33
+          M 96.5 54 L 94 59
+          M 103.5 54 L 106 59
+          M 92 42.5 L 87 41
+          M 92 49.5 L 87 51
+          M 108 42.5 L 113 41
+          M 108 49.5 L 113 51
+        " stroke-width="1.3" stroke-linecap="round"/>
+
+        <!-- 2. CENTER CHARGE: CONTAINED CASTLE, SHIP, SHORELINE & SEA -->
+        <!-- Contained Medallion / Escutcheon outline (curves under sea and mound) -->
+        <path d="M 66 108 C 66 126 82 136 100 136 C 118 136 134 126 134 112" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+
+        <!-- A. The Castle Mount / Hill on the right (solid ground beneath the castle) -->
+        <path d="M 92 114 Q 106 117 122 113 L 134 113" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M 92 114 C 95 122 97 129 100 136" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 87 119 C 91 125 93 131 96 136" stroke-width="0.9" stroke-linecap="round"/>
+        <path d="M 83 124 C 87 129 89 133 92 136" stroke-width="0.9" stroke-linecap="round"/>
+        <path d="M 112 122 L 112 133 M 119 120 L 119 130 M 125 117 L 125 125" stroke-width="0.7"/>
+        <path d="M 106 127 Q 118 129 128 123" stroke-width="0.8"/>
+
+        <!-- B. The Sea (Barry Wavy on Left Only - Terminating at Shoreline, never under castle) -->
+        <path d="M 67 114 Q 72 112 77 115 Q 82 118 87 114" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M 67 118 Q 73 116 78 119 Q 83 122 88 118" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M 69 123 Q 75 120 80 123 Q 85 126 90 122" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M 72 128 Q 77 125 83 128 Q 88 131 93 127" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M 76 132 Q 82 129 87 132" stroke-width="1.1" stroke-linecap="round"/>
+
+        <!-- C. Castle Towers, Curtain Wall & Gateway Arch -->
+        <!-- Gateway Arch (left of left tower) from which ship emerges -->
+        <path d="M 86 107 L 86 94 C 86 89 97 89 97 94 L 97 111" stroke-width="1.3" fill="none"/>
+        <path d="M 88 105 L 88 95 C 88 91 95 91 95 95 L 95 108" stroke-width="0.8" fill="none"/>
+
+        <!-- Left Castle Tower (domed conical cap, cross arrow-slit, pennant) -->
+        <path d="M 97 111 L 95 114 L 111 114 L 109 111" stroke-width="1.3"/>
+        <line x1="97" y1="81" x2="97" y2="111" stroke-width="1.4"/>
+        <line x1="109" y1="81" x2="109" y2="111" stroke-width="1.4"/>
+        <line x1="103" y1="86" x2="103" y2="95" stroke-width="1.2"/>
+        <line x1="100.5" y1="89" x2="105.5" y2="89" stroke-width="1.2"/>
+        <line x1="103" y1="100" x2="103" y2="105" stroke-width="1.1"/>
+        <line x1="95.5" y1="81" x2="110.5" y2="81" stroke-width="1.4"/>
+        <path d="M 96 81 L 96 77.5 L 98.5 77.5 L 98.5 79.5 L 101.5 79.5 L 101.5 77.5 L 104.5 77.5 L 104.5 79.5 L 107.5 79.5 L 107.5 77.5 L 110 77.5 L 110 81" stroke-width="1.1" fill="none"/>
+        <path d="M 97 77.5 C 99 74 102 71.5 103 71.5 C 104 71.5 107 74 109 77.5 Z" stroke-width="1.3" fill="none"/>
+        <line x1="103" y1="71.5" x2="103" y2="66.5" stroke-width="1"/>
+        <path d="M 103 66.5 L 97 68 L 103 69.5 Z" fill="currentColor" stroke="none"/>
+
+        <!-- Curtain Wall between towers -->
+        <path d="M 109 85 L 109 82.5 L 111.5 82.5 L 111.5 85 L 113.5 85 L 113.5 82.5 L 116 82.5 L 116 85" stroke-width="1.2"/>
+        <line x1="109" y1="85" x2="116" y2="85" stroke-width="1.2"/>
+        <line x1="109" y1="113" x2="116" y2="113" stroke-width="1.2"/>
+        <rect x="111.5" y="88" width="2" height="4" stroke-width="0.9" fill="none"/>
+
+        <!-- Right Castle Tower (domed conical cap, cross arrow-slit, pennant) -->
+        <path d="M 116 110 L 114 113 L 130 113 L 128 110" stroke-width="1.3"/>
+        <line x1="116" y1="81" x2="116" y2="110" stroke-width="1.4"/>
+        <line x1="128" y1="81" x2="128" y2="110" stroke-width="1.4"/>
+        <line x1="122" y1="86" x2="122" y2="95" stroke-width="1.2"/>
+        <line x1="119.5" y1="89" x2="124.5" y2="89" stroke-width="1.2"/>
+        <line x1="122" y1="100" x2="122" y2="105" stroke-width="1.1"/>
+        <line x1="114.5" y1="81" x2="129.5" y2="81" stroke-width="1.4"/>
+        <path d="M 115 81 L 115 77.5 L 117.5 77.5 L 117.5 79.5 L 120.5 79.5 L 120.5 77.5 L 123.5 77.5 L 123.5 79.5 L 126.5 79.5 L 126.5 77.5 L 129 77.5 L 129 81" stroke-width="1.1" fill="none"/>
+        <path d="M 116 77.5 C 118 74 121 71.5 122 71.5 C 123 71.5 126 74 128 77.5 Z" stroke-width="1.3" fill="none"/>
+        <line x1="122" y1="71.5" x2="122" y2="66.5" stroke-width="1"/>
+        <path d="M 122 66.5 L 116 68 L 122 69.5 Z" fill="currentColor" stroke="none"/>
+
+        <!-- D. The Ship (Galleon sailing out from gateway to left) -->
+        <path d="M 68 106 C 71 113 81 115 92 113 L 92 105 C 84 105 73 103 68 106 Z" stroke-width="1.5" fill="currentColor" fill-opacity="0.08"/>
+        <path d="M 69 109 C 75 111 83 111 91 108" stroke-width="1"/>
+        <path d="M 68 106 L 66 102 L 72 103 L 73 106" stroke-width="1.2"/>
+        <line x1="68" y1="103" x2="60" y2="97" stroke-width="1.2"/>
+        <line x1="82" y1="80" x2="82" y2="105" stroke-width="1.4"/>
+        <line x1="75" y1="84" x2="89" y2="84" stroke-width="1"/>
+        <line x1="76" y1="92" x2="88" y2="92" stroke-width="1"/>
+        <path d="M 75 84 Q 82 85 89 84 L 88 92 Q 82 94 76 92 Z" stroke-width="1" fill="none"/>
+        <path d="M 82 80 L 76 81.5 L 82 83 Z" fill="currentColor" stroke="none"/>
+        <line x1="72" y1="86" x2="72" y2="104" stroke-width="1.3"/>
+        <line x1="67" y1="89" x2="77" y2="89" stroke-width="0.9"/>
+        <path d="M 67 89 Q 72 90 77 89 L 76 97 Q 72 98 68 97 Z" stroke-width="0.9" fill="none"/>
+        <path d="M 72 86 L 67 87.5 L 72 89 Z" fill="currentColor" stroke="none"/>
+        <line x1="60" y1="97" x2="72" y2="86" stroke-width="0.6" stroke-dasharray="1.5,1.5"/>
+        <line x1="72" y1="86" x2="82" y2="80" stroke-width="0.6" stroke-dasharray="1.5,1.5"/>
+
+        <!-- 3. LEFT CHARGE: THE HERALDIC DOLPHIN -->
+        <g transform="translate(6, 0)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 55 99 C 56 93 51 88 46 88 C 41 88 39 92 40 98 C 41 104 44 109 47 112 C 49 114 52 113 53 111 C 54 109 53 105 51 103 C 49 101 48 98 48 95 C 48 91 51 91 53 94 C 54 96 54 99 55 99 Z"/>
+          <path d="M 53 92 C 55 93 58 95 57 97 C 56 98 54 98 53 97"/>
+          <circle cx="52.5" cy="94" r="0.7" fill="currentColor" stroke="none"/>
+          <path d="M 44 89 C 42 85 46 84 47 87"/>
+          <path d="M 50 98 C 52 100 53 103 49 102"/>
+          <path d="M 53 111 C 56 113 57 116 54 116 C 51 116 49 114 48 113 C 46 114 44 116 42 115 C 41 114 43 112 46 111"/>
+          <path d="M 44 95 Q 46 96 47 99 M 43 99 Q 45 100 47 103 M 45 104 Q 47 105 49 107" stroke-width="0.8"/>
+        </g>
+
+        <!-- 4. RIGHT CHARGE: THE HERALDIC HORSE -->
+        <g transform="translate(-10, 0)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 143 93 C 142 92 142 90 144 90 C 145 90 146 92 146 93 L 148 93 C 149 92 150 90 151 91 C 151 92 150 93 149 94 C 152 97 154 100 155 101"/>
+          <path d="M 143 93 C 141 94 140 96 141 97 C 142 98 144 97 145 96"/>
+          <circle cx="144.5" cy="93.5" r="0.6" fill="currentColor" stroke="none"/>
+          <path d="M 149 94 C 152 96 154 98 156 101 C 155 98 153 95 150 93 M 151 96 C 154 98 156 100 158 102" stroke-width="1"/>
+          <path d="M 145 96 C 146 100 148 102 148 103 L 143 106 L 144 108 L 150 105 L 151 103"/>
+          <path d="M 147 101 L 144 103 L 145 104 L 149 102"/>
+          <path d="M 148 103 C 152 104 155 104 158 103 C 160 102 161 101 161 99 C 158 99 156 100 155 101"/>
+          <path d="M 161 99 C 162 102 162 106 161 108 L 163 113 L 161 113 L 159 108 C 158 107 157 105 158 103"/>
+          <path d="M 160 104 L 160 107 L 158 110"/>
+          <path d="M 161 99 C 164 98 165 102 164 106 C 163 107 162 104 161 101"/>
+          <path d="M 162 102 C 164 104 164 107 163 109" stroke-width="0.9"/>
+        </g>
+
+        <!-- 5. BOTTOM CHARGE: THE OPEN BOOK -->
+        <g stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 100 168 C 93 170 85 168 81 166 L 81 142 C 86 144 93 145 100 143 C 107 145 114 144 119 142 L 119 166 C 115 168 107 170 100 168 Z" fill="currentColor" fill-opacity="0.08"/>
+          <line x1="100" y1="143" x2="100" y2="168" stroke-width="1.5"/>
+          <path d="M 81 166 C 85 169 93 171 100 169 C 107 171 115 169 119 166" stroke-width="0.8"/>
+          <path d="M 98 169 L 96 175 L 99 173 L 102 175 L 100 169" stroke-width="0.9" fill="currentColor" fill-opacity="0.2"/>
+
+          <!-- Text on Pages -->
+          <text x="90.5" y="152" font-family="'Times New Roman', Georgia, serif" font-size="5.2" font-weight="800" fill="currentColor" stroke="none" text-anchor="middle" letter-spacing="0.3">NISI</text>
+          <text x="90.5" y="161.5" font-family="'Times New Roman', Georgia, serif" font-size="4.8" font-weight="800" fill="currentColor" stroke="none" text-anchor="middle" letter-spacing="0.3">QUIA</text>
+          <text x="109.5" y="152" font-family="'Times New Roman', Georgia, serif" font-size="5.2" font-weight="800" fill="currentColor" stroke="none" text-anchor="middle" letter-spacing="0.3">DOMI</text>
+          <text x="109.5" y="161.5" font-family="'Times New Roman', Georgia, serif" font-size="4.8" font-weight="800" fill="currentColor" stroke="none" text-anchor="middle" letter-spacing="0.3">NUS</text>
+        </g>
+
+        <!-- 6. MOTTO RIBBON SCROLL (VIM PROMOVET INSITAM) -->
+        <g stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 32 201 C 52 214 76 219 100 219 C 124 219 148 214 168 201" stroke-width="1.6" fill="none"/>
+          <path d="M 34 214 C 54 227 76 231 100 231 C 124 231 146 227 166 214" stroke-width="1.6" fill="none"/>
+          <line x1="32" y1="201" x2="34" y2="214" stroke-width="1.5"/>
+          <line x1="168" y1="201" x2="166" y2="214" stroke-width="1.5"/>
+          <path d="M 32 201 L 24 195 L 30 207 L 22 212 L 34 214 Z" stroke-width="1.3" fill="currentColor" fill-opacity="0.08"/>
+          <path d="M 168 201 L 176 195 L 170 207 L 178 212 L 166 214 Z" stroke-width="1.3" fill="currentColor" fill-opacity="0.08"/>
+          <path id="mottoTextArcApp" d="M 36 210 C 56 222 77 226 100 226 C 123 226 144 222 164 210" fill="none" stroke="none"/>
+          <text font-family="'Times New Roman', Georgia, serif" font-size="6.8" font-weight="800" fill="currentColor" stroke="none" letter-spacing="1.2">
+            <textPath href="#mottoTextArcApp" startOffset="50%" text-anchor="middle">
+              VIM · PROMOVET · INSITAM
+            </textPath>
+          </text>
+        </g>
+      </g>
+    </defs>
+  </svg>
+
+  <!-- Standalone Night / Day / Maroon Theme Toggle Button (Top Right) -->
+  <button class="night-mode-toggle-btn" id="nightModeToggleBtn" onclick="toggleNightMode()" aria-label="Toggle Theme" title="Toggle Theme">
+    <svg id="nightModeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+    <svg id="nightModeIconSun" style="display: none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+    <svg id="nightModeIconMaroon" style="display: none;" width="18" height="22" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor">
+      <use href="#bristolCrestSymbol"/>
+    </svg>
+  </button>
+  <div class="wrapper">
+
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-inner">
+        <div class="masthead-left" onclick="returnToHome()" style="cursor: pointer;" title="Return to Home">
+          <!-- Official University of Bristol Crest SVG (High-Quality Line Vector) -->
+          <svg class="bristol-crest" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" aria-label="University of Bristol Crest">
+            <use href="#bristolCrestSymbol"/>
+          </svg>
+          <div class="masthead-title">
+            <h1>University of Bristol</h1>
+            <p class="masthead-sub">Swimming & Water Polo Club • Performance Records</p>
+          </div>
+        </div>
+
+        <div class="masthead-right">
+          <div class="stats-counter">
+            <span class="counter-label" id="recordModeLabel">Best (Milestones)</span>
+            <span class="counter-value" id="topRecord">0</span>
+          </div>
+          <button class="settings-toggle-btn" id="settingsToggleBtn" onclick="toggleSettingsModal()" aria-label="Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>Settings</span>
+          </button>
+        </div>
+      </div>
+      <div class="masthead-divider"></div>
+    </header>
+
+    <!-- MINIMALIST HOME PAGE -->
+    <section id="homeScreen" class="home-screen">
+      <div class="home-hero">
+        <h2 class="home-title">UBSWPC Mastermind</h2>
+        
+        <!-- GAME MODE & DIFFICULTY SELECTION ON START PAGE -->
+        <div class="home-config-card">
+          <div class="home-config-row">
+            <div class="home-config-header">
+              <span class="home-config-title">Game Mode</span>
+            </div>
+            <div class="home-config-options three-col">
+              <label class="home-config-option">
+                <input type="radio" name="gameMode" value="milestones" checked onchange="changeGameModeLive()">
+                <div class="option-content">
+                  <div class="option-name">Milestones</div>
+                  <div class="option-desc">Earn extra lives on streaks</div>
+                </div>
+              </label>
+              <label class="home-config-option">
+                <input type="radio" name="gameMode" value="endless" onchange="changeGameModeLive()">
+                <div class="option-content">
+                  <div class="option-name">Classic Endless</div>
+                  <div class="option-desc">1 single life • Sudden death</div>
+                </div>
+              </label>
+              <label class="home-config-option">
+                <input type="radio" name="gameMode" value="daily" onchange="changeGameModeLive()">
+                <div class="option-content">
+                  <div class="option-name">Daily Quiz</div>
+                  <div class="option-desc">5 timed daily questions • Same for all</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="home-config-divider" id="homeDifficultyDivider"></div>
+
+          <div class="home-config-row" id="homeDifficultyRow">
+            <div class="home-config-header">
+              <span class="home-config-title">Difficulty</span>
+            </div>
+            <div class="home-config-options three-col">
+              <label class="home-config-option">
+                <input type="radio" name="difficulty" value="easy" checked onchange="applyFiltersLive(false)">
+                <div class="option-content">
+                  <div class="option-name">Easy</div>
+                  <div class="option-desc">Standard questions & tolerances</div>
+                </div>
+              </label>
+              <label class="home-config-option">
+                <input type="radio" name="difficulty" value="hard" onchange="applyFiltersLive(false)">
+                <div class="option-content">
+                  <div class="option-name">Hard</div>
+                  <div class="option-desc">Expert formats & tight tolerances</div>
+                </div>
+              </label>
+              <label class="home-config-option">
+                <input type="radio" name="difficulty" value="increasing" onchange="applyFiltersLive(false)">
+                <div class="option-content">
+                  <div class="option-name">Increasing</div>
+                  <div class="option-desc">Tougher formats as streak rises</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="home-config-row" id="homeDailyCategoryRow" style="display: none;">
+            <div class="home-config-header">
+              <span class="home-config-title">Daily Category</span>
+            </div>
+            <div class="home-config-options three-col">
+              <label class="home-config-option">
+                <input type="radio" name="dailyCategory" value="mixed" checked onchange="setDailyCategory(this.value)">
+                <div class="option-content">
+                  <div class="option-name">Mixed</div>
+                  <div class="option-desc">All Men's & Women's Squads</div>
+                </div>
+              </label>
+              <label class="home-config-option">
+                <input type="radio" name="dailyCategory" value="mens" onchange="setDailyCategory(this.value)">
+                <div class="option-content">
+                  <div class="option-name">Men's</div>
+                  <div class="option-desc">Open 1s & Open 2s Squads</div>
+                </div>
+              </label>
+              <label class="home-config-option">
+                <input type="radio" name="dailyCategory" value="womens" onchange="setDailyCategory(this.value)">
+                <div class="option-content">
+                  <div class="option-name">Women's</div>
+                  <div class="option-desc">Women's 1s & 2s Squads</div>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-actions">
+          <div class="selection-error-banner" id="homeSelectionError" style="display: none;"></div>
+          <button class="start-game-btn" id="pressToStartBtn" onclick="startGame()">Press to Start</button>
+          <div class="home-sub-actions">
+            <button class="settings-secondary-btn" onclick="toggleSettingsModal()">Settings</button>
+          </div>
+        </div>
+
+        <div class="home-meta-strip">
+          <div class="meta-item">
+            <span class="meta-label">Personal Record</span>
+            <span class="meta-val" id="homeRecordVal">0</span>
+          </div>
+          <div class="meta-divider"></div>
+          <div class="meta-item">
+            <span class="meta-label">Scope</span>
+            <span class="meta-val" id="homeScopeVal">Since 2023/24 • All Squads</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS MODAL -->
+    <div class="settings-modal-overlay" id="settingsModal" style="display: none;" onclick="closeModalOnOverlay(event)">
+      <div class="settings-modal" role="dialog" aria-modal="true">
+        <div class="modal-header">
+          <h2>Settings (Seasons & Question Types)</h2>
+          <button class="modal-close-btn" onclick="toggleSettingsModal()">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="selection-error-banner" id="settingsSelectionError" style="display: none;"></div>
+
+          <!-- GRAPHICS THEME (CLASSIC VS MODERN) -->
+          <div class="modal-section">
+            <div class="section-head">
+              <h3>Graphics Style</h3>
+            </div>
+            <div class="radio-row">
+              <label class="clean-radio">
+                <input type="radio" name="graphicsStyle" value="classic" checked onchange="setGraphicsStyle(this.value)">
+                <span class="dot"></span>
+                <span class="label">Classic</span>
+              </label>
+              <label class="clean-radio">
+                <input type="radio" name="graphicsStyle" value="modern" onchange="setGraphicsStyle(this.value)">
+                <span class="dot"></span>
+                <span class="label">Modern</span>
+              </label>
+              <label class="clean-radio">
+                <input type="radio" name="graphicsStyle" value="accessibility" onchange="setGraphicsStyle(this.value)">
+                <span class="dot"></span>
+                <span class="label">Accessibility</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- SEASONS -->
+          <div class="modal-section">
+            <div class="section-head">
+              <h3>Seasons</h3>
+              <div class="head-actions">
+                <button type="button" class="action-link" onclick="toggleAll('season', true)">Select All</button>
+                <button type="button" class="action-link" onclick="toggleAll('season', false)">Clear</button>
+              </div>
+            </div>
+            <div class="checkbox-grid">
+              <label class="clean-check">
+                <input type="checkbox" name="season" value="2026/27" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">2026/27 (Active)</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="season" value="2025/26" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">2025/26</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="season" value="2024/25" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">2024/25</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="season" value="2023/24" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">2023/24</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="season" value="2022/23" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">22/23 (Men only)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- SQUADS -->
+          <div class="modal-section">
+            <div class="section-head">
+              <h3>Squads</h3>
+              <div class="head-actions">
+                <button type="button" class="action-link" onclick="toggleAll('team', true)">Select All</button>
+                <button type="button" class="action-link" onclick="toggleAll('team', false)">Clear</button>
+              </div>
+            </div>
+            <div class="checkbox-grid">
+              <label class="clean-check">
+                <input type="checkbox" name="team" value="Open 1" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Open 1st Team</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="team" value="Open 2" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Open 2nd Team</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="team" value="Female 1" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Women's 1st Team</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="team" value="Female 2" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Women's 2nd Team</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- QUESTION SCOPE (EXPANDABLE, CLOSED BY DEFAULT) -->
+          <div class="modal-section" id="qtypesSection">
+            <div class="section-head" onclick="toggleQtypesExpand()" style="cursor: pointer;">
+              <h3>Question Types</h3>
+              <div class="head-actions">
+                <button type="button" class="action-link" id="qtypesToggleBtn" onclick="event.stopPropagation(); toggleQtypesExpand();">Expand</button>
+              </div>
+            </div>
+
+            <!-- Expandable Content (Closed by default) -->
+            <div id="qtypesExpandableArea" class="qtypes-expandable-area" style="display: none;">
+              <div class="qtypes-sub-actions" style="display: flex; justify-content: flex-end; gap: 12px; margin-bottom: 6px;">
+                <button type="button" class="action-link" onclick="toggleAll('qtype', true)">Select All</button>
+                <button type="button" class="action-link" onclick="toggleAll('qtype', false)">Clear</button>
+              </div>
+              <div class="checkbox-stack">
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="head_to_head" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Player Comparison</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="game_top_scorer" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Match Top Scorer</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="higher_peak_season" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Higher Peak Season</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="single_game_peak" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Most Goals in a Single BUCS Game</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="squad_season_top_scorer" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Highest Season Goal Tally</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="squad_season_highest_gpg" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Squad Highest Goals/Game</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="efficiency_benchmark" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Season Goals/Game</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="fixture_high_scorer" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Highest Scoring Fixture</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="total_caps_comparison" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Most Total Appearances / Caps</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="century_milestone_race" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">10 & 25-Goal Milestone Race</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="season_scoring_jump" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Largest Goal Jump</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="stat_sheet_guess" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">BUCS Record Guesser</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="squad_sorting" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Squad Sorting</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="ordering" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Rank 4 Players</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="group_combined" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Group Total Goals</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="season_peak" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Best Season</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="match_trivia" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Match Results</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="team_goal_differential" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Goal Difference</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="team_opponent" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Record vs Opponent</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="squad_season_winrate" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Squad Win Rate</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="missing_starter" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Mystery Player</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="dual_citizen" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Dual Citizen</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="over_under_season_goals" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Over / Under: Player Goals in a Season</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="qtype" value="over_under_game_goals" checked onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">Over / Under: Player Goals in a Game</span>
+              </label>
+            </div>
+
+            <!-- EXPERT TOPICS (HARD MODE ONLY) -->
+            <div class="expert-topics-card">
+              <div class="expert-topics-title">
+                <span>Expert Topics</span>
+                <span class="expert-subtag">Hard Mode Only</span>
+              </div>
+              <p class="expert-explanation">Challenging interactive formats. Unchecked by default; only appear when difficulty is set to Hard.</p>
+              <div class="checkbox-stack">
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="precision_slider" onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Goal Count Slider</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="score_builder" onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Fixture Score Builder</span>
+                </label>
+              </div>
+            </div>
+            <!-- End Expandable Content -->
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="outline-btn full-btn" onclick="toggleSettingsModal()">Apply & Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MISSING DATA & AUDIT MODAL -->
+    <div class="settings-modal-overlay" id="missingDataModal" style="display: none;" onclick="closeMissingDataOnOverlay(event)">
+      <div class="settings-modal audit-modal" role="dialog" aria-modal="true">
+        <div class="modal-header">
+          <h2>Data Coverage & Missing Scoresheets</h2>
+          <button class="modal-close-btn" onclick="toggleMissingDataModal()">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- 1. AVAILABLE TEAMS -->
+          <div class="modal-section audit-section">
+            <div class="section-head">
+              <h3>Available Teams</h3>
+            </div>
+            <ul class="concise-audit-list">
+              <li><strong>Bristol Open 1st Team:</strong> BUCS Open Premier South & National Championship (1s)</li>
+              <li><strong>Bristol Open 2nd Team:</strong> BUCS Open Western Tier 1 & National Trophy (2s)</li>
+              <li><strong>Bristol Women's 1st Team:</strong> BUCS Women's Premier South & National Championship (1s)</li>
+              <li><strong>Bristol Women's 2nd Team:</strong> BUCS Women's Western Tier 1 & National Trophy (2s)</li>
+            </ul>
+          </div>
+
+          <!-- 2. AVAILABLE SEASONS -->
+          <div class="modal-section audit-section">
+            <div class="section-head">
+              <h3>Available Seasons</h3>
+            </div>
+            <ul class="concise-audit-list">
+              <li><strong>2026/27:</strong> Active campaign (fixtures in progress)</li>
+              <li><strong>2025/26:</strong> Full season digitized league & cup fixtures</li>
+              <li><strong>2024/25:</strong> Full season digitized league & cup fixtures</li>
+              <li><strong>2023/24:</strong> Full season digitized league & cup fixtures</li>
+              <li><strong>2022/23 & 2021/22:</strong> Complete squad appearance rosters available (poolside goal breakdowns undigitized on BUCS Play)</li>
+            </ul>
+          </div>
+
+          <!-- 3. MATCHES MISSING DATA & SCORESHEETS -->
+          <div class="modal-section audit-section">
+            <div class="section-head">
+              <h3>Matches Missing Data & Scoresheets</h3>
+            </div>
+            
+            <div class="concise-season-group">
+              <div class="concise-season-title">2026/27</div>
+              <ul class="concise-audit-list">
+                <li><strong>Bristol Female 1 vs Bath Female 1 (18 Nov 2026, Away, 9–26 L):</strong> Match sheet submitted with 9 goals, but individual scorers left unassigned by host.</li>
+                <li><strong>Bristol Female 1 vs Birmingham Female 1 (14 Nov 2026, Home):</strong> Postponed fixture; no scoreline or scoresheet entered on BUCS Play.</li>
+              </ul>
+            </div>
+
+            <div class="concise-season-group">
+              <div class="concise-season-title">2025/26</div>
+              <ul class="concise-audit-list">
+                <li><strong>Bristol Open 2 at Aberystwyth Open 1 (04 Feb 2026, Away, 4–13 L):</strong> Host never uploaded team sheet.</li>
+                <li><strong>Bristol Open 2 vs Cardiff Open 1 (28 Jan 2026, Home, 5–20 L):</strong> 13 player appearances verified, but individual goals omitted.</li>
+                <li><strong>Bristol Female 2 vs Swansea 1 (07 Feb) & Cardiff Met 1 (04 Mar):</strong> Player appearances verified, but individual goals unentered.</li>
+              </ul>
+            </div>
+
+            <div class="concise-season-group">
+              <div class="concise-season-title">2024/25</div>
+              <ul class="concise-audit-list">
+                <li><strong>Bristol Open 1 vs UWE Open 1 (25 Jan 2025, Home, 11–11 D):</strong> Completed 11–11 draw, but no team sheet uploaded by host on BUCS Play.</li>
+                <li><strong>Bristol Open 2 at Cardiff Open 1 (04 Dec 2024, Nat. Trophy, 9–25 L):</strong> Completed cup match, but no team sheet uploaded on BUCS Play.</li>
+                <li><strong>Bristol Open 1 vs Manchester Met & Female 1 vs Nottingham (Nat. Championship):</strong> Complete appearances verified; individual goals omitted by tournament staff.</li>
+                <li><strong>Bristol Female 2 walkovers (vs Marjon, Oxford Brookes, Cardiff Met):</strong> Walkovers awarded without poolside play; no scoresheets.</li>
+              </ul>
+            </div>
+
+            <div class="concise-season-group">
+              <div class="concise-season-title">2023/24</div>
+              <ul class="concise-audit-list">
+                <li><strong>Bristol Women's 1 vs Cardiff Women's 1 (22 Nov 2023, Home, 29–12 W):</strong> 29–12 victory; marked "No team sheet added yet" on BUCS Play.</li>
+                <li><strong>Bristol Men's 1 vs Edinburgh (21 Feb 2024, Nat. Championship, 7–12 L):</strong> 13 player appearances verified; individual goals omitted.</li>
+              </ul>
+            </div>
+
+            <div class="concise-season-group">
+              <div class="concise-season-title">2022/23 & 2021/22</div>
+              <ul class="concise-audit-list">
+                <li>All squad appearances and match records are catalogued. Player goals were not digitized on BUCS Play poolside sheets (&lt;10% goal coverage), so these seasons are omitted from goal-scoring stats to prevent metric distortion.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="outline-btn full-btn" onclick="toggleMissingDataModal()">Close Data View</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN GAMEPLAY AREA (SHOWN ONLY WHILE PLAYING) -->
+    <main id="gameplayContainer" class="gameplay-area" style="display: none;">
+
+      <!-- DAILY QUIZ TIMER STRIP (SHOWN ONLY IN DAILY MODE) -->
+      <div class="daily-timer-strip" id="dailyTimerStrip" style="display: none;">
+        <span class="timer-label" id="dailyQuestionProgress">Daily Quiz • Q1 of 5</span>
+        <span class="timer-val" id="dailyTimerVal">0.0s</span>
+        <span class="timer-points" id="dailyPointsVal">100 pts</span>
+      </div>
+
+      <!-- LARGE CONNECTED MILESTONE STEP TRACKER (FOR LIVES MODE) -->
+      <section class="milestone-track-section" id="milestoneTrackSection">
+        <div class="milestone-track-header">
+          <span class="milestone-track-title">Progress to Next Extra Life</span>
+          <span class="milestone-track-sub" id="milestoneDistanceSub">3 questions required</span>
+        </div>
+        <div class="milestone-track-container" id="milestoneTrackContainer">
+          <!-- Rendered dynamically by JS: e.g. [1] — [2] — [3] — [♥] — [4] -->
+        </div>
+      </section>
+
+      <!-- STATUS BAR: CATEGORY, LIVES (HEARTS), CURRENT STREAK -->
+      <div class="status-strip">
+        <div class="status-meta">
+          <span class="stat-tag" id="hudCategory">Player Comparison</span>
+          <span class="stat-subtag" id="hudConjunction">Since 2023/24 • All Squads</span>
+        </div>
+        <div class="status-hud-right">
+          <!-- MINIMALIST LIVES HEARTS -->
+          <div class="lives-container" id="livesContainer" title="Current Lives">
+            <span class="lives-label">Lives</span>
+            <div class="hearts-row" id="heartsRow">
+              <!-- Rendered dynamically by JS -->
+            </div>
+          </div>
+          <div class="streak-block">
+            <span class="streak-label">Streak</span>
+            <span class="streak-val" id="hudStreak">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUESTION DISPLAY -->
+      <section class="prompt-section">
+        <h2 class="prompt-title" id="questionPrompt">Which player recorded more goals?</h2>
+        <p class="prompt-detail" id="questionDetail">Recorded since the 2023/24 season</p>
+      </section>
+
+      <!-- ARENA: DYNAMIC OPTIONS (THIN BLACK BORDER BOXES) -->
+      <section class="interaction-arena" id="interactionArena">
+        <!-- Rendered by JS -->
+      </section>
+
+      <!-- CONDENSED SINGLE-VIEW ACTION & FEEDBACK BAR -->
+      <section class="action-control-bar" id="actionControlBar">
+        <div class="feedback-inline" id="feedbackInline" style="display: none;">
+          <span class="feedback-badge" id="feedbackHeadline">Correct</span>
+          <span class="feedback-text" id="feedbackText">Official figures shown above.</span>
+        </div>
+        <div class="action-btn-holder">
+          <button class="outline-btn main-action-btn" id="mainActionBtn">Select an Option</button>
+        </div>
+      </section>
+
+      <!-- GAME OVER SUMMARY OVERLAY / PANEL -->
+      <section class="summary-panel" id="summaryPanel" style="display: none;">
+        <div class="summary-content">
+          <p class="summary-kicker" id="summaryTitle">Series Concluded</p>
+          <h3 class="summary-streak" id="finalStreakDisplay">Final Streak: 0</h3>
+          <p class="summary-pb" id="finalPbDisplay">Personal Best: 0</p>
+          <div class="summary-breakdown" id="summaryBreakdown" style="display: none;"></div>
+          <div class="summary-buttons">
+            <button class="outline-btn" onclick="restartGame()">Begin New Series</button>
+            <button class="ghost-btn" onclick="returnToHome()">Main Menu</button>
+            <button class="ghost-btn" onclick="toggleSettingsModal()">Settings</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+      <p>Data compiled from verified BUCS Play match sheets since the 2023/24 season.</p>
+    </footer>
+
+    <!-- BOTTOM LEFT CONTACT NOTE -->
+    <div class="corner-contact-note" id="cornerContactNote">
+      For any data issues, bugs or suggestions, please contact Ed Brown.
+    </div>
+
+    <!-- BOTTOM RIGHT CORNER DATA BUTTON -->
+    <button class="corner-data-btn" id="cornerDataBtn" onclick="toggleMissingDataModal()" aria-label="Data">
+      Data
+    </button>
+
+  </div>
+
+  <div id="accessibilityVideoContainer" class="accessibility-video-container" style="display: none;"></div>
+
+  <script src="data.js"></script>
+  <script src="match_stats.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

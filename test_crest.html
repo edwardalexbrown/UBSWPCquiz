@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bristol Crest Vector Test - Castle & Sea Refinement</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #18181b;
+      color: #fff;
+      padding: 40px;
+      margin: 0;
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 24px;
+      font-weight: 600;
+    }
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-bottom: 30px;
+    }
+    .card {
+      padding: 24px;
+      border-radius: 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 220px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .card h3 {
+      margin-top: 0;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.8;
+    }
+    .maroon { background: #6d1a34; color: #ffffff; }
+    .white { background: #ffffff; color: #111111; }
+    .dark { background: #0d1117; color: #f0f6fc; }
+    
+    img.ref-img {
+      width: 170px;
+      height: auto;
+      display: block;
+    }
+    .crest-large {
+      width: 170px;
+      height: 204px;
+      display: block;
+    }
+    .crest-masthead {
+      width: 34px;
+      height: 41px;
+      display: block;
+    }
+    .crest-icon {
+      width: 20px;
+      height: 24px;
+      display: block;
+    }
+    .size-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-top: 14px;
+    }
+    .size-label {
+      font-size: 0.75rem;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+  <h2>University of Bristol Crest: Accurate Contained Castle & Sea Refinement</h2>
+
+  <!-- HIDDEN SYMBOL DEFINITION -->
+  <svg style="display: none;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <g id="bristolCrestSymbol">
+        <!-- OUTER SHIELD -->
+        <!-- Outer contour -->
+        <path d="M 36 24 L 164 24 L 164 116 C 164 158 128 184 100 190 C 72 184 36 158 36 116 Z" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Inner contour -->
+        <path d="M 41 29 L 159 29 L 159 115 C 159 153 126 177 100 183 C 74 177 41 153 41 115 Z" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- STEPPED CROSS OUTLINE -->
+        <path d="M 82 29 L 118 29 L 118 64 L 142 64 L 142 80 L 159 80 L 159 115 L 142 115 L 142 132 L 118 132 L 118 179 C 112 181.5 106 182.8 100 183 C 94 182.8 88 181.5 82 179 L 82 132 L 58 132 L 58 115 L 41 115 L 41 80 L 58 80 L 58 64 L 82 64 Z" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- 1. TOP CHARGE: RADIANT SUN -->
+        <!-- Sun Disc -->
+        <circle cx="100" cy="46" r="8.5" stroke-width="1.6"/>
+        <!-- Sun Face -->
+        <circle cx="97.2" cy="44.5" r="0.8" fill="currentColor" stroke="none"/>
+        <circle cx="102.8" cy="44.5" r="0.8" fill="currentColor" stroke="none"/>
+        <path d="M 100 45 L 100 47.2" stroke-width="0.8"/>
+        <path d="M 97.5 48.8 Q 100 50.4 102.5 48.8" stroke-width="0.9" fill="none"/>
+        <!-- 16 Sun Rays -->
+        <path d="
+          M 100 37.5 L 100 31 
+          M 100 54.5 L 100 61 
+          M 91.5 46 L 85 46 
+          M 108.5 46 L 115 46 
+          M 94 40 L 89 35 
+          M 106 40 L 111 35 
+          M 94 52 L 89 57 
+          M 106 52 L 111 57
+          M 96.5 38 L 94 33
+          M 103.5 38 L 106 33
+          M 96.5 54 L 94 59
+          M 103.5 54 L 106 59
+          M 92 42.5 L 87 41
+          M 92 49.5 L 87 51
+          M 108 42.5 L 113 41
+          M 108 49.5 L 113 51
+        " stroke-width="1.3" stroke-linecap="round"/>
+
+        <!-- 2. CENTER CHARGE: CONTAINED CASTLE, SHIP, SHORELINE & SEA -->
+        <!-- Contained Medallion / Escutcheon outline (curves under sea and mound) -->
+        <path d="M 66 108 C 66 126 82 136 100 136 C 118 136 134 126 134 112" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+
+        <!-- A. The Castle Mount / Hill on the right (solid ground beneath the castle) -->
+        <!-- Ground line beneath castle towers and curving down to shoreline -->
+        <path d="M 92 114 Q 106 117 122 113 L 134 113" stroke-width="1.4" stroke-linecap="round"/>
+        <!-- Shoreline boundary separating sea from castle mound -->
+        <path d="M 92 114 C 95 122 97 129 100 136" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- Shoreline sand striation lines -->
+        <path d="M 87 119 C 91 125 93 131 96 136" stroke-width="0.9" stroke-linecap="round"/>
+        <path d="M 83 124 C 87 129 89 133 92 136" stroke-width="0.9" stroke-linecap="round"/>
+        <!-- Masonry revetment hatching on lower right of the castle mound -->
+        <path d="M 112 122 L 112 133 M 119 120 L 119 130 M 125 117 L 125 125" stroke-width="0.7"/>
+        <path d="M 106 127 Q 118 129 128 123" stroke-width="0.8"/>
+
+        <!-- B. The Sea (Barry Wavy on Left Only - Terminating at Shoreline, never under castle) -->
+        <path d="M 67 114 Q 72 112 77 115 Q 82 118 87 114" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M 67 118 Q 73 116 78 119 Q 83 122 88 118" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M 69 123 Q 75 120 80 123 Q 85 126 90 122" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M 72 128 Q 77 125 83 128 Q 88 131 93 127" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M 76 132 Q 82 129 87 132" stroke-width="1.1" stroke-linecap="round"/>
+
+        <!-- C. Castle Towers, Curtain Wall & Gateway Arch -->
+        <!-- Gateway Arch (left of left tower) from which ship emerges -->
+        <path d="M 86 107 L 86 94 C 86 89 97 89 97 94 L 97 111" stroke-width="1.3" fill="none"/>
+        <path d="M 88 105 L 88 95 C 88 91 95 91 95 95 L 95 108" stroke-width="0.8" fill="none"/>
+
+        <!-- Left Castle Tower (domed conical cap, cross arrow-slit, pennant) -->
+        <!-- Plinth / base -->
+        <path d="M 97 111 L 95 114 L 111 114 L 109 111" stroke-width="1.3"/>
+        <!-- Shaft vertical walls -->
+        <line x1="97" y1="81" x2="97" y2="111" stroke-width="1.4"/>
+        <line x1="109" y1="81" x2="109" y2="111" stroke-width="1.4"/>
+        <!-- Cross arrow-slit -->
+        <line x1="103" y1="86" x2="103" y2="95" stroke-width="1.2"/>
+        <line x1="100.5" y1="89" x2="105.5" y2="89" stroke-width="1.2"/>
+        <!-- Loophole port below -->
+        <line x1="103" y1="100" x2="103" y2="105" stroke-width="1.1"/>
+        <!-- Ring molding / corbeling -->
+        <line x1="95.5" y1="81" x2="110.5" y2="81" stroke-width="1.4"/>
+        <!-- Crenellations (3 merlons) -->
+        <path d="M 96 81 L 96 77.5 L 98.5 77.5 L 98.5 79.5 L 101.5 79.5 L 101.5 77.5 L 104.5 77.5 L 104.5 79.5 L 107.5 79.5 L 107.5 77.5 L 110 77.5 L 110 81" stroke-width="1.1" fill="none"/>
+        <!-- Domed conical roof -->
+        <path d="M 97 77.5 C 99 74 102 71.5 103 71.5 C 104 71.5 107 74 109 77.5 Z" stroke-width="1.3" fill="none"/>
+        <!-- Flagpole & Pennant flying left -->
+        <line x1="103" y1="71.5" x2="103" y2="66.5" stroke-width="1"/>
+        <path d="M 103 66.5 L 97 68 L 103 69.5 Z" fill="currentColor" stroke="none"/>
+
+        <!-- Curtain Wall between towers -->
+        <path d="M 109 85 L 109 82.5 L 111.5 82.5 L 111.5 85 L 113.5 85 L 113.5 82.5 L 116 82.5 L 116 85" stroke-width="1.2"/>
+        <line x1="109" y1="85" x2="116" y2="85" stroke-width="1.2"/>
+        <line x1="109" y1="113" x2="116" y2="113" stroke-width="1.2"/>
+        <rect x="111.5" y="88" width="2" height="4" stroke-width="0.9" fill="none"/>
+
+        <!-- Right Castle Tower (domed conical cap, cross arrow-slit, pennant) -->
+        <!-- Plinth / base -->
+        <path d="M 116 110 L 114 113 L 130 113 L 128 110" stroke-width="1.3"/>
+        <!-- Shaft vertical walls -->
+        <line x1="116" y1="81" x2="116" y2="110" stroke-width="1.4"/>
+        <line x1="128" y1="81" x2="128" y2="110" stroke-width="1.4"/>
+        <!-- Cross arrow-slit -->
+        <line x1="122" y1="86" x2="122" y2="95" stroke-width="1.2"/>
+        <line x1="119.5" y1="89" x2="124.5" y2="89" stroke-width="1.2"/>
+        <!-- Loophole port below -->
+        <line x1="122" y1="100" x2="122" y2="105" stroke-width="1.1"/>
+        <!-- Ring molding / corbeling -->
+        <line x1="114.5" y1="81" x2="129.5" y2="81" stroke-width="1.4"/>
+        <!-- Crenellations (3 merlons) -->
+        <path d="M 115 81 L 115 77.5 L 117.5 77.5 L 117.5 79.5 L 120.5 79.5 L 120.5 77.5 L 123.5 77.5 L 123.5 79.5 L 126.5 79.5 L 126.5 77.5 L 129 77.5 L 129 81" stroke-width="1.1" fill="none"/>
+        <!-- Domed conical roof -->
+        <path d="M 116 77.5 C 118 74 121 71.5 122 71.5 C 123 71.5 126 74 128 77.5 Z" stroke-width="1.3" fill="none"/>
+        <!-- Flagpole & Pennant flying left -->
+        <line x1="122" y1="71.5" x2="122" y2="66.5" stroke-width="1"/>
+        <path d="M 122 66.5 L 116 68 L 122 69.5 Z" fill="currentColor" stroke="none"/>
+
+        <!-- D. The Ship (Galleon sailing out from gateway to left) -->
+        <!-- Ship Hull -->
+        <path d="M 68 106 C 71 113 81 115 92 113 L 92 105 C 84 105 73 103 68 106 Z" stroke-width="1.5" fill="currentColor" fill-opacity="0.08"/>
+        <path d="M 69 109 C 75 111 83 111 91 108" stroke-width="1"/>
+        <!-- Sterncastle / Bowsprit -->
+        <path d="M 68 106 L 66 102 L 72 103 L 73 106" stroke-width="1.2"/>
+        <line x1="68" y1="103" x2="60" y2="97" stroke-width="1.2"/>
+        <!-- Masts, Sails & Pennants -->
+        <!-- Mainmast -->
+        <line x1="82" y1="80" x2="82" y2="105" stroke-width="1.4"/>
+        <line x1="75" y1="84" x2="89" y2="84" stroke-width="1"/>
+        <line x1="76" y1="92" x2="88" y2="92" stroke-width="1"/>
+        <path d="M 75 84 Q 82 85 89 84 L 88 92 Q 82 94 76 92 Z" stroke-width="1" fill="none"/>
+        <!-- Mainmast pennant flying left -->
+        <path d="M 82 80 L 76 81.5 L 82 83 Z" fill="currentColor" stroke="none"/>
+        <!-- Foremast -->
+        <line x1="72" y1="86" x2="72" y2="104" stroke-width="1.3"/>
+        <line x1="67" y1="89" x2="77" y2="89" stroke-width="0.9"/>
+        <path d="M 67 89 Q 72 90 77 89 L 76 97 Q 72 98 68 97 Z" stroke-width="0.9" fill="none"/>
+        <!-- Foremast pennant flying left -->
+        <path d="M 72 86 L 67 87.5 L 72 89 Z" fill="currentColor" stroke="none"/>
+        <!-- Rigging stays -->
+        <line x1="60" y1="97" x2="72" y2="86" stroke-width="0.6" stroke-dasharray="1.5,1.5"/>
+        <line x1="72" y1="86" x2="82" y2="80" stroke-width="0.6" stroke-dasharray="1.5,1.5"/>
+
+        <!-- 3. LEFT CHARGE: THE HERALDIC DOLPHIN -->
+        <g transform="translate(6, 0)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 55 99 C 56 93 51 88 46 88 C 41 88 39 92 40 98 C 41 104 44 109 47 112 C 49 114 52 113 53 111 C 54 109 53 105 51 103 C 49 101 48 98 48 95 C 48 91 51 91 53 94 C 54 96 54 99 55 99 Z"/>
+          <path d="M 53 92 C 55 93 58 95 57 97 C 56 98 54 98 53 97"/>
+          <circle cx="52.5" cy="94" r="0.7" fill="currentColor" stroke="none"/>
+          <path d="M 44 89 C 42 85 46 84 47 87"/>
+          <path d="M 50 98 C 52 100 53 103 49 102"/>
+          <path d="M 53 111 C 56 113 57 116 54 116 C 51 116 49 114 48 113 C 46 114 44 116 42 115 C 41 114 43 112 46 111"/>
+          <path d="M 44 95 Q 46 96 47 99 M 43 99 Q 45 100 47 103 M 45 104 Q 47 105 49 107" stroke-width="0.8"/>
+        </g>
+
+        <!-- 4. RIGHT CHARGE: THE HERALDIC HORSE -->
+        <g transform="translate(-10, 0)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 143 93 C 142 92 142 90 144 90 C 145 90 146 92 146 93 L 148 93 C 149 92 150 90 151 91 C 151 92 150 93 149 94 C 152 97 154 100 155 101"/>
+          <path d="M 143 93 C 141 94 140 96 141 97 C 142 98 144 97 145 96"/>
+          <circle cx="144.5" cy="93.5" r="0.6" fill="currentColor" stroke="none"/>
+          <path d="M 149 94 C 152 96 154 98 156 101 C 155 98 153 95 150 93 M 151 96 C 154 98 156 100 158 102" stroke-width="1"/>
+          <path d="M 145 96 C 146 100 148 102 148 103 L 143 106 L 144 108 L 150 105 L 151 103"/>
+          <path d="M 147 101 L 144 103 L 145 104 L 149 102"/>
+          <path d="M 148 103 C 152 104 155 104 158 103 C 160 102 161 101 161 99 C 158 99 156 100 155 101"/>
+          <path d="M 161 99 C 162 102 162 106 161 108 L 163 113 L 161 113 L 159 108 C 158 107 157 105 158 103"/>
+          <path d="M 160 104 L 160 107 L 158 110"/>
+          <path d="M 161 99 C 164 98 165 102 164 106 C 163 107 162 104 161 101"/>
+          <path d="M 162 102 C 164 104 164 107 163 109" stroke-width="0.9"/>
+        </g>
+
+        <!-- 5. BOTTOM CHARGE: THE OPEN BOOK -->
+        <g stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 100 168 C 93 170 85 168 81 166 L 81 142 C 86 144 93 145 100 143 C 107 145 114 144 119 142 L 119 166 C 115 168 107 170 100 168 Z" fill="currentColor" fill-opacity="0.08"/>
+          <line x1="100" y1="143" x2="100" y2="168" stroke-width="1.5"/>
+          <path d="M 81 166 C 85 169 93 171 100 169 C 107 171 115 169 119 166" stroke-width="0.8"/>
+          <path d="M 98 169 L 96 175 L 99 173 L 102 175 L 100 169" stroke-width="0.9" fill="currentColor" fill-opacity="0.2"/>
+
+          <!-- Text on Pages -->
+          <text x="90.5" y="152" font-family="'Times New Roman', Georgia, serif" font-size="5.2" font-weight="800" fill="currentColor" stroke="none" text-anchor="middle" letter-spacing="0.3">NISI</text>
+          <text x="90.5" y="161.5" font-family="'Times New Roman', Georgia, serif" font-size="4.8" font-weight="800" fill="currentColor" stroke="none" text-anchor="middle" letter-spacing="0.3">QUIA</text>
+          <text x="109.5" y="152" font-family="'Times New Roman', Georgia, serif" font-size="5.2" font-weight="800" fill="currentColor" stroke="none" text-anchor="middle" letter-spacing="0.3">DOMI</text>
+          <text x="109.5" y="161.5" font-family="'Times New Roman', Georgia, serif" font-size="4.8" font-weight="800" fill="currentColor" stroke="none" text-anchor="middle" letter-spacing="0.3">NUS</text>
+        </g>
+
+        <!-- 6. MOTTO RIBBON SCROLL (VIM PROMOVET INSITAM) -->
+        <g stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 32 201 C 52 214 76 219 100 219 C 124 219 148 214 168 201" stroke-width="1.6" fill="none"/>
+          <path d="M 34 214 C 54 227 76 231 100 231 C 124 231 146 227 166 214" stroke-width="1.6" fill="none"/>
+          <line x1="32" y1="201" x2="34" y2="214" stroke-width="1.5"/>
+          <line x1="168" y1="201" x2="166" y2="214" stroke-width="1.5"/>
+          <path d="M 32 201 L 24 195 L 30 207 L 22 212 L 34 214 Z" stroke-width="1.3" fill="currentColor" fill-opacity="0.08"/>
+          <path d="M 168 201 L 176 195 L 170 207 L 178 212 L 166 214 Z" stroke-width="1.3" fill="currentColor" fill-opacity="0.08"/>
+          <path id="mottoTextArcDef" d="M 36 210 C 56 222 77 226 100 226 C 123 226 144 222 164 210" fill="none" stroke="none"/>
+          <text font-family="'Times New Roman', Georgia, serif" font-size="6.8" font-weight="800" fill="currentColor" stroke="none" letter-spacing="1.2">
+            <textPath href="#mottoTextArcDef" startOffset="50%" text-anchor="middle">
+              VIM · PROMOVET · INSITAM
+            </textPath>
+          </text>
+        </g>
+      </g>
+    </defs>
+  </svg>
+
+  <div class="grid">
+    <!-- 1. Original Image Zoom -->
+    <div class="card white">
+      <h3>Reference Image (Zoom)</h3>
+      <img src="crop_castle_zoom.png" class="ref-img" alt="Original Reference Zoom">
+    </div>
+
+    <!-- 2. Line Vector in Maroon Theme -->
+    <div class="card maroon">
+      <h3>Maroon Theme (Large)</h3>
+      <svg class="crest-large" viewBox="0 0 200 240" fill="none" stroke="currentColor">
+        <use href="#bristolCrestSymbol"/>
+      </svg>
+      <div class="size-row">
+        <div>
+          <div class="size-label">Masthead (34px)</div>
+          <svg class="crest-masthead" viewBox="0 0 200 240" fill="none" stroke="currentColor">
+            <use href="#bristolCrestSymbol"/>
+          </svg>
+        </div>
+        <div>
+          <div class="size-label">Icon (20px)</div>
+          <svg class="crest-icon" viewBox="0 0 200 240" fill="none" stroke="currentColor">
+            <use href="#bristolCrestSymbol"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Line Vector in White Theme -->
+    <div class="card white">
+      <h3>White Theme (Large)</h3>
+      <svg class="crest-large" viewBox="0 0 200 240" fill="none" stroke="currentColor">
+        <use href="#bristolCrestSymbol"/>
+      </svg>
+      <div class="size-row">
+        <div>
+          <div class="size-label">Masthead (34px)</div>
+          <svg class="crest-masthead" viewBox="0 0 200 240" fill="none" stroke="currentColor">
+            <use href="#bristolCrestSymbol"/>
+          </svg>
+        </div>
+        <div>
+          <div class="size-label">Icon (20px)</div>
+          <svg class="crest-icon" viewBox="0 0 200 240" fill="none" stroke="currentColor">
+            <use href="#bristolCrestSymbol"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Line Vector in Dark Theme -->
+    <div class="card dark">
+      <h3>Dark Theme (Large)</h3>
+      <svg class="crest-large" viewBox="0 0 200 240" fill="none" stroke="currentColor">
+        <use href="#bristolCrestSymbol"/>
+      </svg>
+      <div class="size-row">
+        <div>
+          <div class="size-label">Masthead (34px)</div>
+          <svg class="crest-masthead" viewBox="0 0 200 240" fill="none" stroke="currentColor">
+            <use href="#bristolCrestSymbol"/>
+          </svg>
+        </div>
+        <div>
+          <div class="size-label">Icon (20px)</div>
+          <svg class="crest-icon" viewBox="0 0 200 240" fill="none" stroke="currentColor">
+            <use href="#bristolCrestSymbol"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
