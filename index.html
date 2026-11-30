@@ -246,7 +246,7 @@
             <div class="home-config-header">
               <span class="home-config-title">Game Mode</span>
             </div>
-            <div class="home-config-options three-col">
+            <div class="home-config-options two-by-two">
               <label class="home-config-option">
                 <input type="radio" name="gameMode" value="milestones" checked onchange="changeGameModeLive()">
                 <div class="option-content">
@@ -266,6 +266,13 @@
                 <div class="option-content">
                   <div class="option-name">Daily Quiz</div>
                   <div class="option-desc">5 timed daily questions • Same for all</div>
+                </div>
+              </label>
+              <label class="home-config-option">
+                <input type="radio" name="gameMode" value="guess" onchange="changeGameModeLive()">
+                <div class="option-content">
+                  <div class="option-name">Guess the Player</div>
+                  <div class="option-desc">Daily mystery player • 8 guesses with clues</div>
                 </div>
               </label>
             </div>
@@ -389,6 +396,31 @@
             </div>
           </div>
 
+          <!-- LAYOUT (LAPTOP VS PHONE) -->
+          <div class="modal-section">
+            <div class="section-head">
+              <h3>Layout</h3>
+            </div>
+            <div class="radio-row">
+              <label class="clean-radio">
+                <input type="radio" name="layoutMode" value="auto" checked onchange="setLayoutMode(this.value)">
+                <span class="dot"></span>
+                <span class="label">Auto</span>
+              </label>
+              <label class="clean-radio">
+                <input type="radio" name="layoutMode" value="desktop" onchange="setLayoutMode(this.value)">
+                <span class="dot"></span>
+                <span class="label">Laptop</span>
+              </label>
+              <label class="clean-radio">
+                <input type="radio" name="layoutMode" value="mobile" onchange="setLayoutMode(this.value)">
+                <span class="dot"></span>
+                <span class="label">Phone</span>
+              </label>
+            </div>
+            <p class="expert-explanation">Auto picks the phone layout on touch screens and narrow windows. The phone layout uses big buttons and tap-to-rank instead of dragging.</p>
+          </div>
+
           <!-- SEASONS -->
           <div class="modal-section">
             <div class="section-head">
@@ -422,7 +454,12 @@
               <label class="clean-check">
                 <input type="checkbox" name="season" value="2022/23" checked onchange="applyFiltersLive()">
                 <span class="box"></span>
-                <span class="label">22/23 (Men only)</span>
+                <span class="label">2022/23 (few scorers)</span>
+              </label>
+              <label class="clean-check">
+                <input type="checkbox" name="season" value="2021/22" onchange="applyFiltersLive()">
+                <span class="box"></span>
+                <span class="label">2021/22 (no scorers)</span>
               </label>
             </div>
           </div>
@@ -476,126 +513,137 @@
                 <button type="button" class="action-link" onclick="toggleAll('qtype', false)">Clear</button>
               </div>
               <div class="checkbox-stack">
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="head_to_head" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Player Comparison</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="game_top_scorer" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Match Top Scorer</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="higher_peak_season" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Higher Peak Season</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="single_game_peak" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Most Goals in a Single BUCS Game</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="squad_season_top_scorer" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Highest Season Goal Tally</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="squad_season_highest_gpg" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Squad Highest Goals/Game</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="efficiency_benchmark" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Season Goals/Game</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="fixture_high_scorer" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Highest Scoring Fixture</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="total_caps_comparison" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Most Total Appearances / Caps</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="century_milestone_race" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">10 & 25-Goal Milestone Race</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="season_scoring_jump" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Largest Goal Jump</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="stat_sheet_guess" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">BUCS Record Guesser</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="squad_sorting" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Squad Sorting</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="ordering" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Rank 4 Players</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="group_combined" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Group Total Goals</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="season_peak" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Best Season</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="match_trivia" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Match Results</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="team_goal_differential" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Goal Difference</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="team_opponent" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Record vs Opponent</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="squad_season_winrate" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Squad Win Rate</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="missing_starter" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Mystery Player</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="dual_citizen" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Dual Citizen</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="over_under_season_goals" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Over / Under: Player Goals in a Season</span>
-              </label>
-              <label class="clean-check">
-                <input type="checkbox" name="qtype" value="over_under_game_goals" checked onchange="applyFiltersLive()">
-                <span class="box"></span>
-                <span class="label">Over / Under: Player Goals in a Game</span>
-              </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="head_to_head" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Player Comparison (goals, appearances, goals per game)</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="total_caps_comparison" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Most Appearances</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="higher_peak_season" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Best Season (two players)</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="single_game_peak" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Most Goals in One Match</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="squad_season_top_scorer" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Team's Top Scorer in a Season</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="squad_season_highest_gpg" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Team's Best Goals per Game</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="efficiency_benchmark" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Season Goals per Game</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="season_peak" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Which Season?</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="game_top_scorer" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Match Top Scorer</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="missing_starter" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Mystery Scorer</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="stat_sheet_guess" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Whose Record?</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="squad_sorting" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">1s or 2s?</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="dual_citizen" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Played for Both Teams</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="ordering" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Rank the Players</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="group_combined" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Group Goals</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="over_under_season_goals" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Over / Under: Goals in a Season</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="over_under_game_goals" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Over / Under: Goals in a Match</span>
+                </label>
+              </div>
+
+            <!-- RESULTS & RECORDS (OFF BY DEFAULT) -->
+            <div class="expert-topics-card">
+              <div class="expert-topics-title">
+                <span>Results &amp; Records</span>
+                <span class="expert-subtag">Off by default</span>
+              </div>
+              <p class="expert-explanation">Questions about match scores, win percentages and niche tallies. Hard to know, so they're off unless you turn them on.</p>
+              <div class="checkbox-stack">
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="match_trivia" onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Match Result</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="team_goal_differential" onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Better Result (goal difference)</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="fixture_high_scorer" onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Highest Scoring Match</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="team_opponent" onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Record vs Opponent</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="squad_season_winrate" onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Best Season for a Team (win %)</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="season_scoring_jump" onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Biggest Improvement</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="century_milestone_race" onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Fastest to 10 / 25 Goals</span>
+                </label>
+              </div>
             </div>
 
             <!-- EXPERT TOPICS (HARD MODE ONLY) -->
@@ -604,7 +652,7 @@
                 <span>Expert Topics</span>
                 <span class="expert-subtag">Hard Mode Only</span>
               </div>
-              <p class="expert-explanation">Challenging interactive formats. Unchecked by default; only appear when difficulty is set to Hard.</p>
+              <p class="expert-explanation">Unchecked by default; only appear when difficulty is Hard.</p>
               <div class="checkbox-stack">
                 <label class="clean-check">
                   <input type="checkbox" name="qtype" value="precision_slider" onchange="applyFiltersLive()">
@@ -614,7 +662,7 @@
                 <label class="clean-check">
                   <input type="checkbox" name="qtype" value="score_builder" onchange="applyFiltersLive()">
                   <span class="box"></span>
-                  <span class="label">Fixture Score Builder</span>
+                  <span class="label">Exact Score Builder</span>
                 </label>
               </div>
             </div>
@@ -656,13 +704,9 @@
             <div class="section-head">
               <h3>Available Seasons</h3>
             </div>
-            <ul class="concise-audit-list">
-              <li><strong>2026/27:</strong> Active campaign (fixtures in progress)</li>
-              <li><strong>2025/26:</strong> Full season digitized league & cup fixtures</li>
-              <li><strong>2024/25:</strong> Full season digitized league & cup fixtures</li>
-              <li><strong>2023/24:</strong> Full season digitized league & cup fixtures</li>
-              <li><strong>2022/23 & 2021/22:</strong> Complete squad appearance rosters available (poolside goal breakdowns undigitized on BUCS Play)</li>
-            </ul>
+            <p class="expert-explanation" id="dataStamp"></p>
+            <ul class="concise-audit-list" id="dataCoverageList"></ul>
+            <p class="expert-explanation">Scorers were rarely entered on BUCS Play before 2023/24, so goal questions only use team-seasons where most goals have a scorer.</p>
           </div>
 
           <!-- 3. MATCHES MISSING DATA & SCORESHEETS -->
@@ -670,49 +714,14 @@
             <div class="section-head">
               <h3>Matches Missing Data & Scoresheets</h3>
             </div>
-            
-            <div class="concise-season-group">
-              <div class="concise-season-title">2026/27</div>
-              <ul class="concise-audit-list">
-                <li><strong>Bristol Female 1 vs Bath Female 1 (18 Nov 2026, Away, 9–26 L):</strong> Match sheet submitted with 9 goals, but individual scorers left unassigned by host.</li>
-                <li><strong>Bristol Female 1 vs Birmingham Female 1 (14 Nov 2026, Home):</strong> Postponed fixture; no scoreline or scoresheet entered on BUCS Play.</li>
-              </ul>
-            </div>
-
-            <div class="concise-season-group">
-              <div class="concise-season-title">2025/26</div>
-              <ul class="concise-audit-list">
-                <li><strong>Bristol Open 2 at Aberystwyth Open 1 (04 Feb 2026, Away, 4–13 L):</strong> Host never uploaded team sheet.</li>
-                <li><strong>Bristol Open 2 vs Cardiff Open 1 (28 Jan 2026, Home, 5–20 L):</strong> 13 player appearances verified, but individual goals omitted.</li>
-                <li><strong>Bristol Female 2 vs Swansea 1 (07 Feb) & Cardiff Met 1 (04 Mar):</strong> Player appearances verified, but individual goals unentered.</li>
-              </ul>
-            </div>
-
-            <div class="concise-season-group">
-              <div class="concise-season-title">2024/25</div>
-              <ul class="concise-audit-list">
-                <li><strong>Bristol Open 1 vs UWE Open 1 (25 Jan 2025, Home, 11–11 D):</strong> Completed 11–11 draw, but no team sheet uploaded by host on BUCS Play.</li>
-                <li><strong>Bristol Open 2 at Cardiff Open 1 (04 Dec 2024, Nat. Trophy, 9–25 L):</strong> Completed cup match, but no team sheet uploaded on BUCS Play.</li>
-                <li><strong>Bristol Open 1 vs Manchester Met & Female 1 vs Nottingham (Nat. Championship):</strong> Complete appearances verified; individual goals omitted by tournament staff.</li>
-                <li><strong>Bristol Female 2 walkovers (vs Marjon, Oxford Brookes, Cardiff Met):</strong> Walkovers awarded without poolside play; no scoresheets.</li>
-              </ul>
-            </div>
-
-            <div class="concise-season-group">
-              <div class="concise-season-title">2023/24</div>
-              <ul class="concise-audit-list">
-                <li><strong>Bristol Women's 1 vs Cardiff Women's 1 (22 Nov 2023, Home, 29–12 W):</strong> 29–12 victory; marked "No team sheet added yet" on BUCS Play.</li>
-                <li><strong>Bristol Men's 1 vs Edinburgh (21 Feb 2024, Nat. Championship, 7–12 L):</strong> 13 player appearances verified; individual goals omitted.</li>
-              </ul>
-            </div>
-
-            <div class="concise-season-group">
-              <div class="concise-season-title">2022/23 & 2021/22</div>
-              <ul class="concise-audit-list">
-                <li>All squad appearances and match records are catalogued. Player goals were not digitized on BUCS Play poolside sheets (&lt;10% goal coverage), so these seasons are omitted from goal-scoring stats to prevent metric distortion.</li>
-              </ul>
-            </div>
+            <div id="dataGapsList"></div>
           </div>
+          <div class="modal-section audit-section">
+            <div class="section-head">
+              <h3>Hand-entered Corrections</h3>
+            </div>
+            <ul class="concise-audit-list" id="dataCorrectionsList"></ul>
+</div>
         </div>
 
         <div class="modal-footer">
@@ -802,9 +811,12 @@
 
     </main>
 
+    <!-- GUESS THE PLAYER (DAILY MYSTERY PLAYER) -->
+    <section id="guessScreen" class="guess-screen" style="display: none;"></section>
+
     <!-- FOOTER -->
     <footer class="app-footer">
-      <p>Data compiled from verified BUCS Play match sheets since the 2023/24 season.</p>
+      <p>Data from BUCS Play team sheets for the Open and Women's 1st and 2nd teams. Scorers recorded from 2023/24 for most teams.</p>
     </footer>
 
     <!-- BOTTOM LEFT CONTACT NOTE -->
@@ -824,5 +836,6 @@
   <script src="data.js"></script>
   <script src="match_stats.js"></script>
   <script src="app.js"></script>
+  <script src="guess.js"></script>
 </body>
 </html>
