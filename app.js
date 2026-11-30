@@ -4,6 +4,9 @@
 let gameState = {
   gameMode: 'milestones', // 'milestones', 'endless', or 'daily'
   activeSeasons: ['2026/27', '2025/26', '2024/25', '2023/24', '2022/23'],
+  layoutMode: 'auto',      // 'auto', 'desktop' or 'mobile' (Settings > Layout)
+  isMobileLayout: false,
+  levelOverride: null,     // fixed difficulty while the daily quiz is generated
   activeTeams: ['Open 1', 'Open 2', 'Female 1', 'Female 2'],
   statlineShowTeams: true,
   graphicsStyle: 'classic',
@@ -11,6 +14,7 @@ let gameState = {
   nightMode: false,
   difficulty: 'easy', // 'easy', 'hard', 'increasing'
   dailyCategory: localStorage.getItem('bristol_daily_category') || 'mixed', // 'mixed', 'mens', 'womens'
+  // Results & records types (match scores, win percentages) are off by default: hard to know, little fun.
   allowedQTypes: [
     'game_top_scorer',
     'higher_peak_season',
@@ -19,19 +23,12 @@ let gameState = {
     'squad_season_top_scorer',
     'squad_season_highest_gpg',
     'efficiency_benchmark',
-    'fixture_high_scorer',
     'total_caps_comparison',
-    'century_milestone_race',
-    'season_scoring_jump',
     'stat_sheet_guess',
     'squad_sorting',
     'ordering',
     'group_combined',
     'season_peak',
-    'match_trivia',
-    'team_goal_differential',
-    'team_opponent',
-    'squad_season_winrate',
     'missing_starter',
     'dual_citizen',
     'over_under_season_goals',
@@ -330,6 +327,8 @@ window.addEventListener('message', (event) => {
 // INITIALIZATION
 document.addEventListener('DOMContentLoaded', () => {
   initThemeAndGraphics();
+  initLayout();
+  renderDataCoverage();
   loadHighScores();
   updateTopRecordUI();
   updateHomeUI();
@@ -447,6 +446,11 @@ function updateTopRecordUI() {
     if (label) label.textContent = "Today's Attempt";
     return;
   }
+  if (mode === 'guess') {
+    if (el) el.textContent = getGuessStreak(gameState.dailyCategory || 'mixed').streak || 0;
+    if (label) label.textContent = 'Guess Streak';
+    return;
+  }
 
   const currentRecord = gameState.highScores[mode] || 0;
   if (el) el.textContent = currentRecord;
@@ -471,13 +475,16 @@ function updateHomeUI() {
   const catRow = document.getElementById('homeDailyCategoryRow');
   const diffDiv = document.getElementById('homeDifficultyDivider');
 
-  if (diffRow) diffRow.style.display = (mode === 'daily') ? 'none' : 'block';
-  if (catRow) catRow.style.display = (mode === 'daily') ? 'block' : 'none';
+  const isDailyMode = (mode === 'daily' || mode === 'guess');
+  if (diffRow) diffRow.style.display = isDailyMode ? 'none' : 'block';
+  if (catRow) catRow.style.display = isDailyMode ? 'block' : 'none';
   if (diffDiv) diffDiv.style.display = 'block';
 
   const recordVal = document.getElementById('homeRecordVal');
   if (recordVal) {
-    if (mode === 'daily') {
+    if (mode === 'guess') {
+      recordVal.textContent = guessStatusText();
+    } else if (mode === 'daily') {
       const cat = gameState.dailyCategory || 'mixed';
       const firstScore = getDailyFirstAttemptScore(getDailyDateStr(), cat);
       const attempts = getDailyAttemptsCount(getDailyDateStr(), cat);
@@ -493,7 +500,10 @@ function updateHomeUI() {
 
   const scopeVal = document.getElementById('homeScopeVal');
   if (scopeVal) {
-    if (mode === 'daily') {
+    if (mode === 'guess') {
+      const cat = gameState.dailyCategory || 'mixed';
+      scopeVal.textContent = `Guess the Player • ${cat === 'mens' ? 'Open Squads' : (cat === 'womens' ? "Women's Squads" : 'All Squads')}`;
+    } else if (mode === 'daily') {
       const cat = gameState.dailyCategory || 'mixed';
       const catName = cat === 'mens' ? "Men's Squads" : (cat === 'womens' ? "Women's Squads" : "All Squads (Mixed)");
       scopeVal.textContent = `Daily Quiz • ${catName}`;
@@ -506,7 +516,7 @@ function updateHomeUI() {
 
   const startBtn = document.querySelector('.home-start-btn') || document.querySelector('#homeScreen .primary-btn') || document.getElementById('pressToStartBtn');
   if (startBtn) {
-    startBtn.textContent = (mode === 'daily') ? 'Start Daily Quiz' : 'Press to Start';
+    startBtn.textContent = (mode === 'daily') ? 'Start Daily Quiz' : (mode === 'guess' ? "Play Today's Player" : 'Press to Start');
   }
 }
 
@@ -525,6 +535,12 @@ function updateSettingsVisibility() {
 }
 
 function startGame() {
+  if (gameState.gameMode === 'guess') {
+    const modal = document.getElementById('settingsModal');
+    if (modal) modal.style.display = 'none';
+    startGuessGame(false);
+    return;
+  }
   if (gameState.gameMode === 'daily') {
     const modal = document.getElementById('settingsModal');
     if (modal) modal.style.display = 'none';
@@ -555,6 +571,8 @@ function startGame() {
 
 function returnToHome() {
   document.getElementById('gameplayContainer').style.display = 'none';
+  const guessScreen = document.getElementById('guessScreen');
+  if (guessScreen) guessScreen.style.display = 'none';
   document.getElementById('homeScreen').style.display = 'flex';
   updateTopRecordUI();
   updateHomeUI();
@@ -652,11 +670,7 @@ function changeGameModeLive() {
 // --------------------------------------------------------------------------
 
 function getEarliestSeasonLabel(seasons) {
-  if (seasons.includes('2022/23')) return '2022/23';
-  if (seasons.includes('2023/24')) return '2023/24';
-  if (seasons.includes('2024/25')) return '2024/25';
-  if (seasons.includes('2025/26')) return '2025/26';
-  return '2026/27';
+  return [...seasons].sort()[0] || '';
 }
 
 function applyFiltersLive(autoLoad = true) {
@@ -761,13 +775,290 @@ function getSquadGender(teamName) {
   return 'Open';
 }
 
-const seasonKeyMap = {
-  '2022/23': '2022-23',
-  '2023/24': '2023-24',
-  '2024/25': '2024-25',
-  '2025/26': '2025-26',
-  '2026/27': '2026-27'
+// '2025/26' -> '2025-26' for every season in the data.
+const seasonKeyMap = {};
+if (typeof SEASONS_DATA !== 'undefined') {
+  Object.keys(SEASONS_DATA).forEach(k => { seasonKeyMap[SEASONS_DATA[k].season] = k; });
+}
+
+// --------------------------------------------------------------------------
+// SHARED HELPERS: seasons, squads, scope labels, difficulty
+// --------------------------------------------------------------------------
+const SQUAD_DATA_KEY = { 'Open 1': 'Open 1', 'Open 2': 'Open 2', "Women's 1": 'Female 1', "Women's 2": 'Female 2' };
+const SQUAD_LABEL = {
+  'Open 1': 'Open 1s', 'Open 2': 'Open 2s', 'Female 1': "Women's 1s", 'Female 2': "Women's 2s",
+  "Women's 1": "Women's 1s", "Women's 2": "Women's 2s"
 };
+// Newest first, e.g. ['2026/27', '2025/26', ...], straight from the data so new seasons appear automatically.
+const ALL_SEASONS = (typeof SEASONS_DATA !== 'undefined')
+  ? Object.keys(SEASONS_DATA).sort().reverse().map(k => SEASONS_DATA[k].season) : [];
+// Seasons where BUCS Play has scorers for at least one Bristol team (goal questions only use these).
+const GOAL_SEASONS = ALL_SEASONS.filter(s => SEASONS_DATA[s.replace('/', '-')].goalsRecorded);
+
+function squadShort(teamOrSquad) {
+  const std = standardizeSquad(teamOrSquad);
+  return SQUAD_LABEL[std] || SQUAD_LABEL[SQUAD_DATA_KEY[std]] || std;
+}
+
+function seasonFromShort(s) {          // '25-26' -> '2025/26'
+  return /^\d{2}-\d{2}$/.test(s) ? `20${s.slice(0, 2)}/${s.slice(3)}` : s;
+}
+
+function seasonRangeLabel(seasons) {
+  const s = [...seasons].sort();
+  if (s.length === 0) return 'no seasons selected';
+  if (s.length === 1) return `${s[0]} only`;
+  return `${s[0]} to ${s[s.length - 1]}`;
+}
+
+function activeGoalSeasons() {
+  return gameState.activeSeasons.filter(s => GOAL_SEASONS.includes(s));
+}
+
+// "Open 1s & 2s" / "Women's 1s" etc. for the squads currently in play for one gender.
+function squadsLabel(gender) {
+  const mine = gameState.activeTeams.filter(t => gender === 'Female' ? t.startsWith('Female') : t.startsWith('Open'));
+  if (mine.length === 1) return SQUAD_LABEL[mine[0]];
+  return gender === 'Female' ? "Women's 1s & 2s" : 'Open 1s & 2s';
+}
+
+// Seasons in play where BUCS Play has scorers for a selected team of this gender.
+function goalSeasonsFor(gender) {
+  return gameState.activeSeasons.filter(s => {
+    const d = SEASONS_DATA[seasonKeyMap[s]];
+    return d && d.teams.some(t => t.gender === gender && t.scorersRecorded && squadMatchesActive(t.name));
+  });
+}
+
+// Easy and medium questions stick to recent seasons (see recentSeasonsForLevel).
+function levelSeasons(list) {
+  const recent = recentSeasonsForLevel();
+  const kept = list.filter(s => recent.includes(s));
+  return kept.length ? kept : list;
+}
+
+// Context line for player questions: which teams and which seasons the numbers cover.
+function scopeText(gender, goals) {
+  const seasons = goals ? goalSeasonsFor(gender) : gameState.activeSeasons;
+  return `${squadsLabel(gender)} · BUCS matches ${seasonRangeLabel(seasons)}`;
+}
+
+function oppShort(opponent) {
+  return (opponent || 'Opponent')
+    .replace(/\s+(Men's|Women's|Open|Female)\s+1$/i, '')
+    .replace(/\s+(Men's|Women's|Open|Female)\s+(\d)$/i, ' $2s');
+}
+
+function formatFixtureDate(d) {
+  if (!d) return '';
+  const dt = new Date(d + 'T12:00:00');
+  return dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+// Matches for the squads and seasons currently in play.
+function activeMatches(requireScorers) {
+  if (typeof MATCH_STATS === 'undefined' || !MATCH_STATS.matches) return [];
+  return MATCH_STATS.matches.filter(m =>
+    squadMatchesActive(m.bristolTeam) &&
+    gameState.activeSeasons.includes(seasonFromShort(m.season)) &&
+    (!requireScorers || m.scorersRecorded));
+}
+
+// Recent seasons are easier to remember: easy questions stick to the last two seasons in play,
+// medium to the last three, hard to everything.
+function recentSeasonsForLevel() {
+  const sorted = [...gameState.activeSeasons].sort().reverse();
+  const lvl = getLevel();
+  return lvl === 'easy' ? sorted.slice(0, 2) : (lvl === 'medium' ? sorted.slice(0, 3) : sorted);
+}
+
+function getLevel() {
+  if (gameState.levelOverride) return gameState.levelOverride;
+  const levels = ['easy', 'medium', 'hard'];
+  let lvl = 0;
+  if (gameState.difficulty === 'hard') lvl = 2;
+  else if (gameState.difficulty === 'increasing') {
+    const s = gameState.currentStreak;
+    lvl = s < 4 ? 0 : (s < 9 ? 1 : 2);
+  }
+  // Milestones: the question guarding each extra life is one step harder.
+  if (gameState.gameMode === 'milestones') {
+    const ms = gameState.milestoneState;
+    if (ms && ms.intervalProgress === ms.intervalLength - 1) lvl = Math.min(2, lvl + 1);
+  }
+  return levels[lvl];
+}
+
+// Is the gap between two answers right for the current level? Easy = clearly different, hard = close.
+//   kind 'count': goals / appearances; 'rate': goals per game; 'small': single-match goals (1-12)
+function gapFits(v1, v2, kind) {
+  const hi = Math.max(v1, v2), lo = Math.min(v1, v2), d = hi - lo;
+  if (d <= 0) return false;
+  const lvl = getLevel();
+  if (kind === 'rate') {
+    return lvl === 'easy' ? d >= 0.8 : (lvl === 'medium' ? d >= 0.3 && d < 0.8 : d < 0.3);
+  }
+  if (kind === 'small') {
+    return lvl === 'easy' ? d >= 3 : (lvl === 'medium' ? d === 2 : d === 1);
+  }
+  const rel = lo > 0 ? d / lo : 99;
+  if (lvl === 'easy') return d >= 4 && rel >= 0.6;
+  if (lvl === 'medium') return d >= 2 && rel >= 0.2 && !(d >= 4 && rel >= 0.6);
+  return d <= 3 || rel < 0.2;
+}
+
+// Pick two candidates whose values differ by the right amount for the level (falls back to any
+// two different values so the game never stalls).
+function pickPair(cands, valFn, opts) {
+  const rng = opts.rng || Math.random;
+  const list = seededShuffle(cands, rng);
+  let fallback = null;
+  for (let i = 0; i < list.length - 1; i++) {
+    for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j];
+      if (opts.sameGroup && !opts.sameGroup(a, b)) continue;
+      const v1 = valFn(a), v2 = valFn(b);
+      if (v1 === v2) continue;
+      if (opts.sig && !opts.isDaily && gameState.recentQuestionSignatures.includes(opts.sig(a, b))) continue;
+      if (gapFits(v1, v2, opts.kind)) return [a, b];
+      if (!fallback) fallback = [a, b];
+    }
+  }
+  return fallback;
+}
+
+// Players people are likely to know: easy questions use regulars from the last three seasons,
+// medium anyone with 4+ appearances, hard anyone.
+function familiarPool(players) {
+  const lvl = getLevel();
+  const minApps = lvl === 'easy' ? 8 : (lvl === 'medium' ? 4 : 2);
+  const recent = [...gameState.activeSeasons].sort().reverse().slice(0, 3);
+  let pool = players.filter(p => (p.appearances || 0) >= minApps);
+  if (lvl === 'easy') pool = pool.filter(p => (p.seasons || []).some(s => recent.includes(s)));
+  return pool.length >= 4 ? pool : players;
+}
+
+// --------------------------------------------------------------------------
+// LAYOUT: laptop vs phone. "Auto" picks phone on touch screens or narrow windows.
+// --------------------------------------------------------------------------
+function detectMobileLayout() {
+  return (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth < 700;
+}
+
+function applyLayoutClass() {
+  const mode = gameState.layoutMode || 'auto';
+  const mobile = mode === 'mobile' || (mode === 'auto' && detectMobileLayout());
+  const changed = gameState.isMobileLayout !== mobile;
+  gameState.isMobileLayout = mobile;
+  document.body.classList.toggle('layout-mobile', mobile);
+  document.body.classList.toggle('layout-desktop', !mobile);
+  // Re-draw an unanswered ordering / sorting question so it uses the right controls.
+  const q = gameState.currentQuestion;
+  const arena = document.getElementById('interactionArena');
+  if (changed && q && !gameState.isAnswered && arena && arena.childElementCount && (q.type === 'ordering' || q.type === 'squad_sorting')) {
+    arena.innerHTML = '';
+    if (q.type === 'ordering') renderOrdering(q, arena); else renderSquadSorting(q, arena);
+  }
+}
+
+function setLayoutMode(mode, save = true) {
+  gameState.layoutMode = ['auto', 'desktop', 'mobile'].includes(mode) ? mode : 'auto';
+  if (save) { try { localStorage.setItem('bristol_layout', gameState.layoutMode); } catch (e) {} }
+  const radio = document.querySelector(`input[name="layoutMode"][value="${gameState.layoutMode}"]`);
+  if (radio) radio.checked = true;
+  applyLayoutClass();
+}
+
+function initLayout() {
+  let saved = 'auto';
+  try { saved = localStorage.getItem('bristol_layout') || 'auto'; } catch (e) {}
+  setLayoutMode(saved, false);
+  window.addEventListener('resize', () => { if (gameState.layoutMode === 'auto') applyLayoutClass(); });
+}
+
+// Small message under the question without answering it (replaces alert() pop-ups).
+function showArenaHint(msg) {
+  let el = document.getElementById('arenaHint');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'arenaHint';
+    el.className = 'arena-hint';
+    const arena = document.getElementById('interactionArena');
+    if (arena) arena.appendChild(el);
+  }
+  el.textContent = msg;
+}
+
+function renderOrderingTap(q, container) {
+  orderTapState = [];
+  const hint = document.createElement('div');
+  hint.className = 'sorting-instruction-hint';
+  hint.textContent = 'Tap the players in order, highest first. Tap again to undo.';
+  container.appendChild(hint);
+  const list = document.createElement('div');
+  list.className = 'tap-rank-list';
+  list.id = 'tapRankList';
+  q.items.forEach(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tap-rank-item';
+    btn.dataset.id = item.id;
+    btn.innerHTML = `
+      <span class="tap-rank-badge"></span>
+      <span class="tap-rank-text"><span class="order-name">${item.name}</span><span class="order-team">${item.teams}</span></span>
+      <span class="order-stat-val">${item.displayVal}</span>
+    `;
+    btn.onclick = () => handleRankTap(item.id, q);
+    list.appendChild(btn);
+  });
+  container.appendChild(list);
+}
+
+function handleRankTap(id, q) {
+  if (gameState.isAnswered) return;
+  const at = orderTapState.indexOf(id);
+  if (at >= 0) orderTapState.splice(at, 1);
+  else orderTapState.push(id);
+  // The last one left is obviously last.
+  if (orderTapState.length === q.items.length - 1) {
+    const rest = q.items.find(it => !orderTapState.includes(it.id));
+    if (rest) orderTapState.push(rest.id);
+  }
+  document.querySelectorAll('.tap-rank-item').forEach(el => {
+    const r = orderTapState.indexOf(el.dataset.id);
+    el.classList.toggle('ranked', r >= 0);
+    el.querySelector('.tap-rank-badge').textContent = r >= 0 ? String(r + 1) : '';
+  });
+  const hint = document.getElementById('arenaHint');
+  if (hint) hint.textContent = '';
+}
+
+// Data panel: coverage and gaps come from the build, so they stay accurate after each data refresh.
+function renderDataCoverage() {
+  if (typeof DATA_META === 'undefined') return;
+  const el = document.getElementById('dataGapsList');
+  if (el) {
+    const bySeason = {};
+    DATA_META.gaps.forEach(g => { (bySeason[g.season] = bySeason[g.season] || []).push(g); });
+    el.innerHTML = Object.keys(bySeason).sort().reverse().map(s => `
+      <div class="concise-season-group">
+        <div class="concise-season-title">${s}</div>
+        <ul class="concise-audit-list">${bySeason[s].map(g => `<li><strong>${g.team} vs ${g.opponent} (${g.date}${g.score ? ', ' + g.score : ''}):</strong> ${g.note}</li>`).join('')}</ul>
+      </div>`).join('');
+  }
+  const cov = document.getElementById('dataCoverageList');
+  if (cov) {
+    const seasons = [...new Set(DATA_META.coverage.map(c => c.season))].sort().reverse();
+    cov.innerHTML = seasons.map(s => {
+      const rows = DATA_META.coverage.filter(c => c.season === s);
+      return `<li><strong>${s}:</strong> ${rows.map(c => `${squadShort(c.team)} ${c.played} played${c.scorersRecorded ? '' : ' (no scorers)'}`).join(' · ')}</li>`;
+    }).join('');
+  }
+  const stamp = document.getElementById('dataStamp');
+  if (stamp && DATA_META.scrapedAt) stamp.textContent = `BUCS Play data pulled ${DATA_META.scrapedAt.slice(0, 10)}.`;
+  const corr = document.getElementById('dataCorrectionsList');
+  if (corr) corr.innerHTML = DATA_META.corrections.map(c => `<li>${c}</li>`).join('') || '<li>None</li>';
+}
 
 function getTeamGamesInSeason(seasonName, squadName) {
   if (typeof SEASONS_DATA === 'undefined') return 0;
@@ -807,100 +1098,52 @@ function buildDataset(selectedSeasons, selectedTeams) {
     const seasonObj = SEASONS_DATA[sKey];
 
     seasonObj.teams.forEach(tm => {
-      if (teamMatches(tm.name)) {
-        teamList.push({
-          season: sName,
-          standardSquad: standardizeSquad(tm.name),
-          ...tm
-        });
-      }
+      if (teamMatches(tm.name)) teamList.push({ season: sName, standardSquad: standardizeSquad(tm.name), ...tm });
     });
 
     seasonObj.players.forEach(p => {
-      // Standardize gender across all seasons: Treat Men/Open as 'Open', Women/Female as 'Female'
-      const rawGender = p.gender || '';
-      const isFemale = (rawGender.toLowerCase() === 'women' || rawGender.toLowerCase() === 'female');
+      const isFemale = /^(women|female)$/i.test(p.gender || '');
       const stdGender = isFemale ? 'Female' : 'Open';
-
-      // Strict gender guard: Women do not play open games, men/open do not play women's games
-      const matchingSquads = p.teams.filter(teamMatches).map(standardizeSquad).filter(sq => {
-        if (stdGender === 'Female' && (sq === 'Open 1' || sq === 'Open 2')) return false;
-        if (stdGender === 'Open' && (sq === "Women's 1" || sq === "Women's 2")) return false;
-        return true;
-      });
+      // Only count the squads that are selected, so a 1s-only game doesn't include 2s goals.
+      const matchingSquads = [...new Set((p.teams || []).filter(teamMatches).map(standardizeSquad))]
+        .filter(sq => isFemale ? sq.startsWith("Women's") : sq.startsWith('Open'));
       if (matchingSquads.length === 0) return;
 
-      const titleCasedName = toTitleCase(p.name);
-      const normKey = titleCasedName.toLowerCase();
-      const pSquadGoals = p.squadGoals ? { ...p.squadGoals } : {};
-      const pSquadApps = p.squadAppearances ? { ...p.squadAppearances } : {};
+      const keys = matchingSquads.map(sq => SQUAD_DATA_KEY[sq]);
+      const sum = (obj, fallback) => (obj ? keys.reduce((a, k) => a + (obj[k] || 0), 0) : fallback);
+      const apps = sum(p.squadAppearances, p.appearances);
+      const goals = sum(p.squadGoals, p.goals);
+      const goalApps = sum(p.squadGoalApps, p.goalApps != null ? p.goalApps : p.appearances);
 
-      if (!playerMap.has(normKey)) {
-        playerMap.set(normKey, {
-          name: titleCasedName,
-          gender: stdGender,
-          seasons: [sName],
-          teams: [...new Set(matchingSquads)],
-          appearances: p.appearances,
-          goals: p.goals,
-          wins: p.wins,
-          draws: p.draws,
-          losses: p.losses,
-          squadGoals: { ...pSquadGoals },
-          squadAppearances: { ...pSquadApps },
-          perSeason: {
-            [sName]: {
-              appearances: p.appearances,
-              goals: p.goals,
-              wins: p.wins,
-              losses: p.losses,
-              teams: matchingSquads,
-              squadGoals: { ...pSquadGoals },
-              squadAppearances: { ...pSquadApps }
-            }
-          }
-        });
-      } else {
-        const ex = playerMap.get(normKey);
-        if (!ex.seasons.includes(sName)) ex.seasons.push(sName);
-        matchingSquads.forEach(t => {
-          if (!ex.teams.includes(t)) ex.teams.push(t);
-        });
-        ex.appearances += p.appearances;
-        ex.goals += p.goals;
-        ex.wins += p.wins;
-        ex.draws += p.draws;
-        ex.losses += p.losses;
-        if (!ex.squadGoals) ex.squadGoals = {};
-        if (!ex.squadAppearances) ex.squadAppearances = {};
-        Object.entries(pSquadGoals).forEach(([sq, val]) => {
-          ex.squadGoals[sq] = (ex.squadGoals[sq] || 0) + val;
-        });
-        Object.entries(pSquadApps).forEach(([sq, val]) => {
-          ex.squadAppearances[sq] = (ex.squadAppearances[sq] || 0) + val;
-        });
-        ex.perSeason[sName] = {
-          appearances: p.appearances,
-          goals: p.goals,
-          wins: p.wins,
-          losses: p.losses,
-          teams: matchingSquads,
-          squadGoals: { ...pSquadGoals },
-          squadAppearances: { ...pSquadApps }
-        };
+      const key = p.name.toLowerCase();
+      let ex = playerMap.get(key);
+      if (!ex) {
+        ex = { name: p.name, gender: stdGender, seasons: [], teams: [], appearances: 0, goals: 0, goalApps: 0,
+               wins: 0, draws: 0, losses: 0, squadGoals: {}, squadAppearances: {}, perSeason: {} };
+        playerMap.set(key, ex);
       }
+      if (!ex.seasons.includes(sName)) ex.seasons.push(sName);
+      matchingSquads.forEach(t => { if (!ex.teams.includes(t)) ex.teams.push(t); });
+      ex.appearances += apps;
+      ex.goals += goals;
+      ex.goalApps += goalApps;
+      ex.wins += p.wins;
+      ex.draws += p.draws;
+      ex.losses += p.losses;
+      Object.entries(p.squadGoals || {}).forEach(([sq, v]) => { ex.squadGoals[sq] = (ex.squadGoals[sq] || 0) + v; });
+      Object.entries(p.squadAppearances || {}).forEach(([sq, v]) => { ex.squadAppearances[sq] = (ex.squadAppearances[sq] || 0) + v; });
+      ex.perSeason[sName] = {
+        appearances: apps, goals: goals, goalApps: goalApps, wins: p.wins, draws: p.draws, losses: p.losses,
+        teams: matchingSquads, squadGoals: { ...(p.squadGoals || {}) }, squadAppearances: { ...(p.squadAppearances || {}) }
+      };
     });
   });
 
-  const playerList = Array.from(playerMap.values()).map(p => {
-    const gpa = p.appearances > 0 ? (p.goals / p.appearances) : 0;
-    const winRatio = p.appearances > 0 ? (p.wins / p.appearances) : 0;
-    return {
-      ...p,
-      goalsPerAppearance: parseFloat(gpa.toFixed(3)),
-      winRatio: parseFloat(winRatio.toFixed(3))
-    };
-  });
+  const playerList = Array.from(playerMap.values()).map(p => ({
+    ...p,
+    goalsPerAppearance: p.goalApps > 0 ? parseFloat((p.goals / p.goalApps).toFixed(3)) : 0,
+    winRatio: p.appearances > 0 ? parseFloat((p.wins / p.appearances).toFixed(3)) : 0
+  }));
 
   return { playerList, teamList };
 }
@@ -909,36 +1152,10 @@ function buildDataset(selectedSeasons, selectedTeams) {
 // QUESTION DIFFICULTY TUNER & PROGRESSION
 // --------------------------------------------------------------------------
 
+// Kept for the group question: how far apart the two group totals should be.
 function getDiffTolerance(statType) {
-  let mode = gameState.difficulty;
-
-  // In Milestones mode: question difficulty scales automatically within the interval!
-  if (gameState.gameMode === 'milestones') {
-    const progress = gameState.milestoneState.intervalProgress;
-    const length = gameState.milestoneState.intervalLength;
-    if (progress === 0) {
-      mode = 'easy';
-    } else if (progress === length - 1) {
-      mode = 'hard'; // Tough question right before the heart!
-    } else {
-      mode = 'medium';
-    }
-  } else if (mode === 'increasing') {
-    const streak = gameState.currentStreak;
-    if (streak < 3) mode = 'easy';
-    else if (streak < 7) mode = 'medium';
-    else mode = 'hard';
-  }
-
-  if (statType === 'goals') {
-    return mode === 'hard' ? 4 : (mode === 'medium' ? 8 : 9999);
-  } else if (statType === 'appearances' || statType === 'wins' || statType === 'losses') {
-    return mode === 'hard' ? 3 : (mode === 'medium' ? 6 : 9999);
-  } else if (statType === 'goalsPerAppearance' || statType === 'winRatio') {
-    return mode === 'hard' ? 0.35 : (mode === 'medium' ? 0.70 : 9999);
-  } else if (statType === 'group_goals') {
-    return mode === 'hard' ? 5 : (mode === 'medium' ? 10 : 25);
-  }
+  const lvl = getLevel();
+  if (statType === 'group_goals') return lvl === 'hard' ? 4 : (lvl === 'medium' ? 10 : 30);
   return 9999;
 }
 
@@ -947,72 +1164,38 @@ function getDiffTolerance(statType) {
 // --------------------------------------------------------------------------
 
 // 1. Dynamic Head-to-Head: Compare two players across selected scope
-function generateHeadToHeadQuestion(players) {
-  if (players.length < 2) return null;
-
-  const earliest = getEarliestSeasonLabel(gameState.activeSeasons);
-
+// 1. Player comparison: goals, appearances or goals per game for two players of the same gender.
+function generateHeadToHeadQuestion(players, rng, isDaily = false) {
+  if (!rng) rng = Math.random;
+  if (!players || players.length < 2) return null;
+  const goalScope = activeGoalSeasons().length > 0;
   const stats = [
-    { key: 'goals', label: 'total goals scored', unit: 'goals', prompt: 'Who recorded more total goals scored?', formatter: v => `${v} goals` },
-    { key: 'appearances', label: 'official match appearances', unit: 'caps', prompt: 'Who recorded more official BUCS appearances?', formatter: v => `${v} appearances` },
-    { key: 'wins', label: 'matches won', unit: 'wins', prompt: 'Who played in more total match victories?', formatter: v => `${v} wins` },
-    { key: 'losses', label: 'matches lost', unit: 'losses', prompt: 'Who played in more match defeats?', formatter: v => `${v} losses` },
-    { key: 'goalsPerAppearance', label: 'average goals scored per match', unit: 'goals/match', prompt: 'Who recorded a higher average goals-per-match ratio?', formatter: v => `${v.toFixed(2)} goals / match` },
-    { key: 'winRatio', label: 'match win percentage', unit: '%', prompt: 'Who holds a higher individual match win percentage?', formatter: v => `${(v * 100).toFixed(1)}% win rate` }
-  ];
-
-  const chosenStat = stats[Math.floor(Math.random() * stats.length)];
-  const maxDiff = getDiffTolerance(chosenStat.key);
-
-  const shuffled = [...players].sort(() => 0.5 - Math.random());
-  
-  for (let i = 0; i < shuffled.length - 1; i++) {
-    for (let j = i + 1; j < shuffled.length; j++) {
-      const p1 = shuffled[i];
-      const p2 = shuffled[j];
-
-      // Strict gender guard: Never compare across Open and Women's squads
-      if (p1.gender !== p2.gender) continue;
-
-      const v1 = p1[chosenStat.key];
-      const v2 = p2[chosenStat.key];
-
-      if (v1 !== v2) {
-        const diff = Math.abs(v1 - v2);
-        if (diff <= maxDiff) {
-          const sig = `h2h_${[p1.name, p2.name].sort().join('_')}_${chosenStat.key}`;
-          if (gameState.recentQuestionSignatures.includes(sig)) continue;
-
-          const winnerIndex = v1 > v2 ? 0 : 1;
-          const genderScope = p1.gender === 'Open' ? 'Open Squads' : "Women's Squads";
-          return {
-            signature: sig,
-            type: 'head_to_head',
-            category: 'Player Comparison',
-            prompt: chosenStat.prompt,
-            context: `${genderScope} • Aggregated BUCS data recorded since the ${earliest} season`,
-            options: [
-              {
-                title: toTitleCase(p1.name),
-                subtitle: p1.teams.join(', '),
-                val: v1,
-                displayVal: chosenStat.formatter(v1)
-              },
-              {
-                title: toTitleCase(p2.name),
-                subtitle: p2.teams.join(', '),
-                val: v2,
-                displayVal: chosenStat.formatter(v2)
-              }
-            ],
-            correctIndex: winnerIndex,
-            explanation: `${v1 > v2 ? toTitleCase(p1.name) : toTitleCase(p2.name)} (${chosenStat.formatter(Math.max(v1, v2))}) recorded more than ${v1 > v2 ? toTitleCase(p2.name) : toTitleCase(p1.name)} (${chosenStat.formatter(Math.min(v1, v2))}).`
-          };
-        }
-      }
-    }
-  }
-  return null;
+    { key: 'goals', goals: true, kind: 'count', prompt: 'Who has scored more BUCS goals?',
+      val: p => p.goals, ok: p => p.goalApps >= 3, fmt: p => `${p.goals} goals in ${p.goalApps} games` },
+    { key: 'appearances', goals: false, kind: 'count', prompt: 'Who has played more BUCS matches?',
+      val: p => p.appearances, ok: p => p.appearances >= 2, fmt: p => `${p.appearances} appearances` },
+    { key: 'gpg', goals: true, kind: 'rate', prompt: 'Who has scored more goals per game?',
+      val: p => p.goalsPerAppearance, ok: p => p.goalApps >= 5 && p.goals > 0,
+      fmt: p => `${p.goalsPerAppearance.toFixed(2)} a game (${p.goals} in ${p.goalApps})` }
+  ].filter(s => goalScope || !s.goals);
+  const stat = stats[Math.floor(rng() * stats.length)];
+  const sig = (a, b) => `h2h_${[a.name, b.name].sort().join('_')}_${stat.key}`;
+  const pair = pickPair(familiarPool(players.filter(stat.ok)), stat.val,
+    { kind: stat.kind, rng, isDaily, sameGroup: (a, b) => a.gender === b.gender, sig });
+  if (!pair) return null;
+  const [p1, p2] = pair;
+  const w = stat.val(p1) > stat.val(p2) ? 0 : 1;
+  const win = pair[w], lose = pair[1 - w];
+  return {
+    signature: sig(p1, p2),
+    type: 'head_to_head',
+    category: 'Player Comparison',
+    prompt: stat.prompt,
+    context: scopeText(p1.gender, stat.goals),
+    options: pair.map(p => ({ title: p.name, subtitle: p.teams.map(squadShort).join(', '), val: stat.val(p), displayVal: stat.fmt(p) })),
+    correctIndex: w,
+    explanation: `${win.name}: ${stat.fmt(win)}. ${lose.name}: ${stat.fmt(lose)}.`
+  };
 }
 
 
@@ -1054,11 +1237,9 @@ function generateSquadSeasonTopScorerQuestion(rng, isDaily = false, category = '
     if (category === 'mens') allSquadKeys = ['Open 1', 'Open 2'];
     else if (category === 'womens') allSquadKeys = ['Female 1', 'Female 2'];
   }
-  const allSeasons = (category === 'womens')
-    ? ['2026/27', '2025/26', '2024/25', '2023/24']
-    : ['2026/27', '2025/26', '2024/25', '2023/24', '2022/23'];
+  const allSeasons = GOAL_SEASONS;
   const candidateSquadKeys = isDaily ? allSquadKeys : gameState.activeTeams.filter(t => squadDisplayMap[t]);
-  const candidateSeasons = isDaily ? allSeasons : [...gameState.activeSeasons];
+  const candidateSeasons = levelSeasons(isDaily ? allSeasons : activeGoalSeasons());
   if (candidateSquadKeys.length === 0 || candidateSeasons.length === 0) return null;
 
   const shuffledSquads = seededShuffle(candidateSquadKeys, rng);
@@ -1197,11 +1378,9 @@ function generateSquadSeasonHighestGpgQuestion(rng, isDaily = false, category = 
     if (category === 'mens') allSquadKeys = ['Open 1', 'Open 2'];
     else if (category === 'womens') allSquadKeys = ['Female 1', 'Female 2'];
   }
-  const allSeasons = (category === 'womens')
-    ? ['2026/27', '2025/26', '2024/25', '2023/24']
-    : ['2026/27', '2025/26', '2024/25', '2023/24', '2022/23'];
+  const allSeasons = GOAL_SEASONS;
   const candidateSquadKeys = isDaily ? allSquadKeys : gameState.activeTeams.filter(t => squadDisplayMap[t]);
-  const candidateSeasons = isDaily ? allSeasons : [...gameState.activeSeasons];
+  const candidateSeasons = levelSeasons(isDaily ? allSeasons : activeGoalSeasons());
   if (candidateSquadKeys.length === 0 || candidateSeasons.length === 0) return null;
 
   const shuffledSquads = seededShuffle(candidateSquadKeys, rng);
@@ -1234,7 +1413,7 @@ function generateSquadSeasonHighestGpgQuestion(rng, isDaily = false, category = 
       // Calculate goals per appearance ratio for this specific squad
       const enriched = eligible.map(p => {
         const squadGoals = (p.squadGoals && p.squadGoals[squadKey] !== undefined) ? p.squadGoals[squadKey] : p.goals;
-        const appsForSquad = (p.squadAppearances && p.squadAppearances[squadKey] !== undefined) ? p.squadAppearances[squadKey] : p.appearances;
+        const appsForSquad = (p.squadGoalApps && p.squadGoalApps[squadKey] !== undefined) ? p.squadGoalApps[squadKey] : p.appearances;
         const gpg = appsForSquad > 0 ? (squadGoals / appsForSquad) : 0;
         return {
           name: p.name,
@@ -1305,231 +1484,89 @@ function generateSquadSeasonHighestGpgQuestion(rng, isDaily = false, category = 
 
 
 // Idea 2: "The Efficiency Benchmark" (1v1 Goals-Per-Game Comparison in a Specific Season)
-function generateEfficiencyBenchmarkQuestion(players, rng, isDaily = false, category = 'mixed') {
+// 1d. Who scored more in one season (any two players' best seasons).
+function generateEfficiencyBenchmarkQuestion(players, rng, isDaily = false) {
   if (!rng) rng = Math.random;
   if (!players || players.length < 2) return null;
-  const allSeasons = (category === 'womens')
-    ? ['2026/27', '2025/26', '2024/25', '2023/24']
-    : ['2026/27', '2025/26', '2024/25', '2023/24', '2022/23'];
-  const candidateSeasons = isDaily ? allSeasons : [...gameState.activeSeasons];
-  const shuffledSeasons = seededShuffle(candidateSeasons, rng);
-
-  for (const sName of shuffledSeasons) {
-    const candidates = [];
-    players.forEach(p => {
-      if (isDaily) {
-        if (category === 'mens' && p.gender !== 'Open') return;
-        if (category === 'womens' && p.gender !== 'Female') return;
-      }
-      const sStat = p.perSeason && p.perSeason[sName];
-      if (sStat && sStat.appearances >= 2 && sStat.goals >= 1) {
-        const gpg = sStat.goals / sStat.appearances;
-        candidates.push({
-          name: p.name,
-          gender: p.gender,
-          teams: sStat.teams && sStat.teams.length > 0 ? sStat.teams : p.teams,
-          appearances: sStat.appearances,
-          goals: sStat.goals,
-          gpg: parseFloat(gpg.toFixed(3)),
-          displayGpg: gpg.toFixed(2)
-        });
-      }
-    });
-
-    if (candidates.length < 2) continue;
-    const shuffled = seededShuffle(candidates, rng);
-
-    for (let i = 0; i < shuffled.length - 1; i++) {
-      for (let j = i + 1; j < shuffled.length; j++) {
-        const p1 = shuffled[i];
-        const p2 = shuffled[j];
-        if (p1.gender !== p2.gender) continue;
-        if (p1.gpg === p2.gpg) continue;
-
-        const sig = `eff_bench_${sName}_${[p1.name, p2.name].sort().join('_')}`;
-        if (!isDaily && gameState.recentQuestionSignatures.includes(sig)) continue;
-
-        const winner = p1.gpg > p2.gpg ? 0 : 1;
-        const genderScope = p1.gender === 'Open' ? 'Open Squads' : "Women's Squads";
-
-        return {
-          signature: sig,
-          type: 'head_to_head',
-          category: 'Scoring Efficiency',
-          prompt: `Who recorded a higher goals-per-game average during the ${sName} campaign?`,
-          context: `${genderScope} • Minimum 2 match caps in ${sName}`,
-          options: [
-            {
-              title: toTitleCase(p1.name),
-              subtitle: p1.teams.join(', '),
-              val: p1.gpg,
-              displayVal: `${p1.displayGpg} goals/game (${p1.goals} goals, ${p1.appearances} caps)`
-            },
-            {
-              title: toTitleCase(p2.name),
-              subtitle: p2.teams.join(', '),
-              val: p2.gpg,
-              displayVal: `${p2.displayGpg} goals/game (${p2.goals} goals, ${p2.appearances} caps)`
-            }
-          ],
-          correctIndex: winner,
-          explanation: `${winner === 0 ? toTitleCase(p1.name) : toTitleCase(p2.name)} (${winner === 0 ? p1.displayGpg : p2.displayGpg} gpg) held a higher scoring rate than ${winner === 0 ? toTitleCase(p2.name) : toTitleCase(p1.name)} (${winner === 0 ? p2.displayGpg : p1.displayGpg} gpg) in ${sName}.`
-        };
-      }
-    }
+  for (const sName of seededShuffle(activeGoalSeasons(), rng)) {
+    const cands = familiarPool(players.filter(p => p.perSeason[sName] && p.perSeason[sName].goalApps >= 3 && p.perSeason[sName].goals >= 1))
+      .map(p => {
+        const s = p.perSeason[sName];
+        return { ...p, sGoals: s.goals, sApps: s.goalApps, sTeams: s.teams, gpg: s.goals / s.goalApps };
+      });
+    const sig = (a, b) => `eff_${sName}_${[a.name, b.name].sort().join('_')}`;
+    const pair = pickPair(cands, c => parseFloat(c.gpg.toFixed(2)), { kind: 'rate', rng, isDaily, sameGroup: (a, b) => a.gender === b.gender, sig });
+    if (!pair) continue;
+    const fmt = c => `${c.gpg.toFixed(2)} a game (${c.sGoals} in ${c.sApps})`;
+    const w = pair[0].gpg > pair[1].gpg ? 0 : 1;
+    return {
+      signature: sig(pair[0], pair[1]),
+      type: 'head_to_head',
+      category: 'Season Goals per Game',
+      prompt: `Who scored more goals per game in ${sName}?`,
+      context: `${squadsLabel(pair[0].gender)} · BUCS matches in ${sName} · at least 3 games`,
+      options: pair.map(c => ({ title: c.name, subtitle: c.sTeams.map(squadShort).join(', '), val: c.gpg, displayVal: fmt(c) })),
+      correctIndex: w,
+      explanation: `${pair[w].name}: ${fmt(pair[w])}. ${pair[1 - w].name}: ${fmt(pair[1 - w])}.`
+    };
   }
   return null;
 }
 
 // Idea 3: "Matchday Mastermind" (Quad Choice: Highest Scoring Single Fixture)
-function generateFixtureHighScorerQuestion(rng, isDaily = false, category = 'mixed') {
+// Highest scoring of four matches for one team in one season (off by default: needs remembering scores).
+function generateFixtureHighScorerQuestion(rng, isDaily = false) {
   if (!rng) rng = Math.random;
-
-  const verifiedFixtures = [
-    { id: "fx_m2_aber_2023", team: "Bristol Men's 2nd Team", goals: 34, opp: "Aberystwyth Men's 1", date: "04 Mar 2023", ha: "H", score: "34 - 2 (Win)", desc: "34 Goals vs Aberystwyth (2023)" },
-    { id: "fx_w1_cardiff_2023", team: "Bristol Women's 1st Team", goals: 29, opp: "Cardiff Women's 1st Team", date: "22 Nov 2023", ha: "H", score: "29 - 12 (Win)", desc: "29 Goals vs Cardiff (2023)" },
-    { id: "fx_m1_imperial_2022", team: "Bristol Men's 1st Team", goals: 28, opp: "Imperial Men's 1", date: "23 Oct 2022", ha: "A", score: "28 - 12 (Win)", desc: "28 Goals at Imperial (2022)" },
-    { id: "fx_m1_oxford_2022", team: "Bristol Men's 1st Team", goals: 24, opp: "Oxford Men's 1", date: "15 Oct 2022", ha: "H", score: "24 - 15 (Win)", desc: "24 Goals vs Oxford (2022)" },
-    { id: "fx_m1_cardiff_2022", team: "Bristol Men's 1st Team", goals: 23, opp: "Cardiff Men's 1", date: "09 Nov 2022", ha: "H", score: "23 - 5 (Win)", desc: "23 Goals vs Cardiff (2022)" },
-    { id: "fx_m1_kings_2022", team: "Bristol Men's 1st Team", goals: 22, opp: "King's College Men's 1", date: "26 Oct 2022", ha: "H", score: "22 - 8 (Win)", desc: "22 Goals vs King's (2022)" },
-    { id: "fx_f1_exeter_2025", team: "Bristol Women's 1st Team", goals: 22, opp: "Exeter Women's 1st Team", date: "22 Oct 2025", ha: "H", score: "22 - 7 (Win)", desc: "22 Goals vs Exeter (2025)" },
-    { id: "fx_m2_bath_2022", team: "Bristol Men's 2nd Team", goals: 20, opp: "Bath Men's 2", date: "05 Nov 2022", ha: "A", score: "20 - 7 (Win)", desc: "20 Goals at Bath (2022)" },
-    { id: "fx_m1_kings_a_2022", team: "Bristol Men's 1st Team", goals: 20, opp: "King's College Men's 1", date: "04 Dec 2022", ha: "A", score: "20 - 10 (Win)", desc: "20 Goals at King's (2022)" },
-    { id: "fx_o1_cardiff_2026", team: "Bristol Open 1st Team", goals: 19, opp: "Cardiff Open 1st Team", date: "07 Oct 2026", ha: "A", score: "19 - 9 (Win)", desc: "19 Goals at Cardiff (2026)" },
-    { id: "fx_m1_cardiff_a_2022", team: "Bristol Men's 1st Team", goals: 18, opp: "Cardiff Men's 1", date: "04 Nov 2022", ha: "A", score: "18 - 8 (Win)", desc: "18 Goals at Cardiff (2022)" },
-    { id: "fx_o2_aber_2025", team: "Bristol Open 2nd Team", goals: 18, opp: "Aberystwyth Open 1st Team", date: "18 Oct 2025", ha: "H", score: "18 - 8 (Win)", desc: "18 Goals vs Aberystwyth (2025)" },
-    { id: "fx_o1_cardiffmet_2025", team: "Bristol Open 1st Team", goals: 17, opp: "Cardiff Met Open 1st Team", date: "08 Oct 2025", ha: "H", score: "17 - 6 (Win)", desc: "17 Goals vs Cardiff Met (2025)" },
-    { id: "fx_m1_bath_a_2022", team: "Bristol Men's 1st Team", goals: 16, opp: "Bath Men's 1", date: "05 Nov 2022", ha: "A", score: "16 - 6 (Win)", desc: "16 Goals at Bath (2022)" },
-    { id: "fx_m1_imperial_h_2022", team: "Bristol Men's 1st Team", goals: 16, opp: "Imperial Men's 1", date: "23 Nov 2022", ha: "H", score: "16 - 9 (Win)", desc: "16 Goals vs Imperial (2022)" },
-    { id: "fx_o1_cardiff_h_2026", team: "Bristol Open 1st Team", goals: 15, opp: "Cardiff Open 1st Team", date: "11 Nov 2026", ha: "H", score: "15 - 12 (Win)", desc: "15 Goals vs Cardiff (2026)" },
-    { id: "fx_m2_swansea_2023", team: "Bristol Men's 2nd Team", goals: 15, opp: "Swansea Men's 1", date: "25 Jan 2023", ha: "H", score: "15 - 11 (Win)", desc: "15 Goals vs Swansea (2023)" },
-    { id: "fx_o1_oxford_2026", team: "Bristol Open 1st Team", goals: 14, opp: "Oxford Open 1st Team", date: "21 Oct 2026", ha: "H", score: "14 - 8 (Win)", desc: "14 Goals vs Oxford (2026)" },
-    { id: "fx_m2_glos_2023", team: "Bristol Men's 2nd Team", goals: 14, opp: "Gloucestershire Men's 1", date: "15 Feb 2023", ha: "H", score: "14 - 10 (Win)", desc: "14 Goals vs Gloucestershire (2023)" },
-    { id: "fx_f2_swansea_2026", team: "Bristol Women's 2nd Team", goals: 13, opp: "Swansea Women's 1st Team", date: "07 Feb 2026", ha: "H", score: "13 - 14 (Defeat)", desc: "13 Goals vs Swansea (2026)" },
-    { id: "fx_o1_uwe_2025", team: "Bristol Open 1st Team", goals: 11, opp: "UWE Open 1st Team", date: "25 Jan 2025", ha: "H", score: "11 - 11 (Draw)", desc: "11 Goals vs UWE (2025)" },
-    { id: "fx_o1_exeter_2026", team: "Bristol Open 1st Team", goals: 10, opp: "Exeter Open 1st Team", date: "14 Oct 2026", ha: "A", score: "10 - 9 (Win)", desc: "10 Goals at Exeter (2026)" },
-    { id: "fx_f1_cardiff_2026", team: "Bristol Women's 1st Team", goals: 9, opp: "Cardiff Women's 1st Team", date: "21 Oct 2026", ha: "A", score: "9 - 13 (Defeat)", desc: "9 Goals at Cardiff (2026)" },
-    { id: "fx_o1_bath_2026", team: "Bristol Open 1st Team", goals: 8, opp: "Bath Open 1st Team", date: "28 Oct 2026", ha: "A", score: "8 - 6 (Win)", desc: "8 Goals at Bath (2026)" }
-  ];
-
-  let candidateFixtures = verifiedFixtures;
-  if (isDaily) {
-    if (category === 'mens') {
-      candidateFixtures = verifiedFixtures.filter(f => (f.team.toLowerCase().includes('open') || f.team.toLowerCase().includes("men's")) && !f.team.toLowerCase().includes("women"));
-    } else if (category === 'womens') {
-      candidateFixtures = verifiedFixtures.filter(f => f.team.toLowerCase().includes('women') || f.team.toLowerCase().includes('female'));
-    }
-  }
-
-  // Filter fixtures by active squad
-  const eligible = isDaily ? candidateFixtures : verifiedFixtures.filter(f => squadMatchesActive(f.team));
-  const pool = eligible.length >= 4 ? eligible : candidateFixtures;
-  if (pool.length < 4) return null;
-
-  // Group by squad if possible or select from pool
-  const targetSquads = seededShuffle([...new Set(pool.map(f => f.team))], rng);
-  for (const sqName of targetSquads) {
-    const squadFixtures = pool.filter(f => f.team === sqName);
-    const subPool = squadFixtures.length >= 4 ? squadFixtures : pool;
-    if (subPool.length < 4) continue;
-
-    const sorted = [...subPool].sort((a, b) => b.goals - a.goals);
-    // Find highest scoring fixture
-    const topFixture = sorted[0];
-    if (sorted[1].goals === topFixture.goals) continue; // Ensure strictly higher
-
-    const distractors = seededShuffle(sorted.slice(1), rng).slice(0, 3);
-    if (distractors.length < 3) continue;
-
-    const sig = `fx_high_${topFixture.id}`;
-    if (!isDaily && gameState.recentQuestionSignatures.includes(sig)) continue;
-
-    const rawOptions = [topFixture, ...distractors].map(f => {
-      const oppClean = (f.opp || f.opponent || 'Opponent')
-        .replace(/\s*(Women's|Men's|Open|Female)\s*(1st\s+Team|2nd\s+Team|1|2|Team)?/gi, '')
-        .trim();
-      const ha = (f.ha === 'A' || (f.venue && f.venue.toLowerCase().includes('away')) || (f.desc && f.desc.includes(' at '))) ? 'A' : 'H';
+  const bySquadSeason = {};
+  activeMatches(false).forEach(m => { (bySquadSeason[m.squad + '|' + m.season] = bySquadSeason[m.squad + '|' + m.season] || []).push(m); });
+  for (const key of seededShuffle(Object.keys(bySquadSeason), rng)) {
+    const ms = bySquadSeason[key];
+    if (ms.length < 4) continue;
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const four = seededShuffle(ms, rng).slice(0, 4);
+      const sorted = [...four].sort((a, b) => b.bristolScore - a.bristolScore);
+      if (sorted[0].bristolScore === sorted[1].bristolScore) continue;
+      const sig = `fx_high_${sorted[0].date}_${sorted[0].squad}`;
+      if (!isDaily && gameState.recentQuestionSignatures.includes(sig)) continue;
+      const options = four.map(m => ({
+        title: `${m.isHome ? 'vs' : 'at'} ${oppShort(m.opponent)} (${m.formattedDate})`,
+        val: m.bristolScore,
+        displayVal: `${m.score} ${m.result === 'W' ? 'win' : (m.result === 'D' ? 'draw' : 'defeat')}`
+      }));
+      const top = sorted[0];
       return {
-        title: `vs ${oppClean} on ${f.date} [${ha}]`,
-        val: f.goals,
-        displayVal: `${f.goals} Goals (${f.score})`
+        signature: sig,
+        type: 'quad_choice',
+        category: 'Highest Scoring Match',
+        prompt: `In which of these ${seasonFromShort(top.season)} matches did the ${SQUAD_LABEL[top.squad]} score the most goals?`,
+        context: `${SQUAD_LABEL[top.squad]} · BUCS ${seasonFromShort(top.season)}`,
+        options: options,
+        correctIndex: four.indexOf(top),
+        explanation: `The ${SQUAD_LABEL[top.squad]} scored ${top.bristolScore} ${top.isHome ? 'at home to' : 'away at'} ${oppShort(top.opponent)} on ${top.formattedDate} (${top.score}).`
       };
-    });
-    const options = seededShuffle(rawOptions, rng);
-
-    const correctIdx = options.findIndex(opt => opt.val === topFixture.goals);
-
-    return {
-      signature: sig,
-      type: 'quad_choice',
-      category: 'Matchday Mastermind',
-      prompt: `In which historic fixture did Bristol score the most goals?`,
-      context: `Official BUCS matchday scorelines`,
-      options: options,
-      correctIndex: correctIdx,
-      explanation: `Bristol scored ${topFixture.goals} goals against ${topFixture.opp} on ${topFixture.date} (Final score: ${topFixture.score}).`
-    };
+    }
   }
   return null;
 } // Idea 4: "Iron Man / Iron Woman" (1v1 Most Total Caps / Appearances)
-function generateTotalCapsQuestion(players, rng, isDaily = false, category = 'mixed') {
+// Who has played more matches (two players of the same gender).
+function generateTotalCapsQuestion(players, rng, isDaily = false) {
   if (!rng) rng = Math.random;
   if (!players || players.length < 2) return null;
-  const earliest = getEarliestSeasonLabel(gameState.activeSeasons);
-  const eligible = players.filter(p => {
-    if (p.appearances < 3) return false;
-    if (isDaily) {
-      if (category === 'mens' && p.gender !== 'Open') return false;
-      if (category === 'womens' && p.gender !== 'Female') return false;
-    }
-    return true;
-  });
-  if (eligible.length < 2) return null;
-
-  const shuffled = seededShuffle(eligible, rng);
-  for (let i = 0; i < shuffled.length - 1; i++) {
-    for (let j = i + 1; j < shuffled.length; j++) {
-      const p1 = shuffled[i];
-      const p2 = shuffled[j];
-      if (p1.gender !== p2.gender) continue;
-      if (p1.appearances === p2.appearances) continue;
-
-      const diff = Math.abs(p1.appearances - p2.appearances);
-      const maxDiff = isDaily ? 6 : (gameState.difficulty === 'hard' ? 3 : (gameState.difficulty === 'medium' ? 6 : 999));
-      if (diff > maxDiff) continue;
-
-      const sig = `caps_${[p1.name, p2.name].sort().join('_')}`;
-      if (!isDaily && gameState.recentQuestionSignatures.includes(sig)) continue;
-
-      const winner = p1.appearances > p2.appearances ? 0 : 1;
-      const genderScope = p1.gender === 'Open' ? 'Open Squads' : "Women's Squads";
-
-      return {
-        signature: sig,
-        type: 'head_to_head',
-        category: 'Total Appearances',
-        prompt: `Who recorded more total official BUCS match appearances?`,
-        context: `${genderScope} • Aggregated data recorded since ${earliest}`,
-        options: [
-          {
-            title: toTitleCase(p1.name),
-            subtitle: p1.teams.join(', '),
-            val: p1.appearances,
-            displayVal: `${p1.appearances} total appearances (${p1.goals} goals)`
-          },
-          {
-            title: toTitleCase(p2.name),
-            subtitle: p2.teams.join(', '),
-            val: p2.appearances,
-            displayVal: `${p2.appearances} total appearances (${p2.goals} goals)`
-          }
-        ],
-        correctIndex: winner,
-        explanation: `${winner === 0 ? toTitleCase(p1.name) : toTitleCase(p2.name)} (${winner === 0 ? p1.appearances : p2.appearances} caps) played in more official BUCS fixtures than ${winner === 0 ? toTitleCase(p2.name) : toTitleCase(p1.name)} (${winner === 0 ? p2.appearances : p1.appearances} caps).`
-      };
-    }
-  }
-  return null;
+  const sig = (a, b) => `caps_${[a.name, b.name].sort().join('_')}`;
+  const pair = pickPair(familiarPool(players.filter(p => p.appearances >= 3)), p => p.appearances,
+    { kind: 'count', rng, isDaily, sameGroup: (a, b) => a.gender === b.gender, sig });
+  if (!pair) return null;
+  const w = pair[0].appearances > pair[1].appearances ? 0 : 1;
+  return {
+    signature: sig(pair[0], pair[1]),
+    type: 'head_to_head',
+    category: 'Most Appearances',
+    prompt: 'Who has played more BUCS matches for Bristol?',
+    context: scopeText(pair[0].gender, false),
+    options: pair.map(p => ({ title: p.name, subtitle: p.teams.map(squadShort).join(', '), val: p.appearances, displayVal: `${p.appearances} appearances` })),
+    correctIndex: w,
+    explanation: `${pair[w].name} has ${pair[w].appearances} appearances; ${pair[1 - w].name} has ${pair[1 - w].appearances}.`
+  };
 } // Idea 6: "The Milestone Race" (1v1: Who reached 25 or 10 career goals in fewer match appearances?)
 function generateCenturyMilestoneRaceQuestion(players, rng, isDaily = false, category = 'mixed') {
   if (!rng) rng = Math.random;
@@ -1585,7 +1622,7 @@ function generateCenturyMilestoneRaceQuestion(players, rng, isDaily = false, cat
         type: 'head_to_head',
         category: 'Milestone Race',
         prompt: `Who reached ${target} career BUCS goals in fewer match appearances?`,
-        context: `Chronological game logs ordered by match date`,
+        context: `Counting BUCS games from 2023/24, when scorers started being recorded`,
         options: [
           {
             title: toTitleCase(p1.player),
@@ -1607,85 +1644,30 @@ function generateCenturyMilestoneRaceQuestion(players, rng, isDaily = false, cat
   }
   return null;
 } // Idea 7: "Season-over-Season Jump" (1v1: Who increased their goal tally by more between consecutive seasons?)
-function generateSeasonScoringJumpQuestion(players, rng, isDaily = false, category = 'mixed') {
+// Season-to-season jump in goals (off by default).
+function generateSeasonScoringJumpQuestion(players, rng, isDaily = false) {
   if (!rng) rng = Math.random;
-  const pairs = [
-    { s1: '2022/23', s2: '2023/24', label: '22/23 to 23/24' },
-    { s1: '2023/24', s2: '2024/25', label: '23/24 to 24/25' },
-    { s1: '2024/25', s2: '2025/26', label: '24/25 to 25/26' },
-    { s1: '2025/26', s2: '2026/27', label: '25/26 to 26/27' }
-  ];
-
-  const shuffledPairs = seededShuffle(pairs, rng);
-  for (const pair of shuffledPairs) {
-    if (!isDaily) {
-      if (!gameState.activeSeasons.includes(pair.s1) || !gameState.activeSeasons.includes(pair.s2)) continue;
-    }
-
-    const candidates = [];
-    players.forEach(p => {
-      if (isDaily) {
-        if (category === 'mens' && p.gender !== 'Open') return;
-        if (category === 'womens' && p.gender !== 'Female') return;
-      }
-      const ps = p.perSeason;
-      if (ps && ps[pair.s1] && ps[pair.s2]) {
-        const g1 = ps[pair.s1].goals;
-        const g2 = ps[pair.s2].goals;
-        const jump = g2 - g1;
-        candidates.push({
-          name: p.name,
-          gender: p.gender,
-          teams: p.teams,
-          g1: g1,
-          g2: g2,
-          jump: jump
-        });
-      }
-    });
-
-    if (candidates.length < 2) continue;
-    const shuffled = seededShuffle(candidates, rng);
-
-    for (let i = 0; i < shuffled.length - 1; i++) {
-      for (let j = i + 1; j < shuffled.length; j++) {
-        const p1 = shuffled[i];
-        const p2 = shuffled[j];
-        if (p1.gender !== p2.gender) continue;
-        if (p1.jump === p2.jump) continue;
-
-        const sig = `jump_${pair.s1}_${pair.s2}_${[p1.name, p2.name].sort().join('_')}`;
-        if (!isDaily && gameState.recentQuestionSignatures.includes(sig)) continue;
-
-        const winner = p1.jump > p2.jump ? 0 : 1;
-        const genderScope = p1.gender === 'Open' ? 'Open Squads' : "Women's Squads";
-        const fmtJump = v => (v >= 0 ? `+${v}` : `${v}`);
-
-        return {
-          signature: sig,
-          type: 'head_to_head',
-          category: 'Scoring Leap',
-          prompt: `Who increased their goal tally by more from ${pair.label}?`,
-          context: `${genderScope} • Year-over-year player progression`,
-          options: [
-            {
-              title: toTitleCase(p1.name),
-              subtitle: p1.teams.join(', '),
-              val: p1.jump,
-              displayVal: `${fmtJump(p1.jump)} goals (${p1.g1} in ${pair.s1} → ${p1.g2} in ${pair.s2})`
-            },
-            {
-              title: toTitleCase(p2.name),
-              subtitle: p2.teams.join(', '),
-              val: p2.jump,
-              displayVal: `${fmtJump(p2.jump)} goals (${p2.g1} in ${pair.s1} → ${p2.g2} in ${pair.s2})`
-            }
-          ],
-          correctIndex: winner,
-          explanation: `${winner === 0 ? toTitleCase(p1.name) : toTitleCase(p2.name)} increased their output by ${fmtJump(winner === 0 ? p1.jump : p2.jump)} goals, compared to ${fmtJump(winner === 0 ? p2.jump : p1.jump)} goals for ${winner === 0 ? toTitleCase(p2.name) : toTitleCase(p1.name)}.`
-        };
-      }
-    }
+  const seasons = [...activeGoalSeasons()].sort();
+  const pairs = [];
+  for (let i = 0; i < seasons.length - 1; i++) pairs.push([seasons[i], seasons[i + 1]]);
+  for (const [s1, s2] of seededShuffle(pairs, rng)) {
+    const cands = familiarPool(players.filter(p => p.perSeason[s1] && p.perSeason[s2] && p.perSeason[s1].goalApps > 0 && p.perSeason[s2].goalApps > 0))
+      .map(p => ({ ...p, g1: p.perSeason[s1].goals, g2: p.perSeason[s2].goals, jump: p.perSeason[s2].goals - p.perSeason[s1].goals }));
+    const sig = (a, b) => `jump_${s1}_${[a.name, b.name].sort().join('_')}`;
+    const pair = pickPair(cands, c => c.jump, { kind: 'count', rng, isDaily, sameGroup: (a, b) => a.gender === b.gender, sig });
+    if (!pair) continue;
+    const f = v => (v >= 0 ? `+${v}` : `${v}`);
+    const w = pair[0].jump > pair[1].jump ? 0 : 1;
+    return {
+      signature: sig(pair[0], pair[1]),
+      type: 'head_to_head',
+      category: 'Biggest Improvement',
+      prompt: `Whose goal tally went up more from ${s1} to ${s2}?`,
+      context: `${squadsLabel(pair[0].gender)} · BUCS goals in each season`,
+      options: pair.map(c => ({ title: c.name, subtitle: c.teams.map(squadShort).join(', '), val: c.jump, displayVal: `${f(c.jump)} (${c.g1} → ${c.g2})` })),
+      correctIndex: w,
+      explanation: `${pair[w].name} went ${pair[w].g1} → ${pair[w].g2} (${f(pair[w].jump)}); ${pair[1 - w].name} went ${pair[1 - w].g1} → ${pair[1 - w].g2} (${f(pair[1 - w].jump)}).`
+    };
   }
   return null;
 }
@@ -1695,212 +1677,93 @@ function generateSeasonScoringJumpQuestion(players, rng, isDaily = false, catego
 // --------------------------------------------------------------------------
 
 // 1. "Who has had a higher peak scoring season, Player A vs Player B"
-function generateHigherPeakSeasonQuestion(players, rng, isDaily = false, category = 'mixed') {
+// Whose best season had more goals.
+function generateHigherPeakSeasonQuestion(players, rng, isDaily = false) {
   if (!rng) rng = Math.random;
   if (!players || players.length < 2) return null;
-  const candidates = [];
+  const cands = [];
   players.forEach(p => {
-    if (isDaily) {
-      if (category === 'mens' && p.gender !== 'Open') return;
-      if (category === 'womens' && p.gender !== 'Female') return;
-    }
-    if (!p.perSeason || p.appearances < 2 || p.goals < 1) return;
-    let peakGoals = -1;
-    let peakSeason = '';
-    let peakApps = 0;
-    Object.entries(p.perSeason).forEach(([sName, sStat]) => {
-      if (sStat.goals > peakGoals) {
-        peakGoals = sStat.goals;
-        peakSeason = sName;
-        peakApps = sStat.appearances;
-      }
+    let best = null;
+    Object.entries(p.perSeason).forEach(([s, st]) => {
+      if (st.goalApps > 0 && (!best || st.goals > best.goals)) best = { season: s, goals: st.goals, teams: st.teams };
     });
-    if (peakGoals >= 1) {
-      candidates.push({
-        name: p.name,
-        gender: p.gender,
-        teams: p.teams,
-        peakGoals: peakGoals,
-        peakSeason: peakSeason,
-        peakApps: peakApps
-      });
-    }
+    if (best && best.goals >= 1) cands.push({ ...p, peak: best });
   });
-
-  if (candidates.length < 2) return null;
-  const shuffled = seededShuffle(candidates, rng);
-
-  for (let i = 0; i < shuffled.length - 1; i++) {
-    for (let j = i + 1; j < shuffled.length; j++) {
-      const p1 = shuffled[i];
-      const p2 = shuffled[j];
-      if (p1.gender !== p2.gender) continue;
-      if (p1.peakGoals === p2.peakGoals) continue;
-
-      const diff = Math.abs(p1.peakGoals - p2.peakGoals);
-      const maxDiff = isDaily ? 8 : (gameState.difficulty === 'hard' ? 5 : (gameState.difficulty === 'medium' ? 12 : 999));
-      if (diff > maxDiff) continue;
-
-      const sig = `peak_season_${[p1.name, p2.name].sort().join('_')}`;
-      if (!isDaily && gameState.recentQuestionSignatures.includes(sig)) continue;
-
-      const winner = p1.peakGoals > p2.peakGoals ? 0 : 1;
-      const genderScope = p1.gender === 'Open' ? 'Open Squads' : "Women's Squads";
-      const winP = winner === 0 ? p1 : p2;
-      const loseP = winner === 0 ? p2 : p1;
-
-      return {
-        signature: sig,
-        type: 'head_to_head',
-        category: 'Career Peak Season',
-        prompt: `Who recorded a higher single-season peak goal tally in BUCS?`,
-        context: `${genderScope} • Career single-campaign peak`,
-        options: [
-          {
-            title: toTitleCase(p1.name),
-            subtitle: p1.teams.join(', '),
-            val: p1.peakGoals,
-            displayVal: `${p1.peakGoals} goals (${p1.peakSeason})`
-          },
-          {
-            title: toTitleCase(p2.name),
-            subtitle: p2.teams.join(', '),
-            val: p2.peakGoals,
-            displayVal: `${p2.peakGoals} goals (${p2.peakSeason})`
-          }
-        ],
-        correctIndex: winner,
-        explanation: `${toTitleCase(winP.name)} recorded a peak of ${winP.peakGoals} goals in ${winP.peakSeason}, higher than ${toTitleCase(loseP.name)}'s peak of ${loseP.peakGoals} goals in ${loseP.peakSeason}.`
-      };
-    }
-  }
-  return null;
+  const sig = (a, b) => `peak_season_${[a.name, b.name].sort().join('_')}`;
+  const pair = pickPair(familiarPool(cands), c => c.peak.goals, { kind: 'count', rng, isDaily, sameGroup: (a, b) => a.gender === b.gender, sig });
+  if (!pair) return null;
+  const w = pair[0].peak.goals > pair[1].peak.goals ? 0 : 1;
+  const fmt = c => `${c.peak.goals} goals in ${c.peak.season} (${c.peak.teams.map(squadShort).join(', ')})`;
+  return {
+    signature: sig(pair[0], pair[1]),
+    type: 'head_to_head',
+    category: 'Best Season',
+    prompt: 'Whose best season had more goals?',
+    context: scopeText(pair[0].gender, true),
+    options: pair.map(c => ({ title: c.name, subtitle: c.teams.map(squadShort).join(', '), val: c.peak.goals, displayVal: fmt(c) })),
+    correctIndex: w,
+    explanation: `${pair[w].name}'s best: ${fmt(pair[w])}. ${pair[1 - w].name}'s best: ${fmt(pair[1 - w])}.`
+  };
 }
 
 // 2. "Who has recorded more goals in a single BUCS game, Player A or Player B"
-function generateSingleGamePeakQuestion(rng, isDaily = false, category = 'mixed') {
+// Most goals in a single match, worked out from the matches in play.
+function generateSingleGamePeakQuestion(rng, isDaily = false) {
   if (!rng) rng = Math.random;
-  if (typeof MATCH_STATS === 'undefined' || !MATCH_STATS.peaks) return null;
-  const peaksMap = MATCH_STATS.peaks;
-  let peakList = Object.values(peaksMap).filter(p => p.goals >= 2);
-  if (isDaily) {
-    if (category === 'mens') {
-      peakList = peakList.filter(p => (p.bristolTeam.toLowerCase().includes('open') || p.bristolTeam.toLowerCase().includes("men's")) && !p.bristolTeam.toLowerCase().includes("women"));
-    } else if (category === 'womens') {
-      peakList = peakList.filter(p => p.bristolTeam.toLowerCase().includes('women') || p.bristolTeam.toLowerCase().includes('female'));
-    }
-  }
-  if (peakList.length < 2) return null;
-
-  const shuffled = seededShuffle(peakList, rng);
-
-  for (let i = 0; i < shuffled.length - 1; i++) {
-    for (let j = i + 1; j < shuffled.length; j++) {
-      const p1 = shuffled[i];
-      const p2 = shuffled[j];
-      if (p1.name.toLowerCase() === p2.name.toLowerCase()) continue;
-      if (p1.goals === p2.goals) continue;
-
-      const diff = Math.abs(p1.goals - p2.goals);
-      const maxDiff = isDaily ? 4 : (gameState.difficulty === 'hard' ? 2 : (gameState.difficulty === 'medium' ? 5 : 999));
-      if (diff > maxDiff) continue;
-
-      const sig = `single_game_${[p1.name, p2.name].sort().join('_')}`;
-      if (!isDaily && gameState.recentQuestionSignatures.includes(sig)) continue;
-
-      const winner = p1.goals > p2.goals ? 0 : 1;
-      const winP = winner === 0 ? p1 : p2;
-      const loseP = winner === 0 ? p2 : p1;
-
-      return {
-        signature: sig,
-        type: 'head_to_head',
-        category: 'Single-Match Goal Peak',
-        prompt: `Who has scored more goals for Bristol in a single BUCS match?`,
-        context: `Official BUCS matchday team sheet performances for Bristol`,
-        options: [
-          {
-            title: toTitleCase(p1.name),
-            subtitle: p1.bristolTeam,
-            val: p1.goals,
-            displayVal: `${p1.goals} goals (${p1.venue}, ${p1.date})`
-          },
-          {
-            title: toTitleCase(p2.name),
-            subtitle: p2.bristolTeam,
-            val: p2.goals,
-            displayVal: `${p2.goals} goals (${p2.venue}, ${p2.date})`
-          }
-        ],
-        correctIndex: winner,
-        explanation: `${toTitleCase(winP.name)} scored ${winP.goals} goals for Bristol ${winP.venue} (${winP.date}), higher than ${toTitleCase(loseP.name)}'s single-game peak of ${loseP.goals} goals.`
-      };
-    }
-  }
-  return null;
+  const best = new Map();
+  activeMatches(true).forEach(m => {
+    m.roster.forEach(r => {
+      const cur = best.get(r.name);
+      if (r.goals >= 1 && (!cur || r.goals > cur.goals)) best.set(r.name, { name: r.name, goals: r.goals, m, gender: m.gender });
+    });
+  });
+  const known = new Map(gameState.filteredPlayers.map(p => [p.name, p]));
+  const cands = [...best.values()].filter(c => c.goals >= 2 && known.has(c.name)).map(c => ({ ...known.get(c.name), peak: c }));
+  const sig = (a, b) => `single_game_${[a.name, b.name].sort().join('_')}`;
+  const pair = pickPair(familiarPool(cands), c => c.peak.goals, { kind: 'small', rng, isDaily, sameGroup: (a, b) => a.gender === b.gender, sig });
+  if (!pair) return null;
+  const fmt = c => `${c.peak.goals} goals ${c.peak.m.isHome ? 'vs' : 'at'} ${oppShort(c.peak.m.opponent)}, ${c.peak.m.formattedDate}`;
+  const w = pair[0].peak.goals > pair[1].peak.goals ? 0 : 1;
+  return {
+    signature: sig(pair[0], pair[1]),
+    type: 'head_to_head',
+    category: 'Most Goals in One Match',
+    prompt: 'Who has scored more goals in a single BUCS match?',
+    context: scopeText(pair[0].gender, true),
+    options: pair.map(c => ({ title: c.name, subtitle: c.teams.map(squadShort).join(', '), val: c.peak.goals, displayVal: fmt(c) })),
+    correctIndex: w,
+    explanation: `${pair[w].name}: ${fmt(pair[w])}. ${pair[1 - w].name}: ${fmt(pair[1 - w])}.`
+  };
 }
 
 // 3. "Guess the bristol top scorer from a game from options (options all played, prioritise scorers)"
-function generateGameTopScorerQuestion(rng, isDaily = false, category = 'mixed') {
+// Top scorer in one match. Easier levels use more recent matches.
+function generateGameTopScorerQuestion(rng, isDaily = false) {
   if (!rng) rng = Math.random;
-  if (typeof MATCH_STATS === 'undefined' || !MATCH_STATS.matches || MATCH_STATS.matches.length === 0) return null;
-  let candidateMatches = MATCH_STATS.matches;
-  if (isDaily) {
-    if (category === 'mens') {
-      candidateMatches = candidateMatches.filter(m => (m.bristolTeam.toLowerCase().includes('open') || m.bristolTeam.toLowerCase().includes("men's")) && !m.bristolTeam.toLowerCase().includes("women"));
-    } else if (category === 'womens') {
-      candidateMatches = candidateMatches.filter(m => m.bristolTeam.toLowerCase().includes('women') || m.bristolTeam.toLowerCase().includes('female'));
-    }
-  }
-  const matches = seededShuffle(candidateMatches, rng);
-
-  for (const m of matches) {
-    if (!m.roster || m.roster.length < 4) continue;
-    if (!m.topScorer || m.topScorer.goals <= 0) continue;
+  const recent = recentSeasonsForLevel();
+  let ms = activeMatches(true).filter(m => recent.includes(seasonFromShort(m.season)));
+  if (ms.length === 0) ms = activeMatches(true);
+  for (const m of seededShuffle(ms, rng)) {
+    if (!m.topScorer || !m.roster || m.roster.length < 4) continue;
     if (m.runnerUp && m.runnerUp.goals === m.topScorer.goals) continue;
-
-    // Check squad and season match when not in Daily mode
-    if (!isDaily && gameState.gameMode !== 'daily') {
-      if (m.bristolTeam && !squadMatchesActive(m.bristolTeam)) continue;
-      const seasonMap = { '21-22': '2021/22', '22-23': '2022/23', '23-24': '2023/24', '24-25': '2024/25', '25-26': '2025/26', '26-27': '2026/27' };
-      const fullSeason = seasonMap[m.season] || m.season;
-      if (gameState.activeSeasons && gameState.activeSeasons.length > 0 && !gameState.activeSeasons.includes(fullSeason)) continue;
-    }
-
-    const topScorer = m.topScorer;
-    const sig = `game_top_${m.date}_${(m.opponent || '').replace(/\s+/g, '_')}`;
+    const sig = `game_top_${m.date}_${m.squad}`;
     if (!isDaily && gameState.recentQuestionSignatures.includes(sig)) continue;
-
-    // Filter roster for distractors: must have played for Bristol in this game, prioritize goalscorers!
-    const otherPlayers = m.roster.filter(p => p.name.toLowerCase() !== topScorer.name.toLowerCase());
-    if (otherPlayers.length < 3) continue;
-
-    // Prioritize scorers first, then non-scorers
-    const otherScorers = seededShuffle(otherPlayers.filter(p => p.goals > 0), rng);
-    const nonScorers = seededShuffle(otherPlayers.filter(p => p.goals === 0), rng);
-    const candidateDistractors = [...otherScorers, ...nonScorers];
-    const pickedDistractors = candidateDistractors.slice(0, 3);
-    if (pickedDistractors.length < 3) continue;
-
-    const rawOptions = [topScorer, ...pickedDistractors].map(p => ({
-      title: toTitleCase(p.name),
-      val: p.goals,
-      displayVal: `${p.goals} goal${p.goals === 1 ? '' : 's'}`
+    const others = m.roster.filter(p => p.name !== m.topScorer.name);
+    const picks = [...seededShuffle(others.filter(p => p.goals > 0), rng), ...seededShuffle(others.filter(p => p.goals === 0), rng)].slice(0, 3);
+    if (picks.length < 3) continue;
+    const options = seededShuffle([m.topScorer, ...picks], rng).map(p => ({
+      title: p.name, val: p.goals, displayVal: `${p.goals} goal${p.goals === 1 ? '' : 's'}`
     }));
-    const allOptions = seededShuffle(rawOptions, rng);
-
-    const correctIdx = allOptions.findIndex(opt => opt.title.toLowerCase() === topScorer.name.toLowerCase());
-    const matchDate = m.formattedDate || formatFixtureDate(m.date);
-
+    const resultWord = m.result === 'W' ? 'won' : (m.result === 'D' ? 'drew' : 'lost');
     return {
       signature: sig,
       type: 'quad_choice',
-      category: 'Matchday Top Scorer',
-      prompt: `Who scored the most goals for Bristol ${m.venue} on ${matchDate}?`,
-      context: `${m.bristolTeam} • All options played for Bristol in this match`,
-      options: allOptions,
-      correctIndex: correctIdx,
-      explanation: `${toTitleCase(topScorer.name)} scored a team-leading ${topScorer.goals} goals for Bristol ${m.venue} on ${matchDate}.`
+      category: 'Match Top Scorer',
+      prompt: `Who was top scorer when the ${SQUAD_LABEL[m.squad]} ${resultWord} ${m.score} ${m.isHome ? 'at home to' : 'away at'} ${oppShort(m.opponent)}?`,
+      context: `${m.formattedDate} · ${seasonFromShort(m.season)} · ${m.competition || 'BUCS'} · all four played in this match`,
+      options: options,
+      correctIndex: options.findIndex(o => o.title === m.topScorer.name),
+      explanation: `${m.topScorer.name} scored ${m.topScorer.goals} in the ${m.score} ${m.result === 'W' ? 'win' : (m.result === 'D' ? 'draw' : 'defeat')} ${m.isHome ? 'vs' : 'at'} ${oppShort(m.opponent)} on ${m.formattedDate}.`
     };
   }
   return null;
@@ -1908,67 +1771,37 @@ function generateGameTopScorerQuestion(rng, isDaily = false, category = 'mixed')
 
 
 // 2. Dynamic Combined Group Goals: Tuned by Difficulty (1-5 Goals on Hard)
-function generateGroupCombinedQuestion(players) {
-  const openScorers = players.filter(p => p.gender === 'Open' && p.goals > 0);
-  const femaleScorers = players.filter(p => p.gender === 'Female' && p.goals > 0);
-
-  let pool = [];
-  if (openScorers.length >= 6 && femaleScorers.length >= 6) {
-    pool = Math.random() < 0.5 ? openScorers : femaleScorers;
-  } else if (openScorers.length >= 6) {
-    pool = openScorers;
-  } else if (femaleScorers.length >= 6) {
-    pool = femaleScorers;
-  } else {
-    return null;
-  }
-
-  const scorers = pool;
-  const genderScope = scorers[0].gender === 'Open' ? 'Open Squads' : "Women's Squads";
-  const earliest = getEarliestSeasonLabel(gameState.activeSeasons);
-  const maxDiffAllowed = getDiffTolerance('group_goals');
-
+// Which group of 2-3 players has more goals between them.
+function generateGroupCombinedQuestion(players, rng) {
+  if (!rng) rng = Math.random;
+  const scorers = familiarPool(players.filter(p => p.goals > 0 && p.goalApps >= 3));
+  const byGender = { Open: scorers.filter(p => p.gender === 'Open'), Female: scorers.filter(p => p.gender === 'Female') };
+  const genders = Object.keys(byGender).filter(g => byGender[g].length >= 6);
+  if (genders.length === 0) return null;
+  const gender = genders[Math.floor(rng() * genders.length)];
+  const pool = byGender[gender];
+  const maxDiff = getDiffTolerance('group_goals');
+  const minDiff = getLevel() === 'easy' ? 8 : 1;
   for (let attempt = 0; attempt < 200; attempt++) {
-    const shuffled = [...scorers].sort(() => 0.5 - Math.random());
-    const sizeA = (attempt % 2 === 0) ? 2 : 3;
-    const sizeB = (attempt % 3 === 0) ? 2 : 3;
-
-    const groupA = shuffled.slice(0, sizeA);
-    const groupB = shuffled.slice(sizeA, sizeA + sizeB);
-
-    const totalA = groupA.reduce((sum, p) => sum + p.goals, 0);
-    const totalB = groupB.reduce((sum, p) => sum + p.goals, 0);
-
-    if (totalA === totalB) continue;
-
+    const shuffled = seededShuffle(pool, rng);
+    const sizeA = attempt % 2 === 0 ? 2 : 3, sizeB = attempt % 3 === 0 ? 2 : 3;
+    const groupA = shuffled.slice(0, sizeA), groupB = shuffled.slice(sizeA, sizeA + sizeB);
+    const totalA = groupA.reduce((s, p) => s + p.goals, 0), totalB = groupB.reduce((s, p) => s + p.goals, 0);
     const diff = Math.abs(totalA - totalB);
-    if (diff <= maxDiffAllowed) {
-      const namesA = groupA.map(p => p.name).sort().join('_');
-      const namesB = groupB.map(p => p.name).sort().join('_');
-      const sig = `grp_${[namesA, namesB].sort().join('__')}`;
-
-      if (gameState.recentQuestionSignatures.includes(sig)) continue;
-
-      return {
-        signature: sig,
-        type: 'group_combined',
-        category: 'Combined Squad Goals',
-        prompt: `Which player group recorded more combined goals?`,
-        context: `${genderScope} • Combined statistics recorded since the ${earliest} season`,
-        groupA: {
-          name: "Group 1",
-          members: groupA.map(p => ({ name: p.name, goals: p.goals })),
-          total: totalA
-        },
-        groupB: {
-          name: "Group 2",
-          members: groupB.map(p => ({ name: p.name, goals: p.goals })),
-          total: totalB
-        },
-        correctIndex: totalA > totalB ? 0 : 1,
-        explanation: `${totalA > totalB ? 'Group 1' : 'Group 2'} (${Math.max(totalA, totalB)} goals) exceeded ${totalA > totalB ? 'Group 2' : 'Group 1'} (${Math.min(totalA, totalB)} goals) by ${diff} goal${diff > 1 ? 's' : ''}.`
-      };
-    }
+    if (diff === 0 || diff > maxDiff || (diff < minDiff && attempt < 150)) continue;
+    const sig = `grp_${[groupA.map(p => p.name).sort().join('_'), groupB.map(p => p.name).sort().join('_')].sort().join('__')}`;
+    if (gameState.recentQuestionSignatures.includes(sig)) continue;
+    return {
+      signature: sig,
+      type: 'group_combined',
+      category: 'Group Goals',
+      prompt: 'Which group has scored more BUCS goals between them?',
+      context: scopeText(gender, true),
+      groupA: { name: 'Group 1', members: groupA.map(p => ({ name: p.name, goals: p.goals })), total: totalA },
+      groupB: { name: 'Group 2', members: groupB.map(p => ({ name: p.name, goals: p.goals })), total: totalB },
+      correctIndex: totalA > totalB ? 0 : 1,
+      explanation: `${totalA > totalB ? 'Group 1' : 'Group 2'} scored ${Math.max(totalA, totalB)}, ${diff} more than the other group's ${Math.min(totalA, totalB)}.`
+    };
   }
   return null;
 }
@@ -1984,125 +1817,74 @@ function generateGroupCombinedQuestion(players) {
 
 
 // 3. Dynamic Drag & Rank: Order 3–4 Players (Guaranteed No Ties, Single Gender Category)
-function generateOrderingQuestion(players, rng, isDaily = false, category = 'mixed') {
+// Rank 3-4 players by goals or appearances.
+function generateOrderingQuestion(players, rng, isDaily = false) {
   if (!rng) rng = Math.random;
   if (!players || players.length < 3) return null;
-
-  const count = isDaily ? 4 : ((gameState.difficulty === 'hard' || gameState.currentStreak >= 5) ? 4 : 3);
-  const earliest = getEarliestSeasonLabel(gameState.activeSeasons);
-
+  const lvl = getLevel();
+  const count = isDaily || lvl !== 'easy' ? 4 : 3;
+  const goalScope = activeGoalSeasons().length > 0;
   const stats = [
-    { key: 'goals', label: 'total goals scored', prompt: 'Rank these players from highest to lowest total goals scored', formatter: v => `${v} goals` },
-    { key: 'appearances', label: 'match appearances', prompt: 'Rank these players from most to fewest match appearances', formatter: v => `${v} appearances` },
-    { key: 'wins', label: 'matches won', prompt: 'Rank these players from most to fewest matches won', formatter: v => `${v} wins` }
-  ];
-  const chosenStat = stats[Math.floor(rng() * stats.length)];
-
-  // Group candidate players by gender to prevent cross-gender mixing
-  const openCandidates = players.filter(p => p.gender === 'Open');
-  const femaleCandidates = players.filter(p => p.gender === 'Female');
-
-  let targetPool = [];
-  if (isDaily && category === 'mens') {
-    targetPool = openCandidates;
-  } else if (isDaily && category === 'womens') {
-    targetPool = femaleCandidates;
-  } else if (openCandidates.length >= count && femaleCandidates.length >= count) {
-    targetPool = rng() < 0.5 ? openCandidates : femaleCandidates;
-  } else if (openCandidates.length >= count) {
-    targetPool = openCandidates;
-  } else if (femaleCandidates.length >= count) {
-    targetPool = femaleCandidates;
-  } else {
-    return null;
-  }
-
-  const genderLabel = targetPool[0].gender === 'Open' ? 'Open Squad Players' : "Women's Squad Players";
-  const candidatePool = seededShuffle(targetPool, rng);
+    { key: 'goals', goals: true, prompt: 'Rank these players by BUCS goals, most first', val: p => p.goals, ok: p => p.goalApps >= 3 && p.goals > 0, fmt: v => `${v} goals` },
+    { key: 'appearances', goals: false, prompt: 'Rank these players by BUCS appearances, most first', val: p => p.appearances, ok: p => p.appearances >= 2, fmt: v => `${v} appearances` }
+  ].filter(s => goalScope || !s.goals);
+  const stat = stats[Math.floor(rng() * stats.length)];
+  const pool = familiarPool(players.filter(stat.ok));
+  const genders = ['Open', 'Female'].filter(g => pool.filter(p => p.gender === g).length >= count);
+  if (genders.length === 0) return null;
+  const gender = genders[Math.floor(rng() * genders.length)];
+  // Easy: values well spread out; hard: close together.
+  const minGap = lvl === 'easy' ? 4 : (lvl === 'medium' ? 2 : 1);
   const selected = [];
-  const usedValues = new Set();
-
-  for (const p of candidatePool) {
-    const val = p[chosenStat.key];
-    if (val > 0 && !usedValues.has(val)) {
-      usedValues.add(val);
-      selected.push({
-        id: p.name.replace(/\s+/g, '_'),
-        name: toTitleCase(p.name),
-        teams: p.teams.join(', '),
-        val: val,
-        displayVal: chosenStat.formatter(val)
-      });
+  for (const p of seededShuffle(pool.filter(p => p.gender === gender), rng)) {
+    const v = stat.val(p);
+    if (selected.every(s => Math.abs(s.val - v) >= minGap)) {
+      selected.push({ id: p.name.replace(/[^A-Za-z0-9]+/g, '_'), name: p.name, teams: p.teams.map(squadShort).join(', '), val: v, displayVal: stat.fmt(v) });
       if (selected.length === count) break;
     }
   }
-
   if (selected.length < count) return null;
-
   const sortedDesc = [...selected].sort((a, b) => b.val - a.val);
-  const sig = `order_${sortedDesc.map(x => x.id).join('_')}_${chosenStat.key}`;
+  const sig = `order_${sortedDesc.map(x => x.id).join('_')}_${stat.key}`;
   if (!isDaily && gameState.recentQuestionSignatures.includes(sig)) return null;
-
-  let scrambled = [...selected];
-  let tries = 0;
-  while (JSON.stringify(scrambled.map(x => x.id)) === JSON.stringify(sortedDesc.map(x => x.id)) && tries < 10) {
-    scrambled = seededShuffle(scrambled, rng);
-    tries++;
-  }
-  if (JSON.stringify(scrambled.map(x => x.id)) === JSON.stringify(sortedDesc.map(x => x.id))) {
-    // Manually swap first two if still in sorted order
-    [scrambled[0], scrambled[1]] = [scrambled[1], scrambled[0]];
-  }
-
+  let scrambled = seededShuffle(selected, rng);
+  if (scrambled.map(x => x.id).join() === sortedDesc.map(x => x.id).join()) scrambled = [scrambled[1], scrambled[0], ...scrambled.slice(2)];
   return {
     signature: sig,
     type: 'ordering',
-    category: 'Rank Ordering',
-    prompt: chosenStat.prompt,
-    context: `Drag cards into order (Highest at top, lowest at bottom) • ${genderLabel} • Since ${earliest}`,
+    category: 'Rank the Players',
+    prompt: stat.prompt,
+    context: scopeText(gender, stat.goals),
     items: scrambled,
     correctOrderIds: sortedDesc.map(x => x.id),
     sortedItems: sortedDesc,
-    explanation: `Official order: ` + sortedDesc.map((x, i) => `${i + 1}. ${x.name} (${x.displayVal})`).join(', ')
+    explanation: 'Correct order: ' + sortedDesc.map((x, i) => `${i + 1}. ${x.name} (${x.displayVal})`).join(', ')
   };
 }
 
 // 4. Dynamic Single-Season Peak: Directly compares a player's real seasons in data
-function generateSeasonPeakQuestion(players) {
-  const multiSeasonPlayers = players.filter(p => Object.keys(p.perSeason).length >= 2);
-  if (multiSeasonPlayers.length === 0) return null;
-
-  const shuffled = [...multiSeasonPlayers].sort(() => 0.5 - Math.random());
-  for (const p of shuffled) {
-    const sKeys = Object.keys(p.perSeason);
-    const s1 = sKeys[0];
-    const s2 = sKeys[1];
-    const g1 = p.perSeason[s1].goals;
-    const g2 = p.perSeason[s2].goals;
-
-    if (g1 !== g2) {
-      const sig = `peak_${p.name.replace(/\s+/g, '_')}_${s1}_${s2}`;
-      if (gameState.recentQuestionSignatures.includes(sig)) continue;
-
-      const teamSquad1 = (p.perSeason[s1].teams && p.perSeason[s1].teams[0]) ? p.perSeason[s1].teams[0] : (p.teams[0] || "Bristol");
-      const teamSquad2 = (p.perSeason[s2].teams && p.perSeason[s2].teams[0]) ? p.perSeason[s2].teams[0] : (p.teams[0] || "Bristol");
-      const teamGames1 = getTeamGamesInSeason(s1, teamSquad1);
-      const teamGames2 = getTeamGamesInSeason(s2, teamSquad2);
-
-      return {
-        signature: sig,
-        type: 'season_peak',
-        category: 'Single-Season Peak',
-        prompt: `In which single season campaign did ${p.name} record more total goals?`,
-        context: `Individual Campaign Comparison • Team Games Included`,
-        options: [
-          { title: `${s1} Season`, subtitle: `${p.name}`, val: g1, displayVal: `${g1} goals in ${p.perSeason[s1].appearances} caps (${teamGames1} team matches played)` },
-          { title: `${s2} Season`, subtitle: `${p.name}`, val: g2, displayVal: `${g2} goals in ${p.perSeason[s2].appearances} caps (${teamGames2} team matches played)` }
-        ],
-        correctIndex: g1 > g2 ? 0 : 1,
-        explanation: `${p.name} scored ${Math.max(g1, g2)} goals in ${g1 > g2 ? s1 : s2} (${g1 > g2 ? teamGames1 : teamGames2} team matches played), compared to ${Math.min(g1, g2)} in ${g1 > g2 ? s2 : s1} (${g1 > g2 ? teamGames2 : teamGames1} team matches played).`
-      };
-    }
+// In which of two seasons did a player score more.
+function generateSeasonPeakQuestion(players, rng) {
+  if (!rng) rng = Math.random;
+  for (const p of seededShuffle(familiarPool(players), rng)) {
+    const seasons = Object.keys(p.perSeason).filter(s => p.perSeason[s].goalApps > 0);
+    if (seasons.length < 2) continue;
+    const [s1, s2] = seededShuffle(seasons, rng).slice(0, 2).sort();
+    const a = p.perSeason[s1], b = p.perSeason[s2];
+    if (a.goals === b.goals) continue;
+    const sig = `peak_${p.name}_${s1}_${s2}`;
+    if (gameState.recentQuestionSignatures.includes(sig)) continue;
+    const opt = (s, st) => ({ title: s, subtitle: st.teams.map(squadShort).join(', '), val: st.goals, displayVal: `${st.goals} goals in ${st.goalApps} games` });
+    return {
+      signature: sig,
+      type: 'season_peak',
+      category: 'Which Season?',
+      prompt: `In which season did ${p.name} score more BUCS goals?`,
+      context: `${squadsLabel(p.gender)} · goals for the selected teams`,
+      options: [opt(s1, a), opt(s2, b)],
+      correctIndex: a.goals > b.goals ? 0 : 1,
+      explanation: `${p.name} scored ${a.goals} in ${s1} (${a.goalApps} games) and ${b.goals} in ${s2} (${b.goalApps} games).`
+    };
   }
   return null;
 }
@@ -2118,277 +1900,107 @@ function generateSeasonPeakQuestion(players) {
 
 
 // 5. Official Match Outcome Trivia (100% Scraped & Verified BUCS Match Sheets)
-function generateMatchTriviaQuestion() {
-  const verifiedMatches = [
-    { id: "m_o1_cardiff_2026", team: "Bristol Open 1st Team", date: "07 Oct 2026", opp: "Cardiff Open 1st Team", venue: "Away", score: "19 - 9", result: "Win" },
-    { id: "m_o1_exeter_2026", team: "Bristol Open 1st Team", date: "14 Oct 2026", opp: "Exeter Open 1st Team", venue: "Away", score: "10 - 9", result: "Win" },
-    { id: "m_o1_bath_2026", team: "Bristol Open 1st Team", date: "28 Oct 2026", opp: "Bath Open 1st Team", venue: "Away", score: "8 - 6", result: "Win" },
-    { id: "m_o1_exeter_draw_2026", team: "Bristol Open 1st Team", date: "18 Nov 2026", opp: "Exeter Open 1st Team", venue: "Home", score: "10 - 10", result: "Draw" },
-    { id: "m_o1_cardiff_h_2026", team: "Bristol Open 1st Team", date: "11 Nov 2026", opp: "Cardiff Open 1st Team", venue: "Home", score: "15 - 12", result: "Win" },
-    { id: "m_o1_oxford_2026", team: "Bristol Open 1st Team", date: "21 Oct 2026", opp: "Oxford Open 1st Team", venue: "Home", score: "14 - 8", result: "Win" },
-    { id: "m_o1_cardiffmet_2025", team: "Bristol Open 1st Team", date: "08 Oct 2025", opp: "Cardiff Met Open 1st Team", venue: "Home", score: "17 - 6", result: "Win" },
-    { id: "m_o1_bath_away_2025", team: "Bristol Open 1st Team", date: "22 Oct 2025", opp: "Bath Open 1st Team", venue: "Away", score: "6 - 8", result: "Loss" },
-    { id: "m_o1_uwe_draw_2025", team: "Bristol Open 1st Team", date: "25 Jan 2025", opp: "UWE Open 1st Team", venue: "Home", score: "11 - 11", result: "Draw" },
-    { id: "m_o2_plymouth_2026", team: "Bristol Open 2nd Team", date: "21 Oct 2026", opp: "Plymouth Open 1st Team", venue: "Away", score: "9 - 16", result: "Loss" },
-    { id: "m_o2_bath_2026", team: "Bristol Open 2nd Team", date: "24 Oct 2026", opp: "Bath Open 2nd Team", venue: "Home", score: "8 - 16", result: "Loss" },
-    { id: "m_o2_aber_2025", team: "Bristol Open 2nd Team", date: "18 Oct 2025", opp: "Aberystwyth Open 1st Team", venue: "Home", score: "18 - 8", result: "Win" },
-    { id: "m_o2_aber_away_2026", team: "Bristol Open 2nd Team", date: "04 Feb 2026", opp: "Aberystwyth Open 1st Team", venue: "Away", score: "4 - 13", result: "Loss" },
-    { id: "m_o2_cardiff_2026", team: "Bristol Open 2nd Team", date: "28 Jan 2026", opp: "Cardiff Open 1st Team", venue: "Home", score: "5 - 20", result: "Loss" },
-    { id: "m_f1_bath_2026", team: "Bristol Women's 1st Team", date: "14 Oct 2026", opp: "Bath Women's 1st Team", venue: "Home", score: "6 - 13", result: "Loss" },
-    { id: "m_f1_cardiff_2026", team: "Bristol Women's 1st Team", date: "21 Oct 2026", opp: "Cardiff Women's 1st Team", venue: "Away", score: "9 - 13", result: "Loss" },
-    { id: "m_f1_oxford_2026", team: "Bristol Women's 1st Team", date: "07 Nov 2026", opp: "Oxford Women's 1st Team", venue: "Home", score: "3 - 10", result: "Loss" },
-    { id: "m_f1_exeter_2025", team: "Bristol Women's 1st Team", date: "22 Oct 2025", opp: "Exeter Women's 1st Team", venue: "Home", score: "22 - 7", result: "Win" },
-    { id: "m_w1_cardiff_2023", team: "Bristol Women's 1st Team", date: "22 Nov 2023", opp: "Cardiff Women's 1st Team", venue: "Home", score: "29 - 12", result: "Win" },
-    { id: "m_f2_camb_2026", team: "Bristol Women's 2nd Team", date: "21 Nov 2026", opp: "Cambridge Women's 1st Team", venue: "Home", score: "5 - 17", result: "Loss" },
-    { id: "m_f2_southampton_2026", team: "Bristol Women's 2nd Team", date: "14 Oct 2026", opp: "Southampton Women's 1st Team", venue: "Away", score: "5 - 30", result: "Loss" },
-    { id: "m_f2_swansea_2026", team: "Bristol Women's 2nd Team", date: "07 Feb 2026", opp: "Swansea Women's 1st Team", venue: "Home", score: "13 - 14", result: "Loss" }
-  ];
-
-  const available = verifiedMatches.filter(m => {
-    if (gameState.recentQuestionSignatures.includes(m.id)) return false;
-    return squadMatchesActive(m.team);
-  });
-  if (available.length === 0) return null;
-  const m = available[Math.floor(Math.random() * available.length)];
-
+// Did Bristol win a given match? (off by default: needs remembering results)
+function generateMatchTriviaQuestion(rng) {
+  if (!rng) rng = Math.random;
+  const recent = recentSeasonsForLevel();
+  const ms = activeMatches(false).filter(m => recent.includes(seasonFromShort(m.season)));
+  const m = seededShuffle(ms, rng).find(x => !gameState.recentQuestionSignatures.includes(`trivia_${x.date}_${x.squad}`));
+  if (!m) return null;
+  const word = m.result === 'W' ? 'Won' : (m.result === 'D' ? 'Drew' : 'Lost');
   return {
-    signature: m.id,
+    signature: `trivia_${m.date}_${m.squad}`,
     type: 'match_trivia',
-    category: 'Historic Fixture Outcome',
-    prompt: `Did the ${m.team} win against ${m.opp}?`,
-    context: `${m.date} • ${m.venue} Fixture`,
+    category: 'Match Result',
+    prompt: `Did the ${SQUAD_LABEL[m.squad]} beat ${oppShort(m.opponent)} ${m.isHome ? 'at home' : 'away'} on ${m.formattedDate}?`,
+    context: `${seasonFromShort(m.season)} · ${m.competition || 'BUCS'}`,
     options: [
-      { title: "Bristol Won", subtitle: `${m.team} Victory`, val: 'Win', displayVal: `Official Score: ${m.score} (${m.result})` },
-      { title: "Defeat or Draw", subtitle: "Did Not Win", val: 'Loss', displayVal: `Official Score: ${m.score} (${m.result})` }
+      { title: 'Yes, Bristol won', subtitle: '', val: 'W', displayVal: `${word} ${m.score}` },
+      { title: 'No, a draw or defeat', subtitle: '', val: 'L', displayVal: `${word} ${m.score}` }
     ],
-    correctIndex: m.result === 'Win' ? 0 : 1,
-    explanation: `The match concluded ${m.score} (${m.team} ${m.result}).`
+    correctIndex: m.result === 'W' ? 0 : 1,
+    explanation: `The ${SQUAD_LABEL[m.squad]} ${word.toLowerCase()} ${m.score} ${m.isHome ? 'at home to' : 'away at'} ${oppShort(m.opponent)}.`
   };
 }
 
 // 6. Specific Match Goal Differential: Which game had a superior positive goal difference? (100% Real Scraped Fixtures)
-function generateTeamGoalDifferentialQuestion() {
-  const verifiedDiffs = [
-    {
-      id: "diff_o1_cardiffmet_vs_cardiff",
-      team: "Bristol Open 1st Team",
-      prompt: "In which fixture did the Bristol Open 1st Team record a higher positive goal difference?",
-      optA: { title: "vs Cardiff Met (08 Oct 2025)", diff: 11, display: "+11 Differential (17 - 6 Win)" },
-      optB: { title: "vs Cardiff (07 Oct 2026)", diff: 10, display: "+10 Differential (19 - 9 Win)" }
-    },
-    {
-      id: "diff_o1_oxford_vs_bath",
-      team: "Bristol Open 1st Team",
-      prompt: "In which fixture did the Bristol Open 1st Team record a higher positive goal difference?",
-      optA: { title: "vs Oxford (21 Oct 2026)", diff: 6, display: "+6 Differential (14 - 8 Win)" },
-      optB: { title: "vs Bath (28 Oct 2026)", diff: 2, display: "+2 Differential (8 - 6 Win)" }
-    },
-    {
-      id: "diff_o1_cardiff_vs_exeter",
-      team: "Bristol Open 1st Team",
-      prompt: "In which fixture did the Bristol Open 1st Team record a higher positive goal difference?",
-      optA: { title: "vs Cardiff (11 Nov 2026)", diff: 3, display: "+3 Differential (15 - 12 Win)" },
-      optB: { title: "vs Exeter (18 Nov 2026)", diff: 0, display: "0 Differential (10 - 10 Draw)" }
-    },
-    {
-      id: "diff_o2_aber_vs_plymouth",
-      team: "Bristol Open 2nd Team",
-      prompt: "In which fixture did the Bristol Open 2nd Team record a higher positive goal difference?",
-      optA: { title: "vs Aberystwyth (18 Oct 2025)", diff: 10, display: "+10 Differential (18 - 8 Win)" },
-      optB: { title: "vs Plymouth (21 Oct 2026)", diff: -7, display: "-7 Differential (9 - 16 Defeat)" }
-    },
-    {
-      id: "diff_o2_bath_vs_cardiff",
-      team: "Bristol Open 2nd Team",
-      prompt: "In which fixture did the Bristol Open 2nd Team record a higher positive goal difference?",
-      optA: { title: "vs Bath Open 2 (24 Oct 2026)", diff: -8, display: "-8 Differential (8 - 16 Defeat)" },
-      optB: { title: "vs Cardiff Open 1 (28 Jan 2026)", diff: -15, display: "-15 Differential (5 - 20 Defeat)" }
-    },
-    {
-      id: "diff_o2_aberaway_vs_cardiffaway",
-      team: "Bristol Open 2nd Team",
-      prompt: "In which fixture did the Bristol Open 2nd Team record a higher positive goal difference?",
-      optA: { title: "at Aberystwyth (04 Feb 2026)", diff: -9, display: "-9 Differential (4 - 13 Defeat)" },
-      optB: { title: "at Cardiff Open 1 (04 Dec 2024)", diff: -16, display: "-16 Differential (9 - 25 Defeat)" }
-    },
-    {
-      id: "diff_f1_exeter_vs_bath",
-      team: "Bristol Women's 1st Team",
-      prompt: "In which fixture did the Bristol Women's 1st Team record a higher positive goal difference?",
-      optA: { title: "vs Exeter (22 Oct 2025)", diff: 15, display: "+15 Differential (22 - 7 Win)" },
-      optB: { title: "vs Bath (14 Oct 2026)", diff: -7, display: "-7 Differential (6 - 13 Defeat)" }
-    },
-    {
-      id: "diff_f1_cardiff_vs_bath26",
-      team: "Bristol Women's 1st Team",
-      prompt: "In which fixture did the Bristol Women's 1st Team record a higher positive goal difference?",
-      optA: { title: "vs Cardiff (22 Nov 2023)", diff: 17, display: "+17 Differential (29 - 12 Win)" },
-      optB: { title: "at Bath (18 Nov 2026)", diff: -17, display: "-17 Differential (9 - 26 Defeat)" }
-    },
-    {
-      id: "diff_f1_cardiff26_vs_oxford26",
-      team: "Bristol Women's 1st Team",
-      prompt: "In which fixture did the Bristol Women's 1st Team record a higher positive goal difference?",
-      optA: { title: "at Cardiff (21 Oct 2026)", diff: -4, display: "-4 Differential (9 - 13 Defeat)" },
-      optB: { title: "vs Oxford (07 Nov 2026)", diff: -7, display: "-7 Differential (3 - 10 Defeat)" }
-    },
-    {
-      id: "diff_f2_swansea_vs_cambridge",
-      team: "Bristol Women's 2nd Team",
-      prompt: "In which fixture did the Bristol Women's 2nd Team record a higher positive goal difference?",
-      optA: { title: "vs Swansea (07 Feb 2026)", diff: -1, display: "-1 Differential (13 - 14 Defeat)" },
-      optB: { title: "vs Cambridge (21 Nov 2026)", diff: -12, display: "-12 Differential (5 - 17 Defeat)" }
-    },
-    {
-      id: "diff_f2_cambridge_vs_southampton",
-      team: "Bristol Women's 2nd Team",
-      prompt: "In which fixture did the Bristol Women's 2nd Team record a higher positive goal difference?",
-      optA: { title: "vs Cambridge (21 Nov 2026)", diff: -12, display: "-12 Differential (5 - 17 Defeat)" },
-      optB: { title: "at Southampton (14 Oct 2026)", diff: -25, display: "-25 Differential (5 - 30 Defeat)" }
-    },
-    {
-      id: "diff_f2_southampton_vs_cardiffmet",
-      team: "Bristol Women's 2nd Team",
-      prompt: "In which fixture did the Bristol Women's 2nd Team record a higher positive goal difference?",
-      optA: { title: "at Southampton (14 Oct 2026)", diff: -25, display: "-25 Differential (5 - 30 Defeat)" },
-      optB: { title: "at Cardiff Met (18 Nov 2026)", diff: -51, display: "-51 Differential (9 - 60 Defeat)" }
-    }
-  ];
-
-  const available = verifiedDiffs.filter(d => {
-    if (gameState.recentQuestionSignatures.includes(d.id)) return false;
-    return squadMatchesActive(d.team);
-  });
-  if (available.length === 0) return null;
-  const d = available[Math.floor(Math.random() * available.length)];
-  const correct = d.optA.diff > d.optB.diff ? 0 : 1;
-
-  return {
-    signature: d.id,
-    type: 'team_goal_differential',
-    category: 'Match Goal Differential',
-    prompt: d.prompt,
-    context: `${d.team} • Official BUCS Fixture Comparison`,
-    options: [
-      { title: d.optA.title, subtitle: d.team, val: d.optA.diff, displayVal: d.optA.display },
-      { title: d.optB.title, subtitle: d.team, val: d.optB.diff, displayVal: d.optB.display }
-    ],
-    correctIndex: correct,
-    explanation: `${correct === 0 ? d.optA.title : d.optB.title} (${correct === 0 ? d.optA.display : d.optB.display}) was superior to ${correct === 0 ? d.optB.title : d.optA.title} (${correct === 0 ? d.optB.display : d.optA.display}).`
-  };
+// Which of two matches had the better goal difference for one team in one season (off by default).
+function generateTeamGoalDifferentialQuestion(rng) {
+  if (!rng) rng = Math.random;
+  const groups = {};
+  activeMatches(false).forEach(m => { (groups[m.squad + '|' + m.season] = groups[m.squad + '|' + m.season] || []).push(m); });
+  for (const key of seededShuffle(Object.keys(groups), rng)) {
+    const gd = m => m.bristolScore - m.oppScore;
+    const pair = pickPair(groups[key], gd, { kind: 'count', rng, sig: (a, b) => `diff_${a.date}_${b.date}_${a.squad}` });
+    if (!pair) continue;
+    const fmt = m => `${gd(m) > 0 ? '+' : ''}${gd(m)} (${m.score})`;
+    const w = gd(pair[0]) > gd(pair[1]) ? 0 : 1;
+    const m0 = pair[0];
+    return {
+      signature: `diff_${pair[0].date}_${pair[1].date}_${m0.squad}`,
+      type: 'team_goal_differential',
+      category: 'Better Result',
+      prompt: `Which was the better result for the ${SQUAD_LABEL[m0.squad]} in ${seasonFromShort(m0.season)}?`,
+      context: `Judged on goal difference · BUCS ${seasonFromShort(m0.season)}`,
+      options: pair.map(m => ({ title: `${m.isHome ? 'vs' : 'at'} ${oppShort(m.opponent)} (${m.formattedDate})`, subtitle: '', val: gd(m), displayVal: fmt(m) })),
+      correctIndex: w,
+      explanation: `${pair[w].isHome ? 'vs' : 'at'} ${oppShort(pair[w].opponent)}: ${fmt(pair[w])}. ${pair[1 - w].isHome ? 'vs' : 'at'} ${oppShort(pair[1 - w].opponent)}: ${fmt(pair[1 - w])}.`
+    };
+  }
+  return null;
 }
 
 // 7. Team Records vs Opponent (100% Verified Head-to-Head Records)
-function generateTeamRecordQuestion() {
-  const earliest = getEarliestSeasonLabel(gameState.activeSeasons);
-
-  const verifiedScenarios = [
-    {
-      id: "tr_open1_cardiff_exeter",
-      team: "Bristol Open 1st Team",
-      prompt: "Against which opponent did the Bristol Open 1st Team achieve a higher win percentage in 2026/27?",
-      optA: { name: "Cardiff Open 1st Team", winRate: 100.0, display: "100.0% Win Rate (2W - 0D - 0L: 19-9, 15-12)" },
-      optB: { name: "Exeter Open 1st Team", winRate: 75.0, display: "75.0% Win Rate (1W - 1D - 0L: 10-9, 10-10)" }
-    },
-    {
-      id: "tr_open2_aber_plymouth",
-      team: "Bristol Open 2nd Team",
-      prompt: "Against which opponent does the Bristol Open 2nd Team hold more total victories across 2025/26 and 2026/27?",
-      optA: { name: "Aberystwyth Open 1st Team", winRate: 50.0, display: "1 Victory (50.0% Win Rate, 1W - 0D - 1L)" },
-      optB: { name: "Plymouth Open 1st Team", winRate: 0.0, display: "0 Victories (0.0% Win Rate, 0W - 0D - 1L)" }
-    },
-    {
-      id: "tr_fem1_exeter_bath",
-      team: "Bristol Women's 1st Team",
-      prompt: "Against which opponent did the Bristol Women's 1st Team record a higher competitive win rate?",
-      optA: { name: "Exeter Women's 1st Team", winRate: 100.0, display: "100.0% Win Rate (1W - 0D - 0L: 22-7 Win)" },
-      optB: { name: "Bath Women's 1st Team", winRate: 0.0, display: "0.0% Win Rate (0W - 0D - 2L: 6-13, 9-26)" }
-    },
-    {
-      id: "tr_open2_aber_cardiff",
-      team: "Bristol Open 2nd Team",
-      prompt: "Against which opponent does the Bristol Open 2nd Team hold a higher win percentage?",
-      optA: { name: "Aberystwyth Open 1st Team", winRate: 50.0, display: "50.0% Win Rate (1W - 0D - 1L)" },
-      optB: { name: "Cardiff Open 1st Team", winRate: 0.0, display: "0.0% Win Rate (0W - 0D - 2L: 5-20, 9-25)" }
-    }
-  ];
-
-  const available = verifiedScenarios.filter(s => {
-    if (gameState.recentQuestionSignatures.includes(s.id)) return false;
-    return squadMatchesActive(s.team);
+// Record against two opponents (off by default: win percentages are hard to know).
+function generateTeamRecordQuestion(rng) {
+  if (!rng) rng = Math.random;
+  const recs = {};
+  activeMatches(false).forEach(m => {
+    const k = m.squad + '|' + oppShort(m.opponent);
+    const r = recs[k] = recs[k] || { squad: m.squad, opp: oppShort(m.opponent), w: 0, d: 0, l: 0 };
+    r[m.result === 'W' ? 'w' : (m.result === 'D' ? 'd' : 'l')] += 1;
   });
-  if (available.length === 0) return null;
-  const s = available[Math.floor(Math.random() * available.length)];
-  const correct = s.optA.winRate > s.optB.winRate ? 0 : 1;
-
-  return {
-    signature: s.id,
-    type: 'team_opponent',
-    category: 'Squad Record by Opponent',
-    prompt: s.prompt,
-    context: `${s.team} • Competitive fixtures recorded since the ${earliest} season`,
-    options: [
-      { title: s.optA.name, subtitle: s.team, val: s.optA.winRate, displayVal: s.optA.display },
-      { title: s.optB.name, subtitle: s.team, val: s.optB.winRate, displayVal: s.optB.display }
-    ],
-    correctIndex: correct,
-    explanation: `${correct === 0 ? s.optA.name : s.optB.name} (${correct === 0 ? s.optA.display : s.optB.display}) was superior to ${correct === 0 ? s.optB.name : s.optA.name} (${correct === 0 ? s.optB.display : s.optA.display}).`
-  };
+  const list = Object.values(recs).filter(r => r.w + r.d + r.l >= 2).map(r => ({ ...r, pct: Math.round(100 * r.w / (r.w + r.d + r.l)) }));
+  for (const squad of seededShuffle([...new Set(list.map(r => r.squad))], rng)) {
+    const pair = pickPair(list.filter(r => r.squad === squad), r => r.pct, { kind: 'count', rng, sig: (a, b) => `rec_${squad}_${[a.opp, b.opp].sort().join('_')}` });
+    if (!pair) continue;
+    const fmt = r => `Won ${r.w} of ${r.w + r.d + r.l} (${r.w}W ${r.d}D ${r.l}L)`;
+    const w = pair[0].pct > pair[1].pct ? 0 : 1;
+    return {
+      signature: `rec_${squad}_${[pair[0].opp, pair[1].opp].sort().join('_')}`,
+      type: 'team_opponent',
+      category: 'Record vs Opponent',
+      prompt: `Against which team have the ${SQUAD_LABEL[squad]} won a bigger share of their matches?`,
+      context: `${SQUAD_LABEL[squad]} · BUCS matches ${seasonRangeLabel(gameState.activeSeasons)}`,
+      options: pair.map(r => ({ title: r.opp, subtitle: '', val: r.pct, displayVal: fmt(r) })),
+      correctIndex: w,
+      explanation: `${pair[w].opp}: ${fmt(pair[w])}. ${pair[1 - w].opp}: ${fmt(pair[1 - w])}.`
+    };
+  }
+  return null;
 }
 
 // 8. Dynamic Squad Season Campaign Win Rate: Compares a Bristol squad across seasons in data
-function generateSquadSeasonWinRateQuestion(teams) {
-  if (teams.length < 2) return null;
-
-  const qualified = teams.filter(t => (t.record.wins + t.record.losses + t.record.draws) >= 4);
-  if (qualified.length < 2) return null;
-
-  const shuffled = [...qualified].sort(() => 0.5 - Math.random());
-  for (let i = 0; i < shuffled.length - 1; i++) {
-    for (let j = i + 1; j < shuffled.length; j++) {
-      const t1 = shuffled[i];
-      const t2 = shuffled[j];
-
-      // Strict gender consistency: Never compare an Open squad against a Women's squad
-      if (getSquadGender(t1.name) !== getSquadGender(t2.name)) continue;
-
-      const total1 = t1.record.wins + t1.record.draws + t1.record.losses;
-      const total2 = t2.record.wins + t2.record.draws + t2.record.losses;
-      const rate1 = parseFloat(((t1.record.wins / total1) * 100).toFixed(1));
-      const rate2 = parseFloat(((t2.record.wins / total2) * 100).toFixed(1));
-
-      if (rate1 !== rate2) {
-        const sig = `sq_wr_${t1.season}_${t1.standardSquad}_${t2.season}_${t2.standardSquad}`;
-        if (gameState.recentQuestionSignatures.includes(sig)) continue;
-
-        const correct = rate1 > rate2 ? 0 : 1;
-        return {
-          signature: sig,
-          type: 'squad_season_winrate',
-          category: 'Campaign Win Rate',
-          prompt: `Which campaign achieved a higher regular season match win percentage?`,
-          context: `Official BUCS Final Standings`,
-          options: [
-            {
-              title: `${t1.season} ${t1.name}`,
-              subtitle: `${t1.standardSquad} Campaign`,
-              val: rate1,
-              displayVal: `${rate1}% Win Rate (${total1} team games played: ${t1.record.wins}W - ${t1.record.draws}D - ${t1.record.losses}L)`
-            },
-            {
-              title: `${t2.season} ${t2.name}`,
-              subtitle: `${t2.standardSquad} Campaign`,
-              val: rate2,
-              displayVal: `${rate2}% Win Rate (${total2} team games played: ${t2.record.wins}W - ${t2.record.draws}D - ${t2.record.losses}L)`
-            }
-          ],
-          correctIndex: correct,
-          explanation: `${correct === 0 ? t1.season + ' ' + t1.name : t2.season + ' ' + t2.name} (${correct === 0 ? rate1 : rate2}%, ${correct === 0 ? total1 : total2} games played) achieved a higher win rate than ${correct === 0 ? t2.season + ' ' + t2.name : t1.season + ' ' + t1.name} (${correct === 0 ? rate2 : rate1}%, ${correct === 0 ? total2 : total1} games played).`
-        };
-      }
-    }
-  }
-  return null;
+// Which season did a team win a bigger share of matches (off by default).
+function generateSquadSeasonWinRateQuestion(teams, rng) {
+  if (!rng) rng = Math.random;
+  const qualified = teams.filter(t => t.record.wins + t.record.draws + t.record.losses >= 4)
+    .map(t => ({ ...t, games: t.record.wins + t.record.draws + t.record.losses, pct: Math.round(100 * t.record.wins / (t.record.wins + t.record.draws + t.record.losses)) }));
+  const sig = (a, b) => `sq_wr_${[a.season + a.standardSquad, b.season + b.standardSquad].sort().join('_')}`;
+  const pair = pickPair(qualified, t => t.pct, { kind: 'count', rng, sameGroup: (a, b) => getSquadGender(a.name) === getSquadGender(b.name), sig });
+  if (!pair) return null;
+  const fmt = t => `Won ${t.record.wins} of ${t.games} (${t.record.wins}W ${t.record.draws}D ${t.record.losses}L)`;
+  const w = pair[0].pct > pair[1].pct ? 0 : 1;
+  return {
+    signature: sig(pair[0], pair[1]),
+    type: 'squad_season_winrate',
+    category: 'Best Season for a Team',
+    prompt: 'Which team won a bigger share of its BUCS matches?',
+    context: 'League and cup matches played in that season',
+    options: pair.map(t => ({ title: `${squadShort(t.name)}, ${t.season}`, subtitle: '', val: t.pct, displayVal: fmt(t) })),
+    correctIndex: w,
+    explanation: `${squadShort(pair[w].name)} ${pair[w].season}: ${fmt(pair[w])}. ${squadShort(pair[1 - w].name)} ${pair[1 - w].season}: ${fmt(pair[1 - w])}.`
+  };
 }
 
 
@@ -2402,79 +2014,39 @@ function generateSquadSeasonWinRateQuestion(teams) {
 
 
 // 9. Player "Blind Stat Sheet" Guessing (100% Sourced From Real Player Records)
-function generateStatSheetGuessQuestion(players) {
-  if (players.length < 4) return null;
-
-  const candidates = players.filter(p => p.appearances >= 3 && p.goals >= 2);
-  if (candidates.length < 4) return null;
-
-  const available = candidates.filter(p => !gameState.recentQuestionSignatures.includes(`ssg_${p.name}`));
-  const pool = available.length >= 4 ? available : candidates;
-
-  const target = pool[Math.floor(Math.random() * pool.length)];
-
-  // Allow for mixed gender options pools if both genders are selected
-  const hasOpen = gameState.activeTeams.some(t => t.startsWith('Open'));
-  const hasFemale = gameState.activeTeams.some(t => t.startsWith('Female'));
-  const allowMixedGender = hasOpen && hasFemale;
-
-  let distractors = [];
-  if (allowMixedGender) {
-    const oppGender = target.gender === 'Open' ? 'Female' : 'Open';
-    const oppCandidates = candidates.filter(p => p.name !== target.name && p.gender === oppGender).sort(() => 0.5 - Math.random());
-    const sameCandidates = candidates.filter(p => p.name !== target.name && p.gender === target.gender).sort(() => 0.5 - Math.random());
-
-    if (oppCandidates.length > 0 && sameCandidates.length > 0) {
-      // Pick 1 or 2 opposite gender players, and the rest from same gender
-      const numOpp = Math.min(oppCandidates.length, Math.random() < 0.5 ? 1 : 2);
-      const chosenOpp = oppCandidates.slice(0, numOpp);
-      const remainingNeeded = 3 - chosenOpp.length;
-      const chosenSame = sameCandidates.slice(0, remainingNeeded);
-      distractors = [...chosenOpp, ...chosenSame];
-      if (distractors.length < 3) {
-        const extraOpp = oppCandidates.slice(numOpp, numOpp + (3 - distractors.length));
-        distractors = [...distractors, ...extraOpp];
-      }
-    } else {
-      const combined = [...oppCandidates, ...sameCandidates].sort(() => 0.5 - Math.random());
-      distractors = combined.slice(0, 3);
-    }
-  } else {
-    // Single gender selected: keep options strictly within target gender
-    distractors = candidates
-      .filter(p => p.name !== target.name && p.gender === target.gender)
-      .sort(() => 0.5 - Math.random())
-      .slice(0, 3);
-  }
-
-  if (distractors.length < 3) return null;
-
-  const options = [target, ...distractors].sort(() => 0.5 - Math.random());
-  const correctIndex = options.findIndex(o => o.name === target.name);
-
-  const winPct = (target.appearances > 0) ? ((target.wins / target.appearances) * 100).toFixed(0) : 0;
-  const earliest = getEarliestSeasonLabel(gameState.activeSeasons);
-
+// Guess the player from a stat card (all options the same gender).
+function generateStatSheetGuessQuestion(players, rng) {
+  if (!rng) rng = Math.random;
+  const cands = familiarPool(players.filter(p => p.goalApps >= 3 && p.goals >= 2));
+  if (cands.length < 4) return null;
+  const fresh = cands.filter(p => !gameState.recentQuestionSignatures.includes(`ssg_${p.name}`));
+  const target = (fresh.length ? fresh : cands)[Math.floor(rng() * (fresh.length || cands.length))];
+  const same = cands.filter(p => p.gender === target.gender && p.name !== target.name);
+  if (same.length < 3) return null;
+  // Harder levels pick look-alike distractors (similar goal totals).
+  const byCloseness = [...same].sort((a, b) => Math.abs(a.goals - target.goals) - Math.abs(b.goals - target.goals));
+  const lvl = getLevel();
+  const distractors = lvl === 'hard' ? byCloseness.slice(0, 3)
+    : (lvl === 'medium' ? seededShuffle(byCloseness.slice(0, 8), rng).slice(0, 3) : seededShuffle(same, rng).slice(0, 3));
+  const options = seededShuffle([target, ...distractors], rng);
+  const seasons = [...target.seasons].sort();
   return {
     signature: `ssg_${target.name}`,
     type: 'stat_sheet_guess',
-    category: 'BUCS Record Guesser',
-    prompt: `Who recorded this official BUCS performance profile?`,
-    context: `Competitive record recorded since ${earliest}`,
+    category: 'Whose Record?',
+    prompt: 'Whose BUCS record is this?',
+    context: scopeText(target.gender, true),
     statCard: {
-      kicker: 'Official BUCS Performance Profile',
+      kicker: 'BUCS record',
       goals: target.goals,
       appearances: target.appearances,
       gpg: target.goalsPerAppearance.toFixed(2),
-      record: `${target.wins}W - ${target.draws}D - ${target.losses}L (${winPct}% Wins)`
+      seasons: seasons.length > 1 ? `${seasons[0]} to ${seasons[seasons.length - 1]}` : seasons[0],
+      teams: target.teams.map(squadShort).join(', ')
     },
-    options: options.map(p => ({
-      title: toTitleCase(p.name),
-      val: p.goals,
-      displayVal: `${p.goals} Goals • ${p.appearances} Apps (${p.wins}W-${p.draws}D-${p.losses}L)`
-    })),
-    correctIndex: correctIndex,
-    explanation: `${toTitleCase(target.name)} recorded ${target.goals} goals across ${target.appearances} appearances (${target.wins}W - ${target.draws}D - ${target.losses}L).`
+    options: options.map(p => ({ title: p.name, val: p.goals, displayVal: `${p.goals} goals · ${p.appearances} apps` })),
+    correctIndex: options.indexOf(target),
+    explanation: `${target.name}: ${target.goals} goals in ${target.appearances} appearances (${target.teams.map(squadShort).join(', ')}).`
   };
 }
 
@@ -2720,9 +2292,9 @@ function generateSquadSortingQuestion(players, rng, isDaily = false, category = 
   return {
     signature: sig,
     type: 'squad_sorting',
-    category: 'Squad Allocation • Most Games Played',
-    prompt: `Assign each player to the team they have played more games for: ${squadA} or ${squadB}`,
-    context: `Based on official BUCS match appearances recorded since ${earliest}`,
+    category: '1s or 2s?',
+    prompt: `Did each player play more for the ${squadShort(squadKeyA)} or the ${squadShort(squadKeyB)}?`,
+    context: `BUCS appearances ${seasonRangeLabel(gameState.activeSeasons)}`,
     squadA: squadA,
     squadB: squadB,
     players: chosenPlayers,
@@ -2851,7 +2423,7 @@ function generateScoreBuilderQuestion(rng, isDaily = false, category = 'mixed') 
     type: 'score_builder',
     category: 'Scoreline Builder',
     prompt: `Place the correct scores for both teams in this historic fixture`,
-    context: `${m.team} vs ${m.opp} (${m.date} • ${m.venue})`,
+    context: `${squadShort(m.team)} ${m.venue === 'Away' ? 'at' : 'vs'} ${oppShort(m.opp)} · ${formatFixtureDate(m.date)}`,
     match: m,
     numberOptions: numberOptions,
     explanation: `The official result was ${m.team} ${m.bristolScore} - ${m.oppScore} ${m.opp} (${m.result}).`
@@ -2870,7 +2442,7 @@ function generateMissingStarterQuestion(rng, isDaily = false, category = 'mixed'
   const seasonMap = { '21-22': '2021/22', '22-23': '2022/23', '23-24': '2023/24', '24-25': '2024/25', '25-26': '2025/26', '26-27': '2026/27' };
 
   let candidateMatches = MATCH_STATS.matches.filter(m => {
-    if (!m.roster || !Array.isArray(m.roster)) return false;
+    if (!m.roster || !Array.isArray(m.roster) || !m.scorersRecorded) return false;
     // Must have at least 2 goalscorers with >= 1 goal
     const scorers = m.roster.filter(p => p && p.goals >= 1);
     return scorers.length >= 2;
@@ -2900,7 +2472,7 @@ function generateMissingStarterQuestion(rng, isDaily = false, category = 'mixed'
     candidateMatches = MATCH_STATS.matches.filter(m => {
       if (!m.roster || !Array.isArray(m.roster)) return false;
       const scorers = m.roster.filter(p => p && p.goals >= 1);
-      return scorers.length >= 2 && squadMatchesActive(m.bristolTeam);
+      return m.scorersRecorded && scorers.length >= 2 && squadMatchesActive(m.bristolTeam);
     });
   }
 
@@ -3038,7 +2610,7 @@ function generateMissingStarterQuestion(rng, isDaily = false, category = 'mixed'
       type: 'missing_starter',
       category: 'Mystery Player',
       prompt: `Which player scored ${targetGoals} goal${targetGoals === 1 ? '' : 's'} in this fixture to complete the scoresheet?`,
-      context: `${m.bristolTeam || "Bristol"} vs ${m.opponent} • ${dateStr} • Final Score: ${scoreStr}`,
+      context: `${squadShort(m.bristolTeam)} ${m.isHome ? 'vs' : 'at'} ${oppShort(m.opponent)} · ${dateStr} · Bristol ${m.result === 'W' ? 'won' : (m.result === 'D' ? 'drew' : 'lost')} ${scoreStr}`,
       matchContext: `${m.bristolTeam || "Bristol"} vs ${m.opponent} (${scoreStr})`,
       tableRows: tableRows,
       targetName: toTitleCase(target.name),
@@ -3202,14 +2774,12 @@ function generateOverUnderSeasonGoalsQuestion(players, rng, isDaily = false, cat
   if (!rng) rng = Math.random;
   if (!players || players.length === 0) return null;
 
-  const allSeasons = (category === 'womens')
-    ? ['2026/27', '2025/26', '2024/25', '2023/24']
-    : ['2026/27', '2025/26', '2024/25', '2023/24', '2022/23'];
-  const candidateSeasons = isDaily ? allSeasons : [...gameState.activeSeasons];
+  const allSeasons = GOAL_SEASONS;
+  const candidateSeasons = levelSeasons(isDaily ? allSeasons : activeGoalSeasons());
   if (candidateSeasons.length === 0) return null;
 
   const seasonCandidates = [];
-  players.forEach(p => {
+  familiarPool(players).forEach(p => {
     if (isDaily) {
       if (category === 'mens' && p.gender !== 'Open') return;
       if (category === 'womens' && p.gender !== 'Female') return;
@@ -3217,12 +2787,12 @@ function generateOverUnderSeasonGoalsQuestion(players, rng, isDaily = false, cat
     if (!p.perSeason) return;
     candidateSeasons.forEach(sName => {
       const sStat = p.perSeason[sName];
-      if (sStat && sStat.goals >= 2 && sStat.appearances >= 2) {
+      if (sStat && sStat.goals >= 2 && sStat.goalApps >= 2) {
         seasonCandidates.push({
           player: p,
           season: sName,
           goals: sStat.goals,
-          appearances: sStat.appearances,
+          appearances: sStat.goalApps,
           teams: sStat.teams && sStat.teams.length > 0 ? sStat.teams : p.teams
         });
       }
@@ -3260,7 +2830,7 @@ function generateOverUnderSeasonGoalsQuestion(players, rng, isDaily = false, cat
       type: 'head_to_head',
       category: 'Over / Under: Season Goals',
       prompt: `Did ${toTitleCase(p.name)} score Over or Under ${line} BUCS goals in the ${item.season} season?`,
-      context: `${item.teams.join(', ')} • ${item.appearances} appearances in ${item.season}`,
+      context: `${item.teams.map(squadShort).join(', ')} · ${item.appearances} BUCS games in ${item.season}`,
       options: [
         {
           title: `OVER ${line}`,
@@ -3287,9 +2857,10 @@ function generateOverUnderGameGoalsQuestion(rng, isDaily = false, category = 'mi
   if (!rng) rng = Math.random;
   if (typeof MATCH_STATS === 'undefined' || !MATCH_STATS.matches || MATCH_STATS.matches.length === 0) return null;
 
-  if (isDaily && category === 'womens') return null;
-
-  let candidateMatches = MATCH_STATS.matches;
+  let candidateMatches = MATCH_STATS.matches.filter(m => m.scorersRecorded);
+  if (isDaily && category === 'womens') {
+    candidateMatches = candidateMatches.filter(m => m.gender === 'Female');
+  }
   if (isDaily && category === 'mens') {
     candidateMatches = candidateMatches.filter(m => (m.bristolTeam.toLowerCase().includes('open') || m.bristolTeam.toLowerCase().includes("men's")) && !m.bristolTeam.toLowerCase().includes("women"));
   } else if (!isDaily) {
@@ -3351,8 +2922,8 @@ function generateOverUnderGameGoalsQuestion(rng, isDaily = false, category = 'mi
       signature: sig,
       type: 'head_to_head',
       category: 'Over / Under: Match Goals',
-      prompt: `In Bristol's match vs ${m.opponent} on ${dateStr}, did ${toTitleCase(p.name)} score Over or Under ${line} goals?`,
-      context: `${m.bristolTeam || "Bristol"} • Final Score: ${m.score || `${m.bristolScore} - ${m.oppScore}`} (${m.venue || ''})`,
+      prompt: `${p.name} ${m.isHome ? 'vs' : 'at'} ${oppShort(m.opponent)} on ${dateStr}: over or under ${line} goals?`,
+      context: `${squadShort(m.bristolTeam)} · ${seasonFromShort(m.season)} · Bristol ${m.result === 'W' ? 'won' : (m.result === 'D' ? 'drew' : 'lost')} ${m.score} ${m.isHome ? 'at home' : 'away'}`,
       options: [
         {
           title: `OVER ${line}`,
@@ -3375,85 +2946,60 @@ function generateOverUnderGameGoalsQuestion(rng, isDaily = false, category = 'mi
 }
 
 // Master Dispatcher (Includes 20% Sliding Card Priority, Expert Logic & Anti-Repeat Buffer)
+// Dispatcher: picks a random allowed question type that can be generated with the current settings.
 function getNextQuestion() {
   if (gameState.gameMode === 'daily') {
     const dailyQ = gameState.dailyState.questions[gameState.dailyState.questionIndex];
     if (dailyQ) return dailyQ;
   }
+  const players = gameState.filteredPlayers;
+  const isHard = getLevel() === 'hard' || gameState.difficulty === 'hard';
+  const expert = ['precision_slider', 'score_builder'];
+  const allowed = gameState.allowedQTypes.filter(t => !expert.includes(t) || isHard);
 
-  const isHard = (gameState.difficulty === 'hard') || (gameState.difficulty === 'increasing' && gameState.currentStreak >= 7);
-  const allowed = gameState.allowedQTypes.filter(t => {
-    if (t === 'precision_slider' || t === 'score_builder') return isHard;
-    return true;
-  });
-
-  // Expert question on harder intervals: If on hard mode and nearing milestone/checkpoint
-  const isBossLevelTime = isHard && (
-    (gameState.gameMode === 'milestones' && gameState.milestoneState.intervalProgress === gameState.milestoneState.intervalLength - 1) ||
-    (gameState.currentStreak > 0 && gameState.currentStreak % 4 === 0)
-  );
-
-  if (isBossLevelTime) {
-    const bossPool = allowed.filter(t => t === 'precision_slider' || t === 'score_builder');
-    if (bossPool.length > 0) {
-      const bossType = bossPool[Math.floor(Math.random() * bossPool.length)];
-      let qBoss = null;
-      if (bossType === 'precision_slider') qBoss = generatePrecisionSliderQuestion(gameState.filteredPlayers);
-      else if (bossType === 'score_builder') qBoss = generateScoreBuilderQuestion();
-      if (qBoss) {
-        recordQuestionSignature(qBoss.signature);
-        return qBoss;
-      }
-    }
+  // Expert formats appear as the question guarding an extra life, or every 4th question on Hard.
+  const bossTime = isHard && ((gameState.gameMode === 'milestones' && gameState.milestoneState.intervalProgress === gameState.milestoneState.intervalLength - 1) ||
+    (gameState.currentStreak > 0 && gameState.currentStreak % 4 === 0));
+  const bossPool = allowed.filter(t => expert.includes(t));
+  if (bossTime && bossPool.length) {
+    const t = bossPool[Math.floor(Math.random() * bossPool.length)];
+    const q = t === 'precision_slider' ? generatePrecisionSliderQuestion(players) : generateScoreBuilderQuestion();
+    if (q) { recordQuestionSignature(q.signature); return q; }
   }
 
-  // Boost sliding/ordering question frequency to 20% if enabled
-  if (allowed.includes('ordering') && Math.random() < 0.20) {
-    const qOrder = generateOrderingQuestion(gameState.filteredPlayers);
-    if (qOrder) {
-      recordQuestionSignature(qOrder.signature);
-      return qOrder;
-    }
+  const gens = {
+    head_to_head: () => generateHeadToHeadQuestion(players),
+    game_top_scorer: () => generateGameTopScorerQuestion(),
+    higher_peak_season: () => generateHigherPeakSeasonQuestion(players),
+    single_game_peak: () => generateSingleGamePeakQuestion(),
+    squad_season_top_scorer: () => generateSquadSeasonTopScorerQuestion(),
+    squad_season_highest_gpg: () => generateSquadSeasonHighestGpgQuestion(),
+    efficiency_benchmark: () => generateEfficiencyBenchmarkQuestion(players),
+    fixture_high_scorer: () => generateFixtureHighScorerQuestion(),
+    total_caps_comparison: () => generateTotalCapsQuestion(players),
+    century_milestone_race: () => generateCenturyMilestoneRaceQuestion(players),
+    season_scoring_jump: () => generateSeasonScoringJumpQuestion(players),
+    stat_sheet_guess: () => generateStatSheetGuessQuestion(players),
+    squad_sorting: () => generateSquadSortingQuestion(players),
+    ordering: () => generateOrderingQuestion(players),
+    group_combined: () => generateGroupCombinedQuestion(players),
+    season_peak: () => generateSeasonPeakQuestion(players),
+    match_trivia: () => generateMatchTriviaQuestion(),
+    team_goal_differential: () => generateTeamGoalDifferentialQuestion(),
+    team_opponent: () => generateTeamRecordQuestion(),
+    squad_season_winrate: () => generateSquadSeasonWinRateQuestion(gameState.filteredTeams),
+    precision_slider: () => generatePrecisionSliderQuestion(players),
+    score_builder: () => generateScoreBuilderQuestion(),
+    missing_starter: () => generateMissingStarterQuestion(),
+    dual_citizen: () => generateDualCitizenQuestion(players),
+    over_under_season_goals: () => generateOverUnderSeasonGoalsQuestion(players),
+    over_under_game_goals: () => generateOverUnderGameGoalsQuestion()
+  };
+  for (const t of seededShuffle(allowed, Math.random)) {
+    const q = gens[t] ? gens[t]() : null;
+    if (q) { recordQuestionSignature(q.signature); return q; }
   }
-
-  const types = [...allowed].sort(() => 0.5 - Math.random());
-  
-  for (const t of types) {
-    let q = null;
-    if (t === 'higher_peak_season') q = generateHigherPeakSeasonQuestion(gameState.filteredPlayers);
-    else if (t === 'single_game_peak') q = generateSingleGamePeakQuestion();
-    else if (t === 'game_top_scorer') q = generateGameTopScorerQuestion();
-    else if (t === 'head_to_head') q = generateHeadToHeadQuestion(gameState.filteredPlayers);
-    else if (t === 'squad_season_top_scorer') q = generateSquadSeasonTopScorerQuestion();
-    else if (t === 'squad_season_highest_gpg') q = generateSquadSeasonHighestGpgQuestion();
-    else if (t === 'efficiency_benchmark') q = generateEfficiencyBenchmarkQuestion(gameState.filteredPlayers);
-    else if (t === 'fixture_high_scorer') q = generateFixtureHighScorerQuestion();
-    else if (t === 'total_caps_comparison') q = generateTotalCapsQuestion(gameState.filteredPlayers);
-    else if (t === 'century_milestone_race') q = generateCenturyMilestoneRaceQuestion(gameState.filteredPlayers);
-    else if (t === 'season_scoring_jump') q = generateSeasonScoringJumpQuestion(gameState.filteredPlayers);
-    else if (t === 'stat_sheet_guess') q = generateStatSheetGuessQuestion(gameState.filteredPlayers);
-    else if (t === 'squad_sorting') q = generateSquadSortingQuestion(gameState.filteredPlayers);
-    else if (t === 'group_combined') q = generateGroupCombinedQuestion(gameState.filteredPlayers);
-    else if (t === 'ordering') q = generateOrderingQuestion(gameState.filteredPlayers);
-    else if (t === 'season_peak') q = generateSeasonPeakQuestion(gameState.filteredPlayers);
-    else if (t === 'match_trivia') q = generateMatchTriviaQuestion();
-    else if (t === 'team_goal_differential') q = generateTeamGoalDifferentialQuestion();
-    else if (t === 'team_opponent') q = generateTeamRecordQuestion();
-    else if (t === 'squad_season_winrate') q = generateSquadSeasonWinRateQuestion(gameState.filteredTeams);
-    else if (t === 'precision_slider' && isHard) q = generatePrecisionSliderQuestion(gameState.filteredPlayers);
-    else if (t === 'score_builder' && isHard) q = generateScoreBuilderQuestion();
-    else if (t === 'missing_starter') q = generateMissingStarterQuestion();
-    else if (t === 'dual_citizen') q = generateDualCitizenQuestion(gameState.filteredPlayers);
-    else if (t === 'over_under_season_goals') q = generateOverUnderSeasonGoalsQuestion(gameState.filteredPlayers);
-    else if (t === 'over_under_game_goals') q = generateOverUnderGameGoalsQuestion();
-
-    if (q) {
-      recordQuestionSignature(q.signature);
-      return q;
-    }
-  }
-
-  const fallback = generateHeadToHeadQuestion(gameState.filteredPlayers);
+  const fallback = generateHeadToHeadQuestion(players) || generateTotalCapsQuestion(players);
   if (fallback) recordQuestionSignature(fallback.signature);
   return fallback;
 }
@@ -3649,7 +3195,10 @@ function loadQuestion() {
 
   const q = getNextQuestion();
   if (!q) {
-    alert("Insufficient data points matching this exact scope. Please enable additional squads or seasons in Settings.");
+    document.getElementById('questionPrompt').textContent = 'No questions fit these settings';
+    document.getElementById('questionDetail').textContent = 'Turn on more teams, seasons or question types in Settings.';
+    document.getElementById('interactionArena').innerHTML = '';
+    if (mainBtn) { mainBtn.style.display = 'inline-flex'; mainBtn.disabled = false; mainBtn.textContent = 'Main Menu'; mainBtn.onclick = returnToHome; }
     return;
   }
   gameState.currentQuestion = q;
@@ -3794,13 +3343,19 @@ function renderGroup(q, container) {
 
 // Render Clean Ordering (Sliding Cards with Mobile Touch, Tap-to-Swap, and Move Arrows)
 let selectedOrderBox = null;
+let orderTapState = [];
 
 function renderOrdering(q, container) {
+  if (gameState.isMobileLayout) { renderOrderingTap(q, container); return; }
   selectedOrderBox = null;
+  const hint = document.createElement('div');
+  hint.className = 'sorting-instruction-hint';
+  hint.textContent = 'Drag the cards (or use the arrows) so the highest is at the top.';
+  container.appendChild(hint);
+
   const stack = document.createElement('div');
   stack.className = 'clean-order-stack';
   stack.id = 'orderStack';
-
   q.items.forEach((item, index) => {
     const box = document.createElement('div');
     box.className = 'order-box';
@@ -3808,6 +3363,7 @@ function renderOrdering(q, container) {
     box.dataset.id = item.id;
     box.innerHTML = `
       <div class="order-box-left">
+        <span class="order-grip" aria-hidden="true">⋮⋮</span>
         <span class="order-index">${index + 1}</span>
         <div>
           <div class="order-name">${item.name}</div>
@@ -3817,66 +3373,25 @@ function renderOrdering(q, container) {
       <div class="order-box-right">
         <div class="order-stat-val">${item.displayVal}</div>
         <div class="order-move-btns">
-          <button type="button" class="order-move-btn" aria-label="Move Up" onclick="moveOrderBox('${item.id}', -1, event)">▲</button>
-          <button type="button" class="order-move-btn" aria-label="Move Down" onclick="moveOrderBox('${item.id}', 1, event)">▼</button>
+          <button type="button" class="order-move-btn" aria-label="Move up" onclick="moveOrderBox('${item.id}', -1, event)">▲</button>
+          <button type="button" class="order-move-btn" aria-label="Move down" onclick="moveOrderBox('${item.id}', 1, event)">▼</button>
         </div>
       </div>
     `;
-
-    // Tap-to-Swap for mobile & click
-    box.onclick = (e) => {
-      if (e.target.closest('.order-move-btn')) return;
-      handleOrderBoxTap(box);
-    };
-
-    // Desktop HTML5 drag
-    box.addEventListener('dragstart', () => box.classList.add('dragging'));
-    box.addEventListener('dragend', () => {
-      box.classList.remove('dragging');
-      updateOrderIndices();
-    });
-
-    // Mobile Touch Drag Handlers
-    box.addEventListener('touchstart', (e) => {
-      if (e.target.closest('.order-move-btn')) return;
+    box.addEventListener('dragstart', e => {
       box.classList.add('dragging');
-    }, { passive: true });
-
-    box.addEventListener('touchmove', (e) => {
-      const touch = e.touches[0];
-      if (!touch) return;
-      const dragging = document.querySelector('.order-box.dragging');
-      if (!dragging) return;
-      e.preventDefault(); // Prevent page scroll while dragging card
-
-      const after = getDragAfter(stack, touch.clientY);
-      if (after == null) {
-        stack.appendChild(dragging);
-      } else if (after !== dragging) {
-        stack.insertBefore(dragging, after);
-      }
-    }, { passive: false });
-
-    box.addEventListener('touchend', () => {
-      box.classList.remove('dragging');
-      updateOrderIndices();
+      if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', item.id); }
     });
-
+    box.addEventListener('dragend', () => { box.classList.remove('dragging'); updateOrderIndices(); });
     stack.appendChild(box);
   });
-
   stack.addEventListener('dragover', e => {
     e.preventDefault();
-    const after = getDragAfter(stack, e.clientY);
-    const dragging = document.querySelector('.dragging');
+    const dragging = stack.querySelector('.dragging');
     if (!dragging) return;
-    if (after == null) {
-      stack.appendChild(dragging);
-    } else {
-      stack.insertBefore(dragging, after);
-    }
+    const after = getDragAfter(stack, e.clientY);
+    if (after == null) stack.appendChild(dragging); else if (after !== dragging) stack.insertBefore(dragging, after);
   });
-
   container.appendChild(stack);
 }
 
@@ -3955,10 +3470,22 @@ function updateOrderIndices() {
 
 function submitOrder() {
   if (gameState.isAnswered) return;
-  const current = [...document.querySelectorAll('.order-box')].map(b => b.dataset.id);
-  const correct = gameState.currentQuestion.correctOrderIds;
-  const isCorrect = JSON.stringify(current) === JSON.stringify(correct);
-  processAnswer(isCorrect);
+  const q = gameState.currentQuestion;
+  let current;
+  if (document.getElementById('tapRankList')) {
+    if (orderTapState.length < q.items.length) { showArenaHint('Tap every player to rank them first.'); return; }
+    current = [...orderTapState];
+    // Show each player's value and whether their rank was right.
+    document.querySelectorAll('.tap-rank-item').forEach(el => {
+      const right = q.correctOrderIds.indexOf(el.dataset.id) === current.indexOf(el.dataset.id);
+      el.classList.add(right ? 'winner-box' : 'loser-box');
+    });
+    const list = document.getElementById('tapRankList');
+    q.correctOrderIds.forEach(id => list.appendChild(list.querySelector(`[data-id="${id}"]`)));
+  } else {
+    current = [...document.querySelectorAll('.order-box')].map(b => b.dataset.id);
+  }
+  processAnswer(current.join('|') === q.correctOrderIds.join('|'));
 }
 
 // --------------------------------------------------------------------------
@@ -3967,41 +3494,20 @@ function submitOrder() {
 
 // 1. Stat Sheet Guess Renderer
 function renderStatSheetGuess(q, container) {
+  const c = q.statCard;
   const card = document.createElement('div');
   card.className = 'blind-stat-card';
   card.innerHTML = `
-    <div class="stat-card-header">${q.statCard.kicker || 'Official BUCS Performance Profile'}</div>
+    <div class="stat-card-header">${c.kicker}</div>
     <div class="stat-card-grid">
-      <div class="stat-cell"><span class="cell-val">${q.statCard.goals}</span><span class="cell-lbl">Goals</span></div>
-      <div class="stat-cell"><span class="cell-val">${q.statCard.appearances}</span><span class="cell-lbl">Caps / Apps</span></div>
-      <div class="stat-cell"><span class="cell-val">${q.statCard.gpg}</span><span class="cell-lbl">Goals / Game</span></div>
-      <div class="stat-cell"><span class="cell-val">${q.statCard.record}</span><span class="cell-lbl">Record</span></div>
+      <div class="stat-cell"><span class="cell-val">${c.goals}</span><span class="cell-lbl">Goals</span></div>
+      <div class="stat-cell"><span class="cell-val">${c.appearances}</span><span class="cell-lbl">Appearances</span></div>
+      <div class="stat-cell"><span class="cell-val">${c.gpg}</span><span class="cell-lbl">Goals / game</span></div>
+      <div class="stat-cell"><span class="cell-val">${c.teams}</span><span class="cell-lbl">${c.seasons}</span></div>
     </div>
   `;
   container.appendChild(card);
-
-  const grid = document.createElement('div');
-  grid.className = 'quad-options-grid missing-starter-options-grid';
-
-  q.options.forEach((opt, idx) => {
-    const box = document.createElement('div');
-    box.className = 'option-box';
-    box.id = `opt-${idx}`;
-    box.onclick = () => handleChoice(idx);
-
-    box.innerHTML = `
-      <div>
-        <div class="box-title">${opt.title}</div>
-      </div>
-      <div class="box-stat-reveal">
-        <div class="reveal-figure">${opt.displayVal}</div>
-        <div class="reveal-label">Official BUCS Record</div>
-      </div>
-    `;
-    grid.appendChild(box);
-  });
-
-  container.appendChild(grid);
+  renderQuadChoice(q, container);
 }
 
 // 1b. The Missing Starter / Scorer (Scoresheet Lineup Deduction)
@@ -4112,70 +3618,79 @@ let sortingState = {
   assignments: { A: [], B: [] }
 };
 
+// Squad sorting: pick-then-place or drag on a laptop, one row per player with two buttons on a phone.
 function renderSquadSorting(q, container) {
-  sortingState = {
-    selectedPlayer: null,
-    assignments: { A: [], B: [] }
-  };
+  sortingState = { selectedPlayer: null, assignments: { A: [], B: [] } };
+  if (gameState.isMobileLayout) {
+    const hint = document.createElement('div');
+    hint.className = 'sorting-instruction-hint';
+    hint.textContent = 'For each player, pick the team they have played more games for.';
+    container.appendChild(hint);
+    const rows = document.createElement('div');
+    rows.className = 'sort-rows';
+    const shortA = squadShort(q.squadA), shortB = squadShort(q.squadB);
+    q.players.forEach(p => {
+      const row = document.createElement('div');
+      row.className = 'sort-row';
+      row.dataset.name = p.name;
+      row.innerHTML = `
+        <div class="sort-row-name">${p.name}<span class="sort-row-answer">${p.desc}</span></div>
+        <div class="sort-row-btns">
+          <button type="button" class="sort-choice" data-squad="A">${shortA}</button>
+          <button type="button" class="sort-choice" data-squad="B">${shortB}</button>
+        </div>
+      `;
+      row.querySelectorAll('.sort-choice').forEach(b => {
+        b.onclick = () => {
+          if (gameState.isAnswered) return;
+          sortingState.assignments.A = sortingState.assignments.A.filter(n => n !== p.name);
+          sortingState.assignments.B = sortingState.assignments.B.filter(n => n !== p.name);
+          sortingState.assignments[b.dataset.squad].push(p.name);
+          row.querySelectorAll('.sort-choice').forEach(x => x.classList.toggle('chosen', x === b));
+        };
+      });
+      rows.appendChild(row);
+    });
+    container.appendChild(rows);
+    return;
+  }
 
   const wrap = document.createElement('div');
   wrap.className = 'sorting-container';
-
   const hint = document.createElement('div');
   hint.className = 'sorting-instruction-hint';
-  hint.style.cssText = 'font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px; text-align: center;';
-  hint.textContent = 'Click a player to select, then click a team box to allocate. Allocate each player to the team they played more games for.';
+  hint.textContent = 'Drag each player into a team, or click a player then click a team.';
   wrap.appendChild(hint);
-
   const pool = document.createElement('div');
   pool.className = 'sorting-pool';
   pool.id = 'sortingPool';
-  pool.onclick = () => {
-    if (sortingState.selectedPlayer) {
-      unassignSortingChip(sortingState.selectedPlayer);
-    }
-  };
-
+  pool.onclick = () => { if (sortingState.selectedPlayer) unassignSortingChip(sortingState.selectedPlayer); };
   q.players.forEach(p => {
     const chip = document.createElement('div');
     chip.className = 'player-chip';
     chip.dataset.name = p.name;
     chip.textContent = p.name;
-    chip.onclick = (e) => selectSortingChip(p.name, e);
-    chip.ondblclick = (e) => {
-      e.stopPropagation();
-      unassignSortingChip(p.name);
-    };
+    chip.draggable = true;
+    chip.onclick = e => selectSortingChip(p.name, e);
+    chip.ondblclick = e => { e.stopPropagation(); unassignSortingChip(p.name); };
+    chip.addEventListener('dragstart', e => { sortingState.selectedPlayer = p.name; if (e.dataTransfer) e.dataTransfer.setData('text/plain', p.name); });
     pool.appendChild(chip);
   });
-
   wrap.appendChild(pool);
-
   const binsGrid = document.createElement('div');
   binsGrid.className = 'sorting-bins-grid';
-
-  const binA = document.createElement('div');
-  binA.className = 'sorting-bin';
-  binA.id = 'bin-A';
-  binA.onclick = () => placeSortingChip('A');
-  binA.innerHTML = `
-    <div class="sorting-bin-title">${q.squadA}</div>
-    <div class="sorting-bin-items" id="binItems-A"></div>
-  `;
-
-  const binB = document.createElement('div');
-  binB.className = 'sorting-bin';
-  binB.id = 'bin-B';
-  binB.onclick = () => placeSortingChip('B');
-  binB.innerHTML = `
-    <div class="sorting-bin-title">${q.squadB}</div>
-    <div class="sorting-bin-items" id="binItems-B"></div>
-  `;
-
-  binsGrid.appendChild(binA);
-  binsGrid.appendChild(binB);
+  [['A', q.squadA], ['B', q.squadB]].forEach(([k, title]) => {
+    const bin = document.createElement('div');
+    bin.className = 'sorting-bin';
+    bin.id = `bin-${k}`;
+    bin.onclick = () => placeSortingChip(k);
+    bin.addEventListener('dragover', e => { e.preventDefault(); bin.classList.add('drag-over'); });
+    bin.addEventListener('dragleave', () => bin.classList.remove('drag-over'));
+    bin.addEventListener('drop', e => { e.preventDefault(); bin.classList.remove('drag-over'); placeSortingChip(k); });
+    bin.innerHTML = `<div class="sorting-bin-title">${title}</div><div class="sorting-bin-items" id="binItems-${k}"></div>`;
+    binsGrid.appendChild(bin);
+  });
   wrap.appendChild(binsGrid);
-
   container.appendChild(wrap);
 }
 
@@ -4257,20 +3772,17 @@ function refreshSortingView() {
 function submitSquadSorting() {
   if (gameState.isAnswered) return;
   const q = gameState.currentQuestion;
-  const totalAssigned = sortingState.assignments.A.length + sortingState.assignments.B.length;
-  if (totalAssigned < 4) {
-    alert("Please allocate all 4 players to a team before submitting.");
+  if (sortingState.assignments.A.length + sortingState.assignments.B.length < q.players.length) {
+    showArenaHint(`Put all ${q.players.length} players in a team first.`);
     return;
   }
-
   let allCorrect = true;
   q.players.forEach(p => {
-    const assignedSquad = sortingState.assignments.A.includes(p.name) ? 'A' : 'B';
-    if (assignedSquad !== p.squad) {
-      allCorrect = false;
-    }
+    const assigned = sortingState.assignments.A.includes(p.name) ? 'A' : 'B';
+    if (assigned !== p.squad) allCorrect = false;
+    const row = document.querySelector(`.sort-row[data-name="${p.name}"]`);
+    if (row) row.classList.add(assigned === p.squad ? 'winner-box' : 'loser-box');
   });
-
   processAnswer(allCorrect);
 }
 
@@ -4720,7 +4232,9 @@ function processAnswer(isCorrect, selectedIdx) {
       document.body.classList.remove('flash-incorrect');
     }, 500);
 
+    const answeredQuestion = q;
     animateHeartBreak(() => {
+      if (gameState.currentQuestion !== answeredQuestion) return;
       gameState.lives -= 1;
       renderHearts();
 
@@ -4810,90 +4324,64 @@ function restartGame() {
 // DAILY QUIZ ENGINE (5 Deterministic Timed Questions, Score / 500)
 // --------------------------------------------------------------------------
 
+// Daily quiz: 5 questions, same for everyone each day, getting harder from Q1 to Q5.
 function generateDailyQuestionsForDate(dateStr, category = 'mixed') {
-  // Build authoritative player pool for deterministic daily questions
-  const allSeasons = ['2026/27', '2025/26', '2024/25', '2023/24', '2022/23'];
-  let targetSquads = ['Open 1', 'Open 2', 'Female 1', 'Female 2'];
-  if (category === 'mens') {
-    targetSquads = ['Open 1', 'Open 2'];
-  } else if (category === 'womens') {
-    targetSquads = ['Female 1', 'Female 2'];
-  }
-  const dataset = buildDataset(allSeasons, targetSquads);
-  let playersPool = (dataset && dataset.playerList && dataset.playerList.length > 0)
-    ? dataset.playerList
-    : (gameState.filteredPlayers || []);
-
-  if (category === 'mens') {
-    playersPool = playersPool.filter(p => p.gender === 'Open');
-  } else if (category === 'womens') {
-    playersPool = playersPool.filter(p => p.gender === 'Female');
-  }
-
+  const saved = { seasons: gameState.activeSeasons, teams: gameState.activeTeams, players: gameState.filteredPlayers, filteredTeams: gameState.filteredTeams, sigs: gameState.recentQuestionSignatures };
+  const squads = category === 'mens' ? ['Open 1', 'Open 2'] : (category === 'womens' ? ['Female 1', 'Female 2'] : ['Open 1', 'Open 2', 'Female 1', 'Female 2']);
+  gameState.activeSeasons = [...ALL_SEASONS];
+  gameState.activeTeams = squads;
+  const dataset = buildDataset(gameState.activeSeasons, squads);
+  gameState.filteredPlayers = dataset.playerList;
+  gameState.filteredTeams = dataset.teamList;
+  gameState.recentQuestionSignatures = [];
+  const players = dataset.playerList;
   const dayIndex = getDailyDayIndex(dateStr);
-
-  // Group 1: 1v1 Player Comparison & Over/Under (Easy)
-  // Rotates deterministically across: Higher Peak Season, Single Match Goal Peak (Open only), Total Caps, Over/Under Season Goals
-  const g1Types = (category === 'womens')
-    ? ['higher_peak_season', 'total_caps_comparison', 'over_under_season_goals']
-    : ['higher_peak_season', 'single_game_peak', 'total_caps_comparison', 'over_under_season_goals'];
-  const g1Type = g1Types[Math.abs(dayIndex) % g1Types.length];
-  const rng1 = createSeededRNG(getDailySeed(dateStr + '_' + category + '_g1'));
-  let q1 = null;
-  if (g1Type === 'higher_peak_season') q1 = generateHigherPeakSeasonQuestion(playersPool, rng1, true, category);
-  else if (g1Type === 'single_game_peak') q1 = generateSingleGamePeakQuestion(rng1, true, category);
-  else if (g1Type === 'over_under_season_goals') q1 = generateOverUnderSeasonGoalsQuestion(playersPool, rng1, true, category);
-  else q1 = generateTotalCapsQuestion(playersPool, rng1, true, category);
-  if (!q1) q1 = generateHigherPeakSeasonQuestion(playersPool, rng1, true, category) || generateTotalCapsQuestion(playersPool, rng1, true, category);
-
-  // Group 2: Squad & Season Benchmark Quad (Medium)
-  // Rotates deterministically across: Squad Season Top Scorer, Squad Highest GPG, Efficiency Benchmark
-  const g2Types = ['squad_season_top_scorer', 'squad_season_highest_gpg', 'efficiency_benchmark'];
-  const g2Type = g2Types[Math.abs(dayIndex + 1) % g2Types.length];
-  const rng2 = createSeededRNG(getDailySeed(dateStr + '_' + category + '_g2'));
-  let q2 = null;
-  if (g2Type === 'squad_season_top_scorer') q2 = generateSquadSeasonTopScorerQuestion(rng2, true, category);
-  else if (g2Type === 'squad_season_highest_gpg') q2 = generateSquadSeasonHighestGpgQuestion(rng2, true, category);
-  else q2 = generateEfficiencyBenchmarkQuestion(playersPool, rng2, true, category);
-  if (!q2) q2 = generateSquadSeasonTopScorerQuestion(rng2, true, category) || generateEfficiencyBenchmarkQuestion(playersPool, rng2, true, category);
-
-  // Group 3: Match / Fixture Scorer, Lineup Deduction or Squad Crossover (Medium-Hard)
-  // For women: rotates across Fixture High Scorer, Squad Sorting, Dual Citizen
-  // For men/mixed: rotates across Game Top Scorer, Fixture High Scorer, Squad Sorting, Dual Citizen, The Missing Starter, Over/Under Game Goals
-  const g3Types = (category === 'womens')
-    ? ['fixture_high_scorer', 'squad_sorting', 'dual_citizen']
-    : ['game_top_scorer', 'fixture_high_scorer', 'squad_sorting', 'dual_citizen', 'missing_starter', 'over_under_game_goals'];
-  const g3Type = g3Types[Math.abs(dayIndex + 2) % g3Types.length];
-  const rng3 = createSeededRNG(getDailySeed(dateStr + '_' + category + '_g3'));
-  let q3 = null;
-  if (g3Type === 'game_top_scorer') q3 = generateGameTopScorerQuestion(rng3, true, category);
-  else if (g3Type === 'fixture_high_scorer') q3 = generateFixtureHighScorerQuestion(rng3, true, category);
-  else if (g3Type === 'squad_sorting') q3 = generateSquadSortingQuestion(playersPool, rng3, true, category);
-  else if (g3Type === 'dual_citizen') q3 = generateDualCitizenQuestion(playersPool, rng3, true, category);
-  else if (g3Type === 'missing_starter') q3 = generateMissingStarterQuestion(rng3, true, category);
-  else if (g3Type === 'over_under_game_goals') q3 = generateOverUnderGameGoalsQuestion(rng3, true, category);
-  if (!q3) q3 = generateFixtureHighScorerQuestion(rng3, true, category) || generateSquadSortingQuestion(playersPool, rng3, true, category);
-
-  // Group 4: Analytical Milestone & Progression (Hard)
-  // Rotates deterministically: century_milestone_race is Open/Men only because MATCH_STATS.milestones has no female records
-  const g4Types = (category === 'womens')
-    ? ['ordering', 'season_scoring_jump']
-    : ['century_milestone_race', 'ordering', 'season_scoring_jump'];
-  const g4Type = g4Types[Math.abs(dayIndex + 3) % g4Types.length];
-  const rng4 = createSeededRNG(getDailySeed(dateStr + '_' + category + '_g4'));
-  let q4 = null;
-  if (g4Type === 'century_milestone_race') q4 = generateCenturyMilestoneRaceQuestion(playersPool, rng4, true, category);
-  else if (g4Type === 'ordering') q4 = generateOrderingQuestion(playersPool, rng4, true, category);
-  else q4 = generateSeasonScoringJumpQuestion(playersPool, rng4, true, category);
-  if (!q4) q4 = generateOrderingQuestion(playersPool, rng4, true, category) || generateSeasonScoringJumpQuestion(playersPool, rng4, true, category);
-
-  // Group 5: Match Score Builder (Hard - Score Guesser)
-  // Predict final match score (Bristol score & Opponent score)
-  const rng5 = createSeededRNG(getDailySeed(dateStr + '_' + category + '_g5'));
-  let q5 = generateScoreBuilderQuestion(rng5, true, category);
-  if (!q5) q5 = generateOrderingQuestion(playersPool, rng5, true, category) || generateSquadSortingQuestion(playersPool, rng5, true, category);
-
-  return [q1, q2, q3, q4, q5].filter(Boolean);
+  const slots = [
+    { level: 'easy', types: ['total_caps_comparison', 'higher_peak_season', 'head_to_head', 'over_under_season_goals'] },
+    { level: 'easy', types: ['squad_season_top_scorer', 'squad_sorting', 'dual_citizen'] },
+    { level: 'medium', types: ['game_top_scorer', 'single_game_peak', 'missing_starter', 'efficiency_benchmark'] },
+    { level: 'medium', types: ['ordering', 'group_combined', 'squad_season_highest_gpg'] },
+    { level: 'hard', types: ['stat_sheet_guess', 'head_to_head', 'over_under_game_goals', 'ordering'] }
+  ];
+  const make = (t, rng) => ({
+    total_caps_comparison: () => generateTotalCapsQuestion(players, rng, true),
+    higher_peak_season: () => generateHigherPeakSeasonQuestion(players, rng, true),
+    head_to_head: () => generateHeadToHeadQuestion(players, rng, true),
+    over_under_season_goals: () => generateOverUnderSeasonGoalsQuestion(players, rng, true, category),
+    squad_season_top_scorer: () => generateSquadSeasonTopScorerQuestion(rng, true, category),
+    squad_sorting: () => generateSquadSortingQuestion(players, rng, true, category),
+    dual_citizen: () => generateDualCitizenQuestion(players, rng, true, category),
+    game_top_scorer: () => generateGameTopScorerQuestion(rng, true),
+    single_game_peak: () => generateSingleGamePeakQuestion(rng, true),
+    missing_starter: () => generateMissingStarterQuestion(rng, true, category),
+    efficiency_benchmark: () => generateEfficiencyBenchmarkQuestion(players, rng, true),
+    ordering: () => generateOrderingQuestion(players, rng, true),
+    group_combined: () => generateGroupCombinedQuestion(players, rng),
+    squad_season_highest_gpg: () => generateSquadSeasonHighestGpgQuestion(rng, true, category),
+    stat_sheet_guess: () => generateStatSheetGuessQuestion(players, rng),
+    over_under_game_goals: () => generateOverUnderGameGoalsQuestion(rng, true, category)
+  }[t] || (() => null))();
+  const out = [];
+  try {
+    slots.forEach((slot, i) => {
+      gameState.levelOverride = slot.level;
+      const rng = createSeededRNG(getDailySeed(`${dateStr}_${category}_q${i + 1}`));
+      const first = Math.abs(dayIndex + i) % slot.types.length;
+      const order = [...slot.types.slice(first), ...slot.types.slice(0, first)];
+      let q = null;
+      for (const t of order) { q = make(t, rng); if (q && !out.some(o => o.signature === q.signature || o.category === q.category)) break; q = null; }
+      if (!q) q = generateTotalCapsQuestion(players, rng, true);
+      if (q) out.push(q);
+    });
+  } finally {
+    gameState.levelOverride = null;
+    gameState.activeSeasons = saved.seasons;
+    gameState.activeTeams = saved.teams;
+    gameState.filteredPlayers = saved.players;
+    gameState.filteredTeams = saved.filteredTeams;
+    gameState.recentQuestionSignatures = saved.sigs;
+  }
+  return out;
 }
 
 function startDailyQuiz() {
@@ -4907,7 +4395,7 @@ function startDailyQuiz() {
 
   const category = gameState.dailyCategory || 'mixed';
   const dateStr = getDailyDateStr();
-  const cacheKey = `bristol_daily_quiz_questions_v3_${dateStr}_${category}`;
+  const cacheKey = `bristol_daily_quiz_questions_v4_${dateStr}_${category}`;
   let dailyQuestions = null;
 
   try {

@@ -4219,3 +4219,356 @@ body.graphics-accessibility .corner-data-btn {
 
 
 
+
+/* ==========================================================================
+   LAYOUT: LAPTOP vs PHONE (Settings > Layout; body.layout-desktop / body.layout-mobile)
+   ========================================================================== */
+
+/* Let long pages scroll on small screens (the condensed mobile rules above clip them otherwise). */
+@media (max-width: 600px) {
+  html, body {
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+  }
+  .wrapper {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
+.home-config-options.two-by-two {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* Answer boxes need a visible edge so they read as buttons (the themes make them borderless). */
+.interaction-arena:not(.revealed) .option-box,
+.interaction-arena:not(.revealed) .group-box,
+.order-box,
+.player-chip {
+  border: 1.5px solid color-mix(in srgb, currentColor 35%, transparent) !important;
+}
+
+.arena-hint {
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  min-height: 1.2em;
+}
+
+.sorting-instruction-hint {
+  font-size: 0.85rem;
+  opacity: 0.85;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+/* Laptop: drag handles and drop targets */
+body.layout-desktop .order-box { cursor: grab; }
+body.layout-desktop .order-box.dragging { cursor: grabbing; opacity: 0.6; }
+.order-grip { opacity: 0.5; margin-right: 6px; font-size: 0.9rem; letter-spacing: -2px; }
+body.layout-desktop .player-chip { cursor: grab; }
+.sorting-bin.drag-over { outline: 2px dashed currentColor; outline-offset: -4px; }
+body.layout-desktop .interaction-arena:not(.revealed) .option-box:hover,
+body.layout-desktop .interaction-arena:not(.revealed) .group-box:hover {
+  border-color: currentColor !important;
+}
+
+/* Phone: one column, large tap targets, action button always reachable */
+body.layout-mobile .home-screen {
+  justify-content: flex-start;
+  padding: 12px 4px 32px;
+  min-height: 0;
+}
+body.layout-mobile .home-config-options.three-col {
+  grid-template-columns: 1fr;
+}
+body.layout-mobile .home-config-option .option-content {
+  padding: 10px 12px;
+}
+body.layout-mobile .comparison-columns,
+body.layout-mobile .quad-options-grid,
+body.layout-mobile .group-comparison-columns {
+  grid-template-columns: 1fr !important;
+}
+body.layout-mobile .option-box {
+  min-height: 58px;
+  padding: 12px 14px;
+}
+body.layout-mobile .box-title {
+  font-size: 1.1rem;
+}
+body.layout-mobile .prompt-title {
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+body.layout-mobile .action-control-bar {
+  position: sticky;
+  bottom: 0;
+  background: var(--white);
+  padding: 8px 0 10px;
+  z-index: 5;
+}
+body.layout-mobile .main-action-btn {
+  width: 100%;
+  min-height: 52px;
+}
+body.layout-mobile .order-move-btn {
+  font-size: 1rem;
+  padding: 10px 14px;
+}
+
+/* Phone ordering: tap players in rank order */
+.tap-rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tap-rank-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  border: 1.5px solid color-mix(in srgb, currentColor 35%, transparent);
+  cursor: pointer;
+}
+.tap-rank-item.ranked {
+  border-color: currentColor;
+}
+.tap-rank-badge {
+  flex: 0 0 34px;
+  height: 34px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.tap-rank-item.ranked .tap-rank-badge {
+  background: color-mix(in srgb, currentColor 25%, transparent);
+}
+.tap-rank-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.tap-rank-item .order-stat-val {
+  font-size: 0.95rem;
+}
+.tap-rank-item.loser-box {
+  opacity: 0.75;
+}
+
+/* Phone squad sorting: a row per player with two team buttons */
+.sort-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sort-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+.sort-row-name {
+  font-weight: 700;
+  font-size: 1.05rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sort-row-answer {
+  font-weight: 400;
+  font-size: 0.85rem;
+  opacity: 0;
+}
+.interaction-arena.revealed .sort-row-answer {
+  opacity: 0.9;
+}
+.sort-row-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.sort-choice {
+  min-height: 46px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  border: 1.5px solid color-mix(in srgb, currentColor 35%, transparent);
+  cursor: pointer;
+}
+.sort-choice.chosen {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+.sort-row.winner-box .sort-row-name::before { content: "\2713  "; }
+.sort-row.loser-box .sort-row-name::before { content: "\2717  "; }
+
+/* ==========================================================================
+   GUESS THE PLAYER
+   ========================================================================== */
+.guess-screen {
+  width: 100%;
+}
+.guess-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 0 24px;
+}
+.guess-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.guess-title {
+  font-size: 1.6rem;
+  margin: 0;
+}
+.guess-sub {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+.guess-help {
+  font-size: 0.85rem;
+  opacity: 0.85;
+  margin: 0;
+}
+.guess-input-wrap {
+  position: relative;
+}
+.guess-input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 1.05rem;
+  padding: 12px 14px;
+  color: inherit;
+  background: transparent;
+  border: 1.5px solid currentColor;
+}
+.guess-input::placeholder {
+  color: inherit;
+  opacity: 0.6;
+}
+.guess-suggestions {
+  display: flex;
+  flex-direction: column;
+}
+.guess-suggestion {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  min-height: 44px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top: none;
+  cursor: pointer;
+}
+.guess-suggestion span {
+  opacity: 0.75;
+  font-size: 0.85rem;
+}
+.guess-suggestion:hover,
+.guess-suggestion:focus {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.guess-hint {
+  font-weight: 600;
+}
+.guess-board {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.guess-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.guess-name {
+  font-weight: 700;
+}
+.guess-tiles {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(6, 1fr);
+  gap: 4px;
+}
+.guess-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 52px;
+  padding: 4px 3px;
+}
+.guess-tile,
+.guess-tile * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff;
+}
+.guess-tile.hit { background: #2e7d32 !important; }
+.guess-tile.near { background: #b7860b !important; }
+.guess-tile.miss { background: #3d3d3d !important; }
+.guess-tile-label {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+.guess-tile-val {
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.guess-end {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1.5px solid currentColor;
+}
+.guess-end-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+body.layout-mobile .guess-tiles {
+  grid-template-columns: repeat(3, 1fr);
+}
+body.layout-mobile .guess-tile:first-child {
+  grid-column: span 3;
+  min-height: 40px;
+}
+
+/* Phone: page scrolls, so the corner note and Data button sit at the bottom instead of floating over content */
+body.layout-mobile .corner-contact-note,
+body.layout-mobile .corner-data-btn {
+  position: static !important;
+  display: block;
+  margin: 8px auto 0;
+  text-align: center;
+}
+body.layout-mobile .main-action-btn {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
