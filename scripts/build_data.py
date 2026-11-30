@@ -45,6 +45,11 @@ def norm(name):
     return ALIASES.get(k, k)
 
 
+CAPTAINS = corr.get('captains', {})                         # 'season|label' -> captain names
+NOT_CAPTAINS = {norm(n) for n in corr.get('notCaptains', [])}
+DISPLAY_NAMES = {norm(n): n for n in corr.get('displayNames', [])}  # the spelling to show for that player
+
+
 def title_case(name):
     def word(w):
         parts = []
@@ -60,7 +65,11 @@ def title_case(name):
 
 
 def display(spellings):
-    # Prefer a spelling with every word capitalised, then the most frequent one.
+    # corrections.json 'displayNames' wins; otherwise prefer a spelling with every word capitalised, then the most frequent one.
+    preferred = DISPLAY_NAMES.get(norm(next(iter(spellings))))
+    if preferred:
+        return preferred
+
     def ok(n):
         return all(w[:1].isupper() for w in n.split())
     best = max(spellings.items(), key=lambda kv: (ok(kv[0]), kv[1]))[0]
@@ -88,8 +97,11 @@ for season, sv in raw['seasons'].items():
         team_id = t['teamId'].casefold()
         tname = t.get('name') or ('Bristol ' + label)
         team_names[(season, label)] = tname
-        for c in t.get('captains') or []:
-            captains_page[norm(c['name'])].add((season, label))
+        # corrections.json 'captains' replaces the team page's list; 'notCaptains' are never counted as captains.
+        captain_names = CAPTAINS.get(f'{season}|{label}', [c['name'] for c in t.get('captains') or []])
+        for name in captain_names:
+            if norm(name) not in NOT_CAPTAINS:
+                captains_page[norm(name)].add((season, label))
         for f in t.get('fixtures') or []:
             m = re.search(r'(\d+)\s*-\s*(\d+)', f['listText'])
             bristol_home = (f['data'].get('homeparticipantid') or '').casefold() == team_id or \
@@ -117,7 +129,8 @@ for season, sv in raw['seasons'].items():
             c = corr_sheets.get((season, label, f['fixtureId']))
             if c:
                 old = {norm(p['name']): p for p in players}
-                players = [{'name': p['name'], 'goals': p['goals'], 'majors': old.get(norm(p['name']), {}).get('majors', 0),
+                players = [{'name': p['name'], 'goals': p['goals'],
+                            'majors': p.get('majors', old.get(norm(p['name']), {}).get('majors', 0)),
                             'captain': old.get(norm(p['name']), {}).get('captain', False),
                             'potm': old.get(norm(p['name']), {}).get('potm', False)} for p in c['players']]
                 source = c['source']

@@ -15,7 +15,7 @@ Settings > Layout switches between the laptop layout (drag and drop) and the pho
 - `index.html`, `style.css`, `app.js` (quiz), `guess.js` (Guess the Player)
 - `data.js`, `match_stats.js`: generated. Don't edit them by hand.
 - `data/bucs_play_raw.json`: the BUCS Play pull they're built from
-- `data/corrections.json`: hand-entered team sheets that BUCS Play doesn't have (applied on every build)
+- `data/corrections.json`: club data that overrides or fills in BUCS Play, applied on every build: team sheets (`sheets`, with goals and optional `majors`), captains (`captains`, `notCaptains`), name merges (`aliases`) and preferred spellings (`displayNames`)
 - `scripts/scrape_bucs_play.js`, `scripts/build_data.py`: refresh the data
 
 ## Updating the data
@@ -31,5 +31,7 @@ To add scorers from a paper match sheet, add an entry to `data/corrections.json`
 ## Data notes
 
 - Scorers were rarely entered on BUCS Play before 2023/24. Goal questions only use team-seasons where at least 40% of goals have a scorer. The Data button in the game lists what's missing.
+- Men's 2022/23 goals and majors come from Jude Tinkler-Davies's season stats sheet, as used in the club's merged men's data (Nov 2026). Its figures are kept where they don't add up to the score (1st team at Imperial 29 v 28, 2nd team v UWE 10 v 9, 2nd team v Cardiff Met 8 v 12).
+- Men's captains for 2021/22 to 2025/26 follow the club's list rather than the BUCS Play team pages. Tom Barnard is never counted as a captain: he's listed on BUCS Play only so he can enter results.
 - A few BUCS Play sheets have scorers adding up to more than the score. Season totals keep them, as BUCS Play's own tables do, but match questions skip those matches.
-- "Michael Sydenham" and "Mikey Sydenham" are treated as one player (`aliases` in `data/corrections.json`).
+- "Michael Sydenham" and "Mikey Sydenham" are treated as one player and shown as Mikey (`aliases` and `displayNames` in `data/corrections.json`).
