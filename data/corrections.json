@@ -1,0 +1,120 @@
+{
+  "_about": "Hand-entered data that BUCS Play does not have. build_data.py applies these on top of the BUCS Play pull, so a fresh pull never wipes them. Each sheet replaces (or adds) the Bristol team sheet for that fixture.",
+  "aliases": {
+    "michael sydenham": "mikey sydenham"
+  },
+  "sheets": [
+    {
+      "season": "25-26",
+      "team": "1st",
+      "fixtureId": "Fixtures/54bo3bhlxs",
+      "date": "2026-02-18",
+      "opponent": "Sheffield Hallam Open 1",
+      "source": "Paper match sheet (BUCS Play has the Bristol team sheet but no Bristol scorers)",
+      "players": [
+        {
+          "name": "Zachary Downer",
+          "goals": 0
+        },
+        {
+          "name": "Callum McKenzie",
+          "goals": 4
+        },
+        {
+          "name": "Toby Liu",
+          "goals": 0
+        },
+        {
+          "name": "Jacob Halperin",
+          "goals": 1
+        },
+        {
+          "name": "Tom Hattersley",
+          "goals": 0
+        },
+        {
+          "name": "Charlie Shay",
+          "goals": 1
+        },
+        {
+          "name": "George English",
+          "goals": 0
+        },
+        {
+          "name": "Conor Egan",
+          "goals": 6
+        },
+        {
+          "name": "Jaego Thursfield",
+          "goals": 1
+        },
+        {
+          "name": "Ben Barnish",
+          "goals": 0
+        },
+        {
+          "name": "Edward Brown",
+          "goals": 0
+        },
+        {
+          "name": "Joe Kinsey",
+          "goals": 0
+        },
+        {
+          "name": "James Fry",
+          "goals": 0
+        }
+      ]
+    },
+    {
+      "season": "23-24",
+      "team": "2nd",
+      "fixtureId": "Fixtures/kvimvwsqb9eho",
+      "date": "2023-12-06",
+      "opponent": "Cardiff Met Men's 1",
+      "source": "Hand-entered Bristol team sheet (BUCS Play only has Cardiff Met's sheet for this match)",
+      "players": [
+        {
+          "name": "Llewellyn Rogers",
+          "goals": 0
+        },
+        {
+          "name": "Jacob Halperin",
+          "goals": 0
+        },
+        {
+          "name": "Edward Brown",
+          "goals": 2
+        },
+        {
+          "name": "Lucas Straughan",
+          "goals": 0
+        },
+        {
+          "name": "Ciaran Collins",
+          "goals": 0
+        },
+        {
+          "name": "Matthew Oldcorn",
+          "goals": 0
+        },
+        {
+          "name": "Murdoch McCrum",
+          "goals": 0
+        },
+        {
+          "name": "Cosmo Freeland",
+          "goals": 0
+        },
+        {
+          "name": "Kai Weeks",
+          "goals": 0
+        },
+        {
+          "name": "James Williams",
+          "goals": 1
+        }
+      ]
+    }
+  ]
+}
