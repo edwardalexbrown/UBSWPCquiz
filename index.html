@@ -598,6 +598,16 @@
                   <span class="box"></span>
                   <span class="label">Over / Under: Goals in a Match</span>
                 </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="century_milestone_race" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Fastest to 10 / 25 Goals</span>
+                </label>
+                <label class="clean-check">
+                  <input type="checkbox" name="qtype" value="dynamic_duos" checked onchange="applyFiltersLive()">
+                  <span class="box"></span>
+                  <span class="label">Dynamic Duos (wins together)</span>
+                </label>
               </div>
 
             <!-- RESULTS & RECORDS (OFF BY DEFAULT) -->
@@ -606,7 +616,6 @@
                 <span>Results &amp; Records</span>
                 <span class="expert-subtag">Off by default</span>
               </div>
-              <p class="expert-explanation">Questions about match scores, win percentages and niche tallies. Hard to know, so they're off unless you turn them on.</p>
               <div class="checkbox-stack">
                 <label class="clean-check">
                   <input type="checkbox" name="qtype" value="match_trivia" onchange="applyFiltersLive()">
@@ -637,11 +646,6 @@
                   <input type="checkbox" name="qtype" value="season_scoring_jump" onchange="applyFiltersLive()">
                   <span class="box"></span>
                   <span class="label">Biggest Improvement</span>
-                </label>
-                <label class="clean-check">
-                  <input type="checkbox" name="qtype" value="century_milestone_race" onchange="applyFiltersLive()">
-                  <span class="box"></span>
-                  <span class="label">Fastest to 10 / 25 Goals</span>
                 </label>
               </div>
             </div>

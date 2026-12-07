@@ -32,7 +32,9 @@ let gameState = {
     'missing_starter',
     'dual_citizen',
     'over_under_season_goals',
-    'over_under_game_goals'
+    'over_under_game_goals',
+    'century_milestone_race',
+    'dynamic_duos'
   ],
   lives: 1,
   currentStreak: 0,
@@ -1806,6 +1808,118 @@ function generateGroupCombinedQuestion(players, rng) {
   return null;
 }
 
+// Dynamic Duos: which pair of teammates has won more BUCS matches together (wins always > 0).
+function generateDynamicDuosQuestion(rng) {
+  if (!rng) rng = Math.random;
+  const matches = activeMatches(false).filter(m => Array.isArray(m.roster) && m.roster.length >= 2);
+  if (matches.length === 0) return null;
+
+  const byGender = { Open: new Map(), Female: new Map() };
+  matches.forEach(m => {
+    const g = m.gender === 'Female' ? 'Female' : 'Open';
+    const pairMap = byGender[g];
+    const names = [...new Set(m.roster.map(p => p && p.name).filter(Boolean))].sort();
+    const isWin = m.result === 'W';
+    for (let i = 0; i < names.length; i++) {
+      for (let j = i + 1; j < names.length; j++) {
+        const key = `${names[i]}|||${names[j]}`;
+        let rec = pairMap.get(key);
+        if (!rec) {
+          rec = { p1: names[i], p2: names[j], wins: 0, played: 0 };
+          pairMap.set(key, rec);
+        }
+        rec.played += 1;
+        if (isWin) rec.wins += 1;
+      }
+    }
+  });
+
+  // Strictly enforce wins > 0 for every candidate pair
+  const validGenders = Object.keys(byGender).filter(g => {
+    const pairs = Array.from(byGender[g].values()).filter(r => r.wins > 0);
+    return pairs.length >= 4;
+  });
+  if (validGenders.length === 0) return null;
+
+  const gender = validGenders[Math.floor(rng() * validGenders.length)];
+  const allWinningPairs = Array.from(byGender[gender].values()).filter(r => r.wins > 0);
+
+  const lvl = getLevel();
+  const minDiff = lvl === 'easy' ? 4 : (lvl === 'medium' ? 2 : 1);
+  const maxDiff = lvl === 'hard' ? 4 : (lvl === 'medium' ? 10 : 999);
+
+  let fallback = null;
+  for (let attempt = 0; attempt < 250; attempt++) {
+    const a = allWinningPairs[Math.floor(rng() * allWinningPairs.length)];
+    const b = allWinningPairs[Math.floor(rng() * allWinningPairs.length)];
+    if (!a || !b) continue;
+    // Require 4 distinct players
+    if (a.p1 === b.p1 || a.p1 === b.p2 || a.p2 === b.p1 || a.p2 === b.p2) continue;
+    if (a.wins <= 0 || b.wins <= 0 || a.wins === b.wins) continue;
+
+    const sig = `duo_${[`${a.p1}_${a.p2}`, `${b.p1}_${b.p2}`].sort().join('__')}`;
+    if (gameState.recentQuestionSignatures.includes(sig)) continue;
+
+    const diff = Math.abs(a.wins - b.wins);
+    if (!fallback) fallback = { a, b, sig };
+    if (diff < minDiff || diff > maxDiff) continue;
+
+    const winner = a.wins > b.wins ? a : b;
+    const loser = a.wins > b.wins ? b : a;
+    const winnerLabel = a.wins > b.wins ? 'Duo 1' : 'Duo 2';
+    return {
+      signature: sig,
+      type: 'dynamic_duos',
+      category: 'Dynamic Duos',
+      prompt: 'Which duo has won more official BUCS matches together?',
+      context: scopeText(gender, false),
+      groupA: {
+        name: 'Duo 1',
+        members: [{ name: a.p1 }, { name: a.p2 }],
+        total: a.wins,
+        totalLabel: `${a.wins} Win${a.wins === 1 ? '' : 's'} Together (${a.played} played)`
+      },
+      groupB: {
+        name: 'Duo 2',
+        members: [{ name: b.p1 }, { name: b.p2 }],
+        total: b.wins,
+        totalLabel: `${b.wins} Win${b.wins === 1 ? '' : 's'} Together (${b.played} played)`
+      },
+      correctIndex: a.wins > b.wins ? 0 : 1,
+      explanation: `${winnerLabel} (${winner.p1} & ${winner.p2}) have won ${winner.wins} BUCS match${winner.wins === 1 ? '' : 'es'} together (${winner.played} played), ahead of ${loser.p1} & ${loser.p2} with ${loser.wins} (${loser.played} played).`
+    };
+  }
+
+  if (fallback) {
+    const { a, b, sig } = fallback;
+    const winner = a.wins > b.wins ? a : b;
+    const loser = a.wins > b.wins ? b : a;
+    const winnerLabel = a.wins > b.wins ? 'Duo 1' : 'Duo 2';
+    return {
+      signature: sig,
+      type: 'dynamic_duos',
+      category: 'Dynamic Duos',
+      prompt: 'Which duo has won more official BUCS matches together?',
+      context: scopeText(gender, false),
+      groupA: {
+        name: 'Duo 1',
+        members: [{ name: a.p1 }, { name: a.p2 }],
+        total: a.wins,
+        totalLabel: `${a.wins} Win${a.wins === 1 ? '' : 's'} Together (${a.played} played)`
+      },
+      groupB: {
+        name: 'Duo 2',
+        members: [{ name: b.p1 }, { name: b.p2 }],
+        total: b.wins,
+        totalLabel: `${b.wins} Win${b.wins === 1 ? '' : 's'} Together (${b.played} played)`
+      },
+      correctIndex: a.wins > b.wins ? 0 : 1,
+      explanation: `${winnerLabel} (${winner.p1} & ${winner.p2}) have won ${winner.wins} BUCS match${winner.wins === 1 ? '' : 'es'} together (${winner.played} played), ahead of ${loser.p1} & ${loser.p2} with ${loser.wins} (${loser.played} played).`
+    };
+  }
+  return null;
+}
+
 
 
 
@@ -2983,6 +3097,7 @@ function getNextQuestion() {
     squad_sorting: () => generateSquadSortingQuestion(players),
     ordering: () => generateOrderingQuestion(players),
     group_combined: () => generateGroupCombinedQuestion(players),
+    dynamic_duos: () => generateDynamicDuosQuestion(),
     season_peak: () => generateSeasonPeakQuestion(players),
     match_trivia: () => generateMatchTriviaQuestion(),
     team_goal_differential: () => generateTeamGoalDifferentialQuestion(),
@@ -3268,7 +3383,7 @@ function loadQuestion() {
       mainBtn.style.display = 'none';
       mainBtn.disabled = true;
     }
-  } else if (q.type === 'group_combined') {
+  } else if (q.type === 'group_combined' || q.type === 'dynamic_duos') {
     renderGroup(q, arena);
     if (mainBtn) {
       mainBtn.style.display = 'none';
@@ -3324,7 +3439,7 @@ function renderGroup(q, container) {
     const membersHtml = grp.members.map(m => `
       <div class="group-player-row">
         <span>${m.name}</span>
-        <span class="player-score-inline group-stat-reveal">${m.goals} goals</span>
+        ${m.goals !== undefined ? `<span class="player-score-inline group-stat-reveal">${m.goals} goals</span>` : ''}
       </div>
     `).join('');
 
@@ -3332,7 +3447,7 @@ function renderGroup(q, container) {
       <div class="group-box-label">${grp.name}</div>
       <div class="group-members-list">${membersHtml}</div>
       <div class="group-total-row">
-        <div class="group-total-figure">${grp.total} Total Goals</div>
+        <div class="group-total-figure">${grp.totalLabel || `${grp.total} Total Goals`}</div>
       </div>
     `;
     grid.appendChild(box);
@@ -4059,7 +4174,7 @@ function processAnswer(isCorrect, selectedIdx) {
 
   const q = gameState.currentQuestion;
 
-  if (q.type === 'group_combined') {
+  if (q.type === 'group_combined' || q.type === 'dynamic_duos') {
     const box0 = document.getElementById('group-0');
     const box1 = document.getElementById('group-1');
     if (box0 && box1) {
