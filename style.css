@@ -6366,8 +6366,12 @@ body.layout-mobile .lb-controls-row #lbSeasonSelect {
 
   .home-title {
     font-size: 3.45rem;
-    line-height: 1.05;
+    line-height: 1.08;
     margin: 0;
+  }
+
+  .mobile-only-br {
+    display: none;
   }
 
   .home-config-card {
