@@ -6544,3 +6544,54 @@ body.layout-mobile .lb-controls-row #lbSeasonSelect {
     bottom: 10px;
   }
 }
+
+/* ==========================================================================
+   MAIN MENU: UNDERLINE SELECTION (NO BOXES)
+   Fixed overhang past the text on both sides, cleanly spaced below writing
+   ========================================================================== */
+.home-config-option .option-content,
+.home-config-option:hover .option-content,
+.home-config-option input[type="radio"]:checked + .option-content,
+body.dark-mode .home-config-option .option-content,
+body.dark-mode .home-config-option:hover .option-content,
+body.dark-mode .home-config-option input[type="radio"]:checked + .option-content,
+body.theme-maroon .home-config-option .option-content,
+body.theme-maroon .home-config-option:hover .option-content,
+body.theme-maroon .home-config-option input[type="radio"]:checked + .option-content {
+  border: none !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.home-config-option .option-name {
+  position: relative;
+  display: inline-block;
+  padding: 0 8px 6px 8px;
+}
+
+.home-config-option .option-name::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.home-config-option:hover .option-name::after {
+  opacity: 0.4;
+}
+
+.home-config-option input[type="radio"]:checked + .option-content .option-name::after {
+  opacity: 1;
+}
+
+@media (max-width: 600px) {
+  .home-config-option .option-name {
+    padding: 0 6px 5px 6px;
+  }
+}
