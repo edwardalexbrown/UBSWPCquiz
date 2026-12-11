@@ -794,14 +794,14 @@ function renderGridScreen() {
     bottomActionHtml = `
       <div class="grid-controls-row">
         ${!geoGridState.done ? `<button type="button" class="ghost-btn grid-small-btn" onclick="giveUpGrid()">Give Up</button>` : ''}
-        <button type="button" class="outline-btn grid-primary-btn" onclick="startGridMode(geoGridState.genderFilter, true)">New Practice Grid</button>
+        <button type="button" class="ghost-btn grid-primary-btn" onclick="startGridMode(geoGridState.genderFilter, true)">New Practice Grid</button>
         <button type="button" class="ghost-btn grid-small-btn" onclick="startGridMode(geoGridState.genderFilter, false)">Today's Grid</button>
       </div>
     `;
   } else if (geoGridState.done) {
     bottomActionHtml = `
       <div class="grid-controls-row">
-        <button type="button" class="outline-btn grid-primary-btn" onclick="startGridMode(geoGridState.genderFilter, true)">Practice Grid</button>
+        <button type="button" class="ghost-btn grid-primary-btn" onclick="startGridMode(geoGridState.genderFilter, true)">Practice Grid</button>
         <button type="button" class="ghost-btn grid-small-btn" onclick="exitGridMode()">Main Menu</button>
       </div>
     `;

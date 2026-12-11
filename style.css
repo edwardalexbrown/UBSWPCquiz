@@ -7185,3 +7185,16 @@ body.dark-mode #blitzSummaryArea button {
   white-space: nowrap !important;
   padding: 8px 6px !important;
 }
+
+/* Grid bottom action buttons (Practice Grid, New Practice Grid, etc.): borderless across all themes */
+.grid-controls-row button,
+.grid-controls-row button:hover,
+body.theme-maroon .grid-controls-row button,
+body.theme-maroon .grid-controls-row button:hover,
+body.dark-mode .grid-controls-row button,
+body.dark-mode .grid-controls-row button:hover {
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
