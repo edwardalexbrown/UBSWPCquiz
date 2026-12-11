@@ -767,21 +767,21 @@ function renderGridScreen() {
       const count = geoGridState.validMap[r][c].length;
       if (cell.status === 'correct') {
         boardHtml += `
-          <button type="button" class="geogrid-cell filled ${geoGridState.done ? 'inspectable' : ''}" onclick="handleGridCellClick(${r}, ${c})">
+          <button type="button" class="geogrid-cell filled ${geoGridState.done ? 'inspectable' : ''}" data-r="${r}" data-c="${c}" onclick="handleGridCellClick(${r}, ${c})">
             <span class="geogrid-player-name">${cell.player}</span>
             ${geoGridState.done ? `<span class="geogrid-cell-hint">${count} valid</span>` : ''}
           </button>
         `;
       } else if (geoGridState.done) {
         boardHtml += `
-          <button type="button" class="geogrid-cell missed inspectable" onclick="handleGridCellClick(${r}, ${c})">
+          <button type="button" class="geogrid-cell missed inspectable" data-r="${r}" data-c="${c}" onclick="handleGridCellClick(${r}, ${c})">
             <span class="geogrid-missed-label">View</span>
             <span class="geogrid-cell-hint">${count} valid</span>
           </button>
         `;
       } else {
         boardHtml += `
-          <button type="button" class="geogrid-cell empty" onclick="handleGridCellClick(${r}, ${c})" aria-label="${geoGridState.rows[r].label} and ${geoGridState.cols[c].label}">
+          <button type="button" class="geogrid-cell empty" data-r="${r}" data-c="${c}" onclick="handleGridCellClick(${r}, ${c})" aria-label="${geoGridState.rows[r].label} and ${geoGridState.cols[c].label}">
             <span class="geogrid-plus">+</span>
           </button>
         `;

@@ -6936,3 +6936,75 @@ body.theme-maroon .daily-share-box {
   box-shadow: none !important;
   background: transparent !important;
 }
+
+
+/* ==========================================================================
+   THE GRID: NOUGHTS & CROSSES (#) BORDERLESS STYLE + ZERO MOBILE OVERFLOW
+   ========================================================================== */
+.geogrid-matrix {
+  gap: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: auto 0 !important;
+  box-sizing: border-box;
+}
+
+.geogrid-header,
+.geogrid-cell {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Remove all outer boxes & shading on every cell state */
+.geogrid-cell,
+.geogrid-cell.empty,
+.geogrid-cell.empty:hover,
+.geogrid-cell.filled,
+.geogrid-cell.missed,
+.geogrid-cell.inspectable:hover {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Noughts & crosses internal dividers ONLY (between adjacent playable squares) */
+.geogrid-cell[data-c="0"],
+.geogrid-cell[data-c="1"] {
+  border-right: 1px solid color-mix(in srgb, currentColor 45%, transparent) !important;
+}
+
+.geogrid-cell[data-r="0"],
+.geogrid-cell[data-r="1"] {
+  border-bottom: 1px solid color-mix(in srgb, currentColor 45%, transparent) !important;
+}
+
+@media (max-width: 600px) {
+  .grid-screen {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  .geogrid-matrix {
+    grid-template-columns: 64px repeat(3, minmax(0, 1fr)) !important;
+    grid-template-rows: auto repeat(3, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: auto 0 !important;
+    padding: 0 2px;
+    height: min(100%, 340px);
+  }
+
+  .geogrid-header {
+    font-size: 0.64rem !important;
+    padding: 4px 3px !important;
+    line-height: 1.15;
+  }
+
+  .geogrid-cell {
+    padding: 6px 4px !important;
+  }
+}
