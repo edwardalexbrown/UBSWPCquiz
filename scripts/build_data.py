@@ -286,7 +286,7 @@ for m in matches:
         c['apps'] += 1
         c['majors'] += p['majors']
         c['potm'] += p['potm']
-        if m['scorersRecorded']:
+        if recorded[(m['season'], m['label'])]:
             c['goals'] += p['goals']
             c['bestGame'] = max(c['bestGame'], p['goals'])
 career_list = []
