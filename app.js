@@ -4437,10 +4437,10 @@ function processAnswer(isCorrect, selectedIdx) {
       mainBtn.classList.add('next-mode');
       if (isLast) {
         if (gameState.gameMode === 'challenge') {
-          mainBtn.textContent = 'Finish Challenge & View Score 🏆';
+          mainBtn.textContent = 'Finish Man Up & View Score';
           mainBtn.onclick = showChallengeResults;
         } else {
-          mainBtn.textContent = 'Finish Daily Quiz & View Score 🏆';
+          mainBtn.textContent = 'Finish Daily Quiz & View Score';
           mainBtn.onclick = showDailyResults;
         }
       } else {
@@ -4476,7 +4476,7 @@ function processAnswer(isCorrect, selectedIdx) {
       if (gameState.milestoneState.intervalProgress >= gameState.milestoneState.intervalLength) {
         gameState.lives += 1;
         gameState.milestoneState.justEarnedHeart = true;
-        milestoneBonusMsg = ' Milestone cleared! Extra life (+♥) awarded.';
+        milestoneBonusMsg = ' Milestone cleared! Extra life awarded.';
 
         // Increment distance to next heart by 1 each time!
         gameState.milestoneState.intervalStartQuestion = gameState.currentStreak + 1;
@@ -4793,8 +4793,8 @@ function showDailyResults() {
   if (restartBtn) restartBtn.textContent = `Replay Today's ${catLabel} Daily`;
 
   const attemptNotice = isFirstAttempt 
-    ? `⭐ 1st Attempt (Official Daily High Score)` 
-    : `🔁 Attempt #${attempts} (Official 1st Attempt: ${officialFirstScore}/500)`;
+    ? `1st Attempt (Official Daily High Score)` 
+    : `Attempt #${attempts} (Official 1st Attempt: ${officialFirstScore}/500)`;
 
   document.getElementById('finalStreakDisplay').textContent = `Total Score: ${totalScore} / 500 Points`;
   document.getElementById('finalPbDisplay').textContent = `${catLabel} Daily • ${attemptNotice} • Date: ${dState.dateStr} • Time: ${timeFormatted}`;
@@ -4804,7 +4804,7 @@ function showDailyResults() {
     breakdownEl.style.display = 'block';
     const accuracyPct = Math.round((correctCount / 5) * 100);
     const shareAttemptTag = isFirstAttempt ? `(1st Attempt)` : `(Attempt #${attempts} • Official: ${officialFirstScore}/500)`;
-    const shareText = `UBSWPC Mastermind Daily (${catLabel}) — ${dState.dateStr}\nScore: ${totalScore}/500 (${correctCount}/5) ${shareAttemptTag} ⏱️ ${timeFormatted}\n${emojiRecap}`;
+    const shareText = `UBSWPC Mastermind Daily (${catLabel}) — ${dState.dateStr}\nScore: ${totalScore}/500 (${correctCount}/5) ${shareAttemptTag} • ${timeFormatted}\n${emojiRecap}`;
 
     const rowsHtml = dState.results.map((r, i) => `
       <div class="daily-breakdown-row">
@@ -4843,7 +4843,7 @@ function showDailyResults() {
         </div>
 
         <div class="daily-share-box" id="dailyShareText">${shareText.replace(/\n/g, '<br>')}</div>
-        <button class="primary-btn full-btn" onclick="copyDailyResults()" id="copyDailyBtn" style="margin-top: 10px;">📋 Copy Results</button>
+        <button class="primary-btn full-btn" onclick="copyDailyResults()" id="copyDailyBtn" style="margin-top: 10px;">Copy Results</button>
       </div>
     `;
   }
@@ -4860,8 +4860,8 @@ function copyDailyResults() {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {
       const btn = document.getElementById('copyDailyBtn');
-      if (btn) btn.textContent = '✅ Copied to Clipboard!';
-      setTimeout(() => { if (btn) btn.textContent = '📋 Copy Results'; }, 2000);
+      if (btn) btn.textContent = 'Copied to Clipboard!';
+      setTimeout(() => { if (btn) btn.textContent = 'Copy Results'; }, 2000);
     });
   } else {
     alert("Results ready to copy:\n\n" + text);
@@ -5859,7 +5859,7 @@ function showChallengeResults() {
 
   const baseUrl = window.location.origin + window.location.pathname;
   const shareUrl = `${baseUrl}?c=${dState.challengeRawCode}`;
-  const shareText = `UBSWPC Mastermind Challenge #${dState.challengeCode}\n${dState.challengeMeta}\nScore: ${totalScore}/${maxPts} (${correctCount}/${totalQ}) ⏱️ ${timeFormatted}\n${emojiRecap}\nBeat my score: ${shareUrl}`;
+  const shareText = `UBSWPC Mastermind Man Up #${dState.challengeCode}\n${dState.challengeMeta}\nScore: ${totalScore}/${maxPts} (${correctCount}/${totalQ}) • ${timeFormatted}\n${emojiRecap}\nBeat my score: ${shareUrl}`;
 
   const breakdownEl = document.getElementById('summaryBreakdown');
   if (breakdownEl) {
@@ -5879,7 +5879,7 @@ function showChallengeResults() {
       <div class="daily-results-card">
         <div class="daily-breakdown-list">${rowsHtml}</div>
         <div class="daily-share-box" id="dailyShareText">${escHtml(shareText).replace(/\n/g, '<br>')}</div>
-        <button class="primary-btn full-btn" onclick="copyDailyResults()" id="copyDailyBtn" style="margin-top: 10px;">📋 Copy Result &amp; Code</button>
+        <button class="primary-btn full-btn" onclick="copyDailyResults()" id="copyDailyBtn" style="margin-top: 10px;">Copy Result &amp; Code</button>
       </div>
     `;
   }

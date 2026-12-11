@@ -25,10 +25,15 @@
   --pill-radius: 0px;
 }
 
-/* Unified font across all elements (respects Modern & Accessibility modes) */
+/* Unified font & normal text weight across all elements (respects Modern & Accessibility modes) */
 body:not(.graphics-modern):not(.graphics-accessibility),
 body:not(.graphics-modern):not(.graphics-accessibility) * {
   font-family: var(--font-serif) !important;
+}
+
+body,
+body * {
+  font-weight: 400 !important;
 }
 
 /* ==========================================================================
