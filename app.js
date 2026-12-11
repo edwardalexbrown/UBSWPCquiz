@@ -463,7 +463,7 @@ function updateTopRecordUI() {
   }
   if (mode === 'blitz') {
     if (el) el.textContent = getBlitzPersonalBest();
-    if (label) label.textContent = 'Best (30s Blitz)';
+    if (label) label.textContent = 'Best (Blitz)';
     return;
   }
   if (mode === 'challenge') {
@@ -525,19 +525,20 @@ function updateHomeUI() {
   if (modesRow) modesRow.style.display = isDailyGroup ? 'none' : 'flex';
   if (dailyGamesRow) dailyGamesRow.style.display = isDailyGroup ? 'flex' : 'none';
 
-  // Row 3: Difficulty for Milestones (hidden-visibility placeholder for Blitz/Challenge so menu never jumps!), Daily Category for all 3 Daily Games
+  // Row 3: Difficulty for Endless & Blitz (hidden-visibility placeholder for Man Up so menu never jumps!), Category for all 3 Daily Games
   if (isDailyGroup) {
     if (diffRow) { diffRow.style.display = 'none'; diffRow.style.visibility = 'visible'; }
     if (catRow) catRow.style.display = 'flex';
     if (diffDiv) diffDiv.style.visibility = 'visible';
   } else {
+    const showDiff = (mode === 'milestones' || mode === 'blitz');
     if (catRow) catRow.style.display = 'none';
     if (diffRow) {
       diffRow.style.display = 'flex';
-      diffRow.style.visibility = (mode === 'milestones') ? 'visible' : 'hidden';
-      diffRow.style.pointerEvents = (mode === 'milestones') ? 'auto' : 'none';
+      diffRow.style.visibility = showDiff ? 'visible' : 'hidden';
+      diffRow.style.pointerEvents = showDiff ? 'auto' : 'none';
     }
-    if (diffDiv) diffDiv.style.visibility = (mode === 'milestones') ? 'visible' : 'hidden';
+    if (diffDiv) diffDiv.style.visibility = showDiff ? 'visible' : 'hidden';
   }
 
   const recordVal = document.getElementById('homeRecordVal');
@@ -580,7 +581,7 @@ function updateHomeUI() {
       const catName = cat === 'mens' ? "Men's Squads" : (cat === 'womens' ? "Women's Squads" : "All Squads (Mixed)");
       scopeVal.textContent = `Daily Quiz • ${catName}`;
     } else if (mode === 'blitz') {
-      scopeVal.textContent = '30s Higher/Lower • +2s / -5s';
+      scopeVal.textContent = 'Blitz • +2s / -5s';
     } else if (mode === 'challenge') {
       scopeVal.textContent = 'Set Questions Multiplayer • 6-Digit Code';
     } else {
@@ -599,7 +600,7 @@ function updateHomeUI() {
         ? getTodayGridAttemptSummary(gameState.dailyCategory || 'mixed')
         : { done: false };
       startBtn.textContent = sum.done ? "View Today's Grid" : "Play Today's Grid";
-    } else if (mode === 'blitz') startBtn.textContent = 'Start 30s Blitz';
+    } else if (mode === 'blitz') startBtn.textContent = 'Start Blitz';
     else if (mode === 'challenge') startBtn.textContent = 'Open Man Up';
     else startBtn.textContent = 'Press to Start';
   }
@@ -5993,13 +5994,34 @@ function nextBlitzRound() {
     for (const g of genders) {
       const pool = blitzState.allPlayers.filter(p => p.gender === g && st.eligible(p));
       if (pool.length < 4) continue;
-      for (let tries = 0; tries < 40; tries++) {
+      const diff = gameState.difficulty || 'easy';
+      const wantEasy = (diff === 'easy') || (diff === 'increasing' && blitzState.score < 5);
+      const wantHard = (diff === 'hard') || (diff === 'increasing' && blitzState.score >= 10);
+
+      for (let tries = 0; tries < 50; tries++) {
         const a = pool[Math.floor(Math.random() * pool.length)];
         const b = pool[Math.floor(Math.random() * pool.length)];
         if (a.name === b.name) continue;
-        if (st.val(a) === st.val(b)) continue;
+        const vA = st.val(a);
+        const vB = st.val(b);
+        if (vA === vB) continue;
         const pairKey = `${st.key}|${[a.name, b.name].sort().join('|')}`;
         if (blitzState.recentPairs.includes(pairKey)) continue;
+
+        if (tries < 32) {
+          const hi = Math.max(vA, vB);
+          const lo = Math.min(vA, vB);
+          const diffAbs = hi - lo;
+          const ratio = lo > 0 ? hi / lo : 99;
+          if (wantEasy) {
+            const clearGap = (st.key === 'winPct') ? diffAbs >= 16 : (st.key === 'gpg' ? diffAbs >= 0.45 : (ratio >= 1.45 || diffAbs >= 5));
+            if (!clearGap) continue;
+          } else if (wantHard) {
+            const tightGap = (st.key === 'winPct') ? diffAbs <= 18 : (st.key === 'gpg' ? diffAbs <= 0.6 : (ratio <= 1.65 || diffAbs <= 4));
+            if (!tightGap) continue;
+          }
+        }
+
         chosenStat = st;
         pA = a;
         pB = b;
