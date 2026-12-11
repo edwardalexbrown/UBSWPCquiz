@@ -4595,10 +4595,18 @@ body.layout-mobile .main-action-btn {
   min-height: 40px;
 }
 
+.stats-modal {
+  height: min(620px, 82vh);
+  max-height: 85vh;
+}
+
 .stats-modal-body {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .stats-controls-row {
@@ -4864,7 +4872,8 @@ body.graphics-accessibility .stats-select option {
 /* Mobile-specific uncluttered polish */
 @media (max-width: 600px) {
   .stats-modal {
-    max-height: 90dvh;
+    height: 82dvh;
+    max-height: 82dvh;
     width: 96vw;
   }
 
@@ -4895,6 +4904,11 @@ body.graphics-accessibility .stats-select option {
   .lookup-stat-value {
     font-size: 1.25rem;
   }
+}
+
+body.layout-mobile .stats-modal {
+  height: 82dvh;
+  max-height: 82dvh;
 }
 
 body.layout-mobile .lb-controls-row {
