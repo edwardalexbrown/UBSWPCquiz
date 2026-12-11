@@ -7650,3 +7650,31 @@ body.theme-maroon .track-box.current {
     letter-spacing: 0.07em;
   }
 }
+
+/* Consistent readable subtitle tone across all themes (slightly softer than title) */
+.prompt-detail,
+.blitz-scope-sub,
+.guess-sub,
+.home-subtitle,
+.sorting-instruction-hint {
+  color: #4a4a4a !important;
+  opacity: 1 !important;
+}
+
+body.theme-maroon .prompt-detail,
+body.theme-maroon .blitz-scope-sub,
+body.theme-maroon .guess-sub,
+body.theme-maroon .home-subtitle,
+body.theme-maroon .sorting-instruction-hint {
+  color: rgba(255, 255, 255, 0.74) !important;
+  opacity: 1 !important;
+}
+
+body.dark-mode .prompt-detail,
+body.dark-mode .blitz-scope-sub,
+body.dark-mode .guess-sub,
+body.dark-mode .home-subtitle,
+body.dark-mode .sorting-instruction-hint {
+  color: rgba(255, 255, 255, 0.72) !important;
+  opacity: 1 !important;
+}
