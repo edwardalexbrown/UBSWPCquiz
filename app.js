@@ -525,20 +525,19 @@ function updateHomeUI() {
   if (modesRow) modesRow.style.display = isDailyGroup ? 'none' : 'flex';
   if (dailyGamesRow) dailyGamesRow.style.display = isDailyGroup ? 'flex' : 'none';
 
-  // Row 3: Difficulty for Endless & Blitz (hidden-visibility placeholder for Man Up so menu never jumps!), Category for all 3 Daily Games
+  // Row 3: Difficulty for all 3 Modes (Endless, Blitz, Man Up), Category for all 3 Daily Games
   if (isDailyGroup) {
     if (diffRow) { diffRow.style.display = 'none'; diffRow.style.visibility = 'visible'; }
     if (catRow) catRow.style.display = 'flex';
     if (diffDiv) diffDiv.style.visibility = 'visible';
   } else {
-    const showDiff = (mode === 'milestones' || mode === 'blitz');
     if (catRow) catRow.style.display = 'none';
     if (diffRow) {
       diffRow.style.display = 'flex';
-      diffRow.style.visibility = showDiff ? 'visible' : 'hidden';
-      diffRow.style.pointerEvents = showDiff ? 'auto' : 'none';
+      diffRow.style.visibility = 'visible';
+      diffRow.style.pointerEvents = 'auto';
     }
-    if (diffDiv) diffDiv.style.visibility = showDiff ? 'visible' : 'hidden';
+    if (diffDiv) diffDiv.style.visibility = 'visible';
   }
 
   const recordVal = document.getElementById('homeRecordVal');
@@ -5601,6 +5600,11 @@ function openChallengeModal(prefillCode = null) {
   if (errEl) errEl.style.display = 'none';
   const joinInput = document.getElementById('challengeJoinInput');
   if (joinInput) joinInput.value = prefillCode ? prefillCode : '';
+  const chDiff = document.getElementById('chDiffSelect');
+  if (chDiff) {
+    const diffMap = { easy: '0', hard: '1', increasing: '2' };
+    chDiff.value = diffMap[gameState.difficulty] || '2';
+  }
   rerollChallengeCode();
   modal.style.display = 'flex';
 }
