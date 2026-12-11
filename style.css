@@ -7115,3 +7115,28 @@ body.theme-maroon .order-move-btn:hover {
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
 }
+
+
+/* Clean borderless Man Up modal (no boxes around inputs, selects, or season pills) */
+#challengeModal .stats-search-input,
+#challengeModal .stats-select {
+  border: none !important;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 38%, transparent) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-left: 2px;
+  padding-right: 2px;
+}
+
+#challengeModal .ch-season-pill,
+#challengeModal .ch-season-pill.active {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#challengeModal .ch-season-pill.active {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
