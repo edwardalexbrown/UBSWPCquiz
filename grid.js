@@ -612,19 +612,19 @@ function renderGridSuggestions(query) {
   if (!listEl) return;
 
   const q = String(query || '').trim().toLowerCase();
-  const available = geoGridState.profiles.filter(p => !geoGridState.usedPlayers.has(p.name));
-
-  let matches;
   if (!q) {
-    matches = available.slice(0, 12);
-  } else {
-    const starts = available.filter(p => p.name.toLowerCase().startsWith(q));
-    const contains = available.filter(p => !p.name.toLowerCase().startsWith(q) && p.name.toLowerCase().includes(q));
-    matches = [...starts, ...contains].slice(0, 15);
+    listEl.innerHTML = `<div class="grid-suggest-empty">Start typing a player's name...</div>`;
+    return;
   }
 
+  const available = geoGridState.profiles.filter(p => !geoGridState.usedPlayers.has(p.name));
+  const starts = available.filter(p => p.name.toLowerCase().startsWith(q));
+  const contains = available.filter(p => !p.name.toLowerCase().startsWith(q) && p.name.toLowerCase().includes(q));
+  const matches = [...starts, ...contains].slice(0, 15);
+
   if (matches.length === 0) {
-    listEl.innerHTML = `<div class="grid-suggest-empty">No matching players found.</div>`;
+    const usedMatch = geoGridState.profiles.some(p => geoGridState.usedPlayers.has(p.name) && p.name.toLowerCase().includes(q));
+    listEl.innerHTML = `<div class="grid-suggest-empty">${usedMatch ? 'Already used on this grid.' : 'No matching players found.'}</div>`;
     return;
   }
 
