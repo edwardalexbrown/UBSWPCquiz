@@ -453,6 +453,27 @@ function updateTopRecordUI() {
     if (label) label.textContent = 'Guess Streak';
     return;
   }
+  if (mode === 'other') {
+    const sub = gameState.otherSubMode || 'blitz';
+    if (sub === 'blitz') {
+      if (el) el.textContent = getBlitzPersonalBest();
+      if (label) label.textContent = 'Best (30s Blitz)';
+      return;
+    }
+    if (sub === 'challenge') {
+      if (el) el.textContent = `${getChallengePersonalBest()}/1000`;
+      if (label) label.textContent = 'Best (Challenge)';
+      return;
+    }
+    if (el) el.textContent = gameState.highScores.endless || 0;
+    if (label) label.textContent = 'Best (Endless)';
+    return;
+  }
+  if (mode === 'challenge') {
+    if (el) el.textContent = `${getChallengePersonalBest()}/1000`;
+    if (label) label.textContent = 'Best (Challenge)';
+    return;
+  }
 
   const currentRecord = gameState.highScores[mode] || 0;
   if (el) el.textContent = currentRecord;
@@ -461,10 +482,21 @@ function updateTopRecordUI() {
   }
 }
 
+function setOtherSubMode(sub) {
+  gameState.otherSubMode = sub;
+  try { localStorage.setItem('bristol_other_submode', sub); } catch (e) {}
+  updateHomeUI();
+  updateTopRecordUI();
+}
+
 function updateHomeUI() {
   const mode = gameState.gameMode;
+  const uiMode = (mode === 'endless' || mode === 'challenge' || mode === 'blitz') ? 'other' : mode;
+  if (!gameState.otherSubMode) {
+    gameState.otherSubMode = localStorage.getItem('bristol_other_submode') || 'blitz';
+  }
   
-  const modeRadio = document.querySelector(`input[name="gameMode"][value="${mode}"]`);
+  const modeRadio = document.querySelector(`input[name="gameMode"][value="${uiMode}"]`);
   if (modeRadio) modeRadio.checked = true;
 
   const diffRadio = document.querySelector(`input[name="difficulty"][value="${gameState.difficulty}"]`);
@@ -473,20 +505,26 @@ function updateHomeUI() {
   const catRadio = document.querySelector(`input[name="dailyCategory"][value="${gameState.dailyCategory || 'mixed'}"]`);
   if (catRadio) catRadio.checked = true;
 
+  const otherRadio = document.querySelector(`input[name="otherSubMode"][value="${gameState.otherSubMode}"]`);
+  if (otherRadio) otherRadio.checked = true;
+
   const diffRow = document.getElementById('homeDifficultyRow');
   const catRow = document.getElementById('homeDailyCategoryRow');
+  const otherRow = document.getElementById('homeOtherModeRow');
   const diffDiv = document.getElementById('homeDifficultyDivider');
 
-  const isDailyMode = (mode === 'daily' || mode === 'guess');
-  if (diffRow) diffRow.style.display = isDailyMode ? 'none' : 'block';
+  const isDailyMode = (uiMode === 'daily' || uiMode === 'guess');
+  const isOtherMode = (uiMode === 'other');
+  if (diffRow) diffRow.style.display = (!isDailyMode && !isOtherMode) ? 'block' : 'none';
   if (catRow) catRow.style.display = isDailyMode ? 'block' : 'none';
+  if (otherRow) otherRow.style.display = isOtherMode ? 'block' : 'none';
   if (diffDiv) diffDiv.style.display = 'block';
 
   const recordVal = document.getElementById('homeRecordVal');
   if (recordVal) {
-    if (mode === 'guess') {
+    if (uiMode === 'guess') {
       recordVal.textContent = guessStatusText();
-    } else if (mode === 'daily') {
+    } else if (uiMode === 'daily') {
       const cat = gameState.dailyCategory || 'mixed';
       const firstScore = getDailyFirstAttemptScore(getDailyDateStr(), cat);
       const attempts = getDailyAttemptsCount(getDailyDateStr(), cat);
@@ -495,6 +533,11 @@ function updateHomeUI() {
       } else {
         recordVal.textContent = `No attempts yet`;
       }
+    } else if (uiMode === 'other') {
+      const sub = gameState.otherSubMode;
+      if (sub === 'blitz') recordVal.textContent = `${getBlitzPersonalBest()} streak`;
+      else if (sub === 'challenge') recordVal.textContent = `${getChallengePersonalBest()}/1000`;
+      else recordVal.textContent = gameState.highScores.endless || 0;
     } else {
       recordVal.textContent = gameState.highScores[mode] || 0;
     }
@@ -502,13 +545,22 @@ function updateHomeUI() {
 
   const scopeVal = document.getElementById('homeScopeVal');
   if (scopeVal) {
-    if (mode === 'guess') {
+    if (uiMode === 'guess') {
       const cat = gameState.dailyCategory || 'mixed';
       scopeVal.textContent = `Guess the Player • ${cat === 'mens' ? 'Open Squads' : (cat === 'womens' ? "Women's Squads" : 'All Squads')}`;
-    } else if (mode === 'daily') {
+    } else if (uiMode === 'daily') {
       const cat = gameState.dailyCategory || 'mixed';
       const catName = cat === 'mens' ? "Men's Squads" : (cat === 'womens' ? "Women's Squads" : "All Squads (Mixed)");
       scopeVal.textContent = `Daily Quiz • ${catName}`;
+    } else if (uiMode === 'other') {
+      const sub = gameState.otherSubMode;
+      if (sub === 'blitz') scopeVal.textContent = '30s Higher/Lower • +2s / -5s';
+      else if (sub === 'challenge') scopeVal.textContent = '10-Question Sprint • 6-Digit Code';
+      else {
+        const earliest = getEarliestSeasonLabel(gameState.activeSeasons);
+        const squadCount = gameState.activeTeams.length === 4 ? 'All Squads' : `${gameState.activeTeams.length} Squads`;
+        scopeVal.textContent = `Since ${earliest} • ${squadCount}`;
+      }
     } else {
       const earliest = getEarliestSeasonLabel(gameState.activeSeasons);
       const squadCount = gameState.activeTeams.length === 4 ? 'All Squads' : `${gameState.activeTeams.length} Squads`;
@@ -518,7 +570,14 @@ function updateHomeUI() {
 
   const startBtn = document.querySelector('.home-start-btn') || document.querySelector('#homeScreen .primary-btn') || document.getElementById('pressToStartBtn');
   if (startBtn) {
-    startBtn.textContent = (mode === 'daily') ? 'Start Daily Quiz' : (mode === 'guess' ? "Play Today's Player" : 'Press to Start');
+    if (uiMode === 'daily') startBtn.textContent = 'Start Daily Quiz';
+    else if (uiMode === 'guess') startBtn.textContent = "Play Today's Player";
+    else if (uiMode === 'other') {
+      const sub = gameState.otherSubMode;
+      startBtn.textContent = sub === 'blitz' ? 'Start 30s Blitz' : (sub === 'challenge' ? 'Open Challenge' : 'Press to Start');
+    } else {
+      startBtn.textContent = 'Press to Start';
+    }
   }
 }
 
@@ -537,6 +596,21 @@ function updateSettingsVisibility() {
 }
 
 function startGame() {
+  if (gameState.gameMode === 'other') {
+    const sub = gameState.otherSubMode || 'blitz';
+    if (sub === 'blitz') {
+      const modal = document.getElementById('settingsModal');
+      if (modal) modal.style.display = 'none';
+      startBlitzMode();
+      return;
+    }
+    if (sub === 'challenge') {
+      openChallengeModal();
+      return;
+    }
+    // Classic Endless
+    gameState.gameMode = 'endless';
+  }
   if (gameState.gameMode === 'guess') {
     const modal = document.getElementById('settingsModal');
     if (modal) modal.style.display = 'none';
@@ -572,9 +646,19 @@ function startGame() {
 }
 
 function returnToHome() {
+  if (typeof stopBlitzTimer === 'function') stopBlitzTimer();
+  if (gameState.dailyTimerInterval) {
+    clearInterval(gameState.dailyTimerInterval);
+    gameState.dailyTimerInterval = null;
+  }
   document.getElementById('gameplayContainer').style.display = 'none';
   const guessScreen = document.getElementById('guessScreen');
   if (guessScreen) guessScreen.style.display = 'none';
+  const blitzScreen = document.getElementById('blitzScreen');
+  if (blitzScreen) blitzScreen.style.display = 'none';
+  if (gameState.gameMode === 'challenge' || gameState.gameMode === 'endless') {
+    gameState.gameMode = 'other';
+  }
   document.getElementById('homeScreen').style.display = 'flex';
   updateTopRecordUI();
   updateHomeUI();
@@ -3062,7 +3146,7 @@ function generateOverUnderGameGoalsQuestion(rng, isDaily = false, category = 'mi
 // Master Dispatcher (Includes 20% Sliding Card Priority, Expert Logic & Anti-Repeat Buffer)
 // Dispatcher: picks a random allowed question type that can be generated with the current settings.
 function getNextQuestion() {
-  if (gameState.gameMode === 'daily') {
+  if (gameState.gameMode === 'daily' || gameState.gameMode === 'challenge') {
     const dailyQ = gameState.dailyState.questions[gameState.dailyState.questionIndex];
     if (dailyQ) return dailyQ;
   }
@@ -3120,7 +3204,7 @@ function getNextQuestion() {
 }
 
 function recordQuestionSignature(sig) {
-  if (!sig || gameState.gameMode === 'daily') return;
+  if (!sig || gameState.gameMode === 'daily' || gameState.gameMode === 'challenge') return;
   gameState.recentQuestionSignatures.push(sig);
   if (gameState.recentQuestionSignatures.length > MAX_RECENT_SIGNATURES) {
     gameState.recentQuestionSignatures.shift();
@@ -3270,7 +3354,7 @@ function loadQuestion() {
   const streakLabelEl = document.querySelector('.streak-label');
   const hudStreakEl = document.getElementById('hudStreak');
 
-  if (gameState.gameMode === 'daily') {
+  if (gameState.gameMode === 'daily' || gameState.gameMode === 'challenge') {
     if (streakLabelEl) streakLabelEl.textContent = 'Score';
     const dStrip = document.getElementById('dailyTimerStrip');
     const mSection = document.getElementById('milestoneTrackSection');
@@ -3280,11 +3364,17 @@ function loadQuestion() {
     if (lContainer) lContainer.style.display = 'none';
 
     const qNum = (gameState.dailyState && gameState.dailyState.questionIndex != null) ? (gameState.dailyState.questionIndex + 1) : 1;
+    const totalQ = (gameState.dailyState && gameState.dailyState.totalQuestions) ? gameState.dailyState.totalQuestions : 5;
     const curScore = (gameState.dailyState && gameState.dailyState.score != null) ? gameState.dailyState.score : 0;
     const progressEl = document.getElementById('dailyQuestionProgress');
-    const cat = gameState.dailyCategory || 'mixed';
-    const catName = cat === 'mens' ? "Men's" : (cat === 'womens' ? "Women's" : "Mixed");
-    if (progressEl) progressEl.textContent = `${catName} Daily • Question ${qNum} of 5`;
+    if (gameState.gameMode === 'challenge') {
+      const codeDisp = (gameState.dailyState && gameState.dailyState.challengeCode) ? gameState.dailyState.challengeCode : '';
+      if (progressEl) progressEl.textContent = `Challenge ${codeDisp} • Question ${qNum} of ${totalQ}`;
+    } else {
+      const cat = gameState.dailyCategory || 'mixed';
+      const catName = cat === 'mens' ? "Men's" : (cat === 'womens' ? "Women's" : "Mixed");
+      if (progressEl) progressEl.textContent = `${catName} Daily • Question ${qNum} of ${totalQ}`;
+    }
     if (hudStreakEl) hudStreakEl.textContent = `${curScore} pts`;
 
     gameState.questionStartTime = Date.now();
@@ -3319,7 +3409,7 @@ function loadQuestion() {
   gameState.currentQuestion = q;
 
   document.getElementById('hudCategory').textContent = q.category;
-  if (gameState.gameMode !== 'daily') {
+  if (gameState.gameMode !== 'daily' && gameState.gameMode !== 'challenge') {
     document.getElementById('hudStreak').textContent = gameState.currentStreak;
   }
   document.getElementById('questionPrompt').textContent = q.prompt;
@@ -4232,8 +4322,8 @@ function processAnswer(isCorrect, selectedIdx) {
   const text = document.getElementById('feedbackText');
   const mainBtn = document.getElementById('mainActionBtn');
 
-  // Handle Daily Quiz Scoring & Progression
-  if (gameState.gameMode === 'daily') {
+  // Handle Daily Quiz & Challenge Sprint Scoring & Progression
+  if (gameState.gameMode === 'daily' || gameState.gameMode === 'challenge') {
     if (gameState.dailyTimerInterval) {
       clearInterval(gameState.dailyTimerInterval);
       gameState.dailyTimerInterval = null;
@@ -4254,7 +4344,8 @@ function processAnswer(isCorrect, selectedIdx) {
       elapsed: elapsedSec
     });
 
-    const isLast = gameState.dailyState.questionIndex >= (gameState.dailyState.totalQuestions - 1);
+    const totalQ = gameState.dailyState.totalQuestions || 5;
+    const isLast = gameState.dailyState.questionIndex >= (totalQ - 1);
 
     if (headline) {
       headline.textContent = isCorrect ? `Correct (+${pts} pts)` : 'Incorrect (0 pts)';
@@ -4275,11 +4366,16 @@ function processAnswer(isCorrect, selectedIdx) {
       mainBtn.disabled = false;
       mainBtn.classList.add('next-mode');
       if (isLast) {
-        mainBtn.textContent = 'Finish Daily Quiz & View Score 🏆';
-        mainBtn.onclick = showDailyResults;
+        if (gameState.gameMode === 'challenge') {
+          mainBtn.textContent = 'Finish Challenge & View Score 🏆';
+          mainBtn.onclick = showChallengeResults;
+        } else {
+          mainBtn.textContent = 'Finish Daily Quiz & View Score 🏆';
+          mainBtn.onclick = showDailyResults;
+        }
       } else {
         const nextQ = gameState.dailyState.questionIndex + 2;
-        mainBtn.textContent = `Next Question (Q${nextQ} of 5) →`;
+        mainBtn.textContent = `Next Question (Q${nextQ} of ${totalQ}) →`;
         mainBtn.onclick = () => {
           gameState.dailyState.questionIndex += 1;
           loadQuestion();
@@ -4412,6 +4508,10 @@ function restartGame() {
 
   if (gameState.gameMode === 'daily') {
     startDailyQuiz();
+    return;
+  }
+  if (gameState.gameMode === 'challenge' && gameState.dailyState && gameState.dailyState.challengeRawCode) {
+    startChallengeSprint(gameState.dailyState.challengeRawCode);
     return;
   }
 
@@ -4874,6 +4974,7 @@ function closeStatsModalOnOverlay(e, modalId) {
   if (e.target && e.target.id === modalId) {
     if (modalId === 'playerLookupModal') closePlayerLookup();
     if (modalId === 'leaderboardModal') closeLeaderboard();
+    if (modalId === 'challengeModal') closeChallengeModal();
   }
 }
 
@@ -5064,8 +5165,8 @@ function showPlayerComparison(nameA, nameB) {
     <div class="compare-rows">
       ${row('Goals', pA.goalApps > 0 ? pA.goals : '—', pB.goalApps > 0 ? pB.goals : '—', pA.goals, pB.goals, pA.goalApps > 0, pB.goalApps > 0)}
       ${row('Games', pA.apps, pB.apps, pA.apps, pB.apps, pA.apps > 0, pB.apps > 0)}
-      ${row('Goals / Game', pA.goalApps > 0 ? pA.gpg.toFixed(2) : '—', pB.goalApps > 0 ? pB.gpg.toFixed(2) : '—', pA.gpg, pB.gpg, pA.goalApps > 0, pB.goalApps > 0)}
-      ${row('Win %', pA.apps > 0 ? `${Math.round(pA.winPct)}%` : '—', pB.apps > 0 ? `${Math.round(pB.winPct)}%` : '—', pA.winPct, pB.winPct, pA.apps > 0, pB.apps > 0)}
+      ${row('Goals / Game', pA.goalApps > 0 ? pA.gpg.toFixed(2) : '—', pB.goalApps > 0 ? pB.gpg.toFixed(2) : '—', parseFloat(pA.gpg.toFixed(2)), parseFloat(pB.gpg.toFixed(2)), pA.goalApps > 0, pB.goalApps > 0)}
+      ${row('Win %', pA.apps > 0 ? `${Math.round(pA.winPct)}%` : '—', pB.apps > 0 ? `${Math.round(pB.winPct)}%` : '—', Math.round(pA.winPct), Math.round(pB.winPct), pA.apps > 0, pB.apps > 0)}
       ${row('Record', `${pA.wins}W–${pA.draws}D–${pA.losses}L`, `${pB.wins}W–${pB.draws}D–${pB.losses}L`, pA.wins, pB.wins, pA.apps > 0, pB.apps > 0)}
     </div>
 
@@ -5324,3 +5425,592 @@ function renderLeaderboard() {
     `;
   }).join('');
 }
+
+// ==========================================================================
+// CHALLENGE A TEAMMATE (6-DIGIT VERBAL CODE • 10-QUESTION SPRINT)
+// 7 team presets × 8 season presets × 3 difficulties = 168 combos
+// floor(1,000,000 / 168) = 5,952 unique seeds per (team, season, difficulty)
+// ==========================================================================
+
+const CHALLENGE_TEAM_PRESETS = [
+  { label: 'All Squads', squads: ['Open 1', 'Open 2', 'Female 1', 'Female 2'], cat: 'mixed' },
+  { label: "Men's / Open", squads: ['Open 1', 'Open 2'], cat: 'mens' },
+  { label: "Women's", squads: ['Female 1', 'Female 2'], cat: 'womens' },
+  { label: 'Open 1s', squads: ['Open 1'], cat: 'mens' },
+  { label: 'Open 2s', squads: ['Open 2'], cat: 'mens' },
+  { label: "Women's 1s", squads: ['Female 1'], cat: 'womens' },
+  { label: "Women's 2s", squads: ['Female 2'], cat: 'womens' }
+];
+
+const CHALLENGE_SEASON_PRESETS = [
+  { label: 'All Seasons', seasons: ['2026/27', '2025/26', '2024/25', '2023/24', '2022/23'] },
+  { label: 'Last 2 Seasons', seasons: ['2026/27', '2025/26'] },
+  { label: 'Last 3 Seasons', seasons: ['2026/27', '2025/26', '2024/25'] },
+  { label: '2026/27', seasons: ['2026/27'] },
+  { label: '2025/26', seasons: ['2025/26'] },
+  { label: '2024/25', seasons: ['2024/25'] },
+  { label: '2023/24', seasons: ['2023/24'] },
+  { label: '2022/23', seasons: ['2022/23'] }
+];
+
+const CHALLENGE_DIFF_PRESETS = [
+  { label: 'Easy', key: 'easy' },
+  { label: 'Hard', key: 'hard' },
+  { label: 'Increasing', key: 'increasing' }
+];
+
+const CHALLENGE_COMBO_COUNT = CHALLENGE_TEAM_PRESETS.length * CHALLENGE_SEASON_PRESETS.length * CHALLENGE_DIFF_PRESETS.length; // 168
+const CHALLENGE_MAX_SEED = Math.floor(1000000 / CHALLENGE_COMBO_COUNT); // 5952
+let currentChallengeSeed = Math.floor(Math.random() * CHALLENGE_MAX_SEED);
+
+function getChallengePersonalBest() {
+  return parseInt(localStorage.getItem('bristol_pb_challenge') || '0', 10) || 0;
+}
+
+function encodeChallengeCode(teamIdx, seasonIdx, diffIdx, seed) {
+  const combo = (teamIdx * 24) + (seasonIdx * 3) + diffIdx;
+  const num = (seed % CHALLENGE_MAX_SEED) * CHALLENGE_COMBO_COUNT + combo;
+  const code6 = String(num).padStart(6, '0');
+  return { code6, formatted: `${code6.slice(0, 3)}-${code6.slice(3)}` };
+}
+
+function decodeChallengeCode(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length !== 6) return null;
+  const num = parseInt(digits, 10);
+  if (isNaN(num) || num < 0 || num >= CHALLENGE_MAX_SEED * CHALLENGE_COMBO_COUNT) return null;
+  const combo = num % CHALLENGE_COMBO_COUNT;
+  const seed = Math.floor(num / CHALLENGE_COMBO_COUNT);
+  const diffIdx = combo % 3;
+  const seasonIdx = Math.floor(combo / 3) % 8;
+  const teamIdx = Math.floor(combo / 24);
+  if (!CHALLENGE_TEAM_PRESETS[teamIdx] || !CHALLENGE_SEASON_PRESETS[seasonIdx] || !CHALLENGE_DIFF_PRESETS[diffIdx]) {
+    return null;
+  }
+  return {
+    code6: digits,
+    formatted: `${digits.slice(0, 3)}-${digits.slice(3)}`,
+    teamIdx,
+    seasonIdx,
+    diffIdx,
+    seed,
+    team: CHALLENGE_TEAM_PRESETS[teamIdx],
+    season: CHALLENGE_SEASON_PRESETS[seasonIdx],
+    diff: CHALLENGE_DIFF_PRESETS[diffIdx]
+  };
+}
+
+function openChallengeModal(prefillCode = null) {
+  const settings = document.getElementById('settingsModal');
+  if (settings) settings.style.display = 'none';
+  const modal = document.getElementById('challengeModal');
+  if (!modal) return;
+  const errEl = document.getElementById('challengeJoinError');
+  if (errEl) errEl.style.display = 'none';
+  const joinInput = document.getElementById('challengeJoinInput');
+  if (joinInput) joinInput.value = prefillCode ? prefillCode : '';
+  rerollChallengeCode();
+  modal.style.display = 'flex';
+}
+
+function closeChallengeModal() {
+  const modal = document.getElementById('challengeModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function rerollChallengeCode() {
+  currentChallengeSeed = Math.floor(Math.random() * CHALLENGE_MAX_SEED);
+  refreshGeneratedChallengeCode();
+}
+
+function refreshGeneratedChallengeCode() {
+  const tIdx = parseInt((document.getElementById('chTeamSelect') || {}).value || '0', 10);
+  const sIdx = parseInt((document.getElementById('chSeasonSelect') || {}).value || '0', 10);
+  const dIdx = parseInt((document.getElementById('chDiffSelect') || {}).value || '2', 10);
+  const { formatted } = encodeChallengeCode(tIdx, sIdx, dIdx, currentChallengeSeed);
+  const el = document.getElementById('generatedChallengeCode');
+  if (el) el.textContent = formatted;
+}
+
+function copyChallengeCode() {
+  const el = document.getElementById('generatedChallengeCode');
+  if (!el) return;
+  const text = el.textContent.trim();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyChallengeCodeBtn');
+      if (btn) {
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy Code'; }, 1800);
+      }
+    });
+  }
+}
+
+function copyChallengeLink() {
+  const el = document.getElementById('generatedChallengeCode');
+  if (!el) return;
+  const code6 = el.textContent.replace(/\D/g, '');
+  const baseUrl = window.location.origin + window.location.pathname;
+  const link = `${baseUrl}?c=${code6}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(link).then(() => {
+      const btn = document.getElementById('copyChallengeLinkBtn');
+      if (btn) {
+        btn.textContent = 'Link Copied!';
+        setTimeout(() => { btn.textContent = 'Copy Link'; }, 1800);
+      }
+    });
+  }
+}
+
+function startCreatedChallenge() {
+  const el = document.getElementById('generatedChallengeCode');
+  if (!el) return;
+  const code6 = el.textContent.replace(/\D/g, '');
+  closeChallengeModal();
+  startChallengeSprint(code6);
+}
+
+function joinChallengeByCode() {
+  const input = document.getElementById('challengeJoinInput');
+  const errEl = document.getElementById('challengeJoinError');
+  const decoded = decodeChallengeCode(input ? input.value : '');
+  if (!decoded) {
+    if (errEl) {
+      errEl.textContent = 'Enter a valid 6-digit code (e.g. 482-915).';
+      errEl.style.display = 'block';
+    }
+    return;
+  }
+  if (errEl) errEl.style.display = 'none';
+  closeChallengeModal();
+  startChallengeSprint(decoded.code6);
+}
+
+function generateChallengeQuestions(decoded) {
+  const saved = {
+    seasons: gameState.activeSeasons,
+    teams: gameState.activeTeams,
+    players: gameState.filteredPlayers,
+    filteredTeams: gameState.filteredTeams,
+    sigs: gameState.recentQuestionSignatures,
+    levelOverride: gameState.levelOverride
+  };
+
+  gameState.activeSeasons = [...decoded.season.seasons];
+  gameState.activeTeams = [...decoded.team.squads];
+  const dataset = buildDataset(gameState.activeSeasons, gameState.activeTeams);
+  gameState.filteredPlayers = dataset.playerList;
+  gameState.filteredTeams = dataset.teamList;
+  gameState.recentQuestionSignatures = [];
+
+  const players = gameState.filteredPlayers;
+  const cat = decoded.team.cat;
+
+  const make = (t, rng) => ({
+    total_caps_comparison: () => generateTotalCapsQuestion(players, rng, true),
+    higher_peak_season: () => generateHigherPeakSeasonQuestion(players, rng, true),
+    over_under_season_goals: () => generateOverUnderSeasonGoalsQuestion(players, rng, true, cat),
+    squad_season_top_scorer: () => generateSquadSeasonTopScorerQuestion(rng, true, cat),
+    squad_sorting: () => generateSquadSortingQuestion(players, rng, true, cat),
+    dual_citizen: () => generateDualCitizenQuestion(players, rng, true, cat),
+    game_top_scorer: () => generateGameTopScorerQuestion(rng, true, cat),
+    single_game_peak: () => generateSingleGamePeakQuestion(rng, true, cat),
+    missing_starter: () => generateMissingStarterQuestion(rng, true, cat),
+    efficiency_benchmark: () => generateEfficiencyBenchmarkQuestion(players, rng, true),
+    ordering: () => generateOrderingQuestion(players, rng, true),
+    group_combined: () => generateGroupCombinedQuestion(players, rng),
+    dynamic_duos: () => generateDynamicDuosQuestion(rng),
+    squad_season_highest_gpg: () => generateSquadSeasonHighestGpgQuestion(rng, true, cat),
+    stat_sheet_guess: () => generateStatSheetGuessQuestion(players, rng),
+    head_to_head: () => generateHeadToHeadQuestion(players, rng, true),
+    over_under_game_goals: () => generateOverUnderGameGoalsQuestion(rng, true, cat)
+  }[t] || (() => null))();
+
+  const pools = [
+    ['head_to_head', 'total_caps_comparison', 'squad_season_top_scorer'],
+    ['dynamic_duos', 'group_combined', 'dual_citizen'],
+    ['game_top_scorer', 'missing_starter', 'single_game_peak'],
+    ['higher_peak_season', 'over_under_season_goals', 'efficiency_benchmark'],
+    ['ordering', 'squad_sorting', 'squad_season_highest_gpg'],
+    ['stat_sheet_guess', 'head_to_head', 'total_caps_comparison'],
+    ['missing_starter', 'over_under_game_goals', 'game_top_scorer'],
+    ['dynamic_duos', 'ordering', 'group_combined'],
+    ['efficiency_benchmark', 'higher_peak_season', 'squad_season_top_scorer'],
+    ['stat_sheet_guess', 'ordering', 'head_to_head']
+  ];
+
+  const out = [];
+  const usedSigs = new Set();
+  try {
+    for (let i = 0; i < 10; i++) {
+      let lvl = decoded.diff.key;
+      if (lvl === 'increasing') {
+        lvl = i < 3 ? 'easy' : (i < 7 ? 'medium' : 'hard');
+      }
+      gameState.levelOverride = lvl;
+      const rng = createSeededRNG(getDailySeed(`challenge_${decoded.code6}_q${i}`));
+      let q = null;
+      const tryTypes = [...seededShuffle(pools[i], rng), 'head_to_head', 'total_caps_comparison', 'ordering', 'stat_sheet_guess'];
+      for (const t of tryTypes) {
+        const cand = make(t, rng);
+        if (cand && (!cand.signature || !usedSigs.has(cand.signature))) {
+          q = cand;
+          break;
+        }
+      }
+      if (!q) q = generateHeadToHeadQuestion(players, rng, true) || generateTotalCapsQuestion(players, rng, true);
+      if (q) {
+        if (q.signature) usedSigs.add(q.signature);
+        out.push(q);
+      }
+    }
+  } finally {
+    gameState.levelOverride = saved.levelOverride;
+    gameState.activeSeasons = saved.seasons;
+    gameState.activeTeams = saved.teams;
+    gameState.filteredPlayers = saved.players;
+    gameState.filteredTeams = saved.filteredTeams;
+    gameState.recentQuestionSignatures = saved.sigs;
+  }
+  return out;
+}
+
+function startChallengeSprint(code6) {
+  const decoded = decodeChallengeCode(code6);
+  if (!decoded) return;
+
+  const questions = generateChallengeQuestions(decoded);
+  if (!questions || questions.length === 0) {
+    alert('Not enough data for that team/season combination. Try another preset.');
+    return;
+  }
+
+  gameState.gameMode = 'challenge';
+  gameState.dailyState = {
+    isChallenge: true,
+    challengeRawCode: decoded.code6,
+    challengeCode: decoded.formatted,
+    challengeMeta: `${decoded.team.label} • ${decoded.season.label} • ${decoded.diff.label}`,
+    questionIndex: 0,
+    totalQuestions: questions.length,
+    questions,
+    score: 0,
+    totalTimeMs: 0,
+    results: []
+  };
+
+  gameState.currentStreak = 0;
+  gameState.lives = 999;
+  document.getElementById('homeScreen').style.display = 'none';
+  const blitzScreen = document.getElementById('blitzScreen');
+  if (blitzScreen) blitzScreen.style.display = 'none';
+  document.getElementById('gameplayContainer').style.display = 'block';
+  const actionControlBar = document.getElementById('actionControlBar');
+  if (actionControlBar) actionControlBar.style.display = 'flex';
+  document.getElementById('hudStreak').textContent = '0 pts';
+  document.getElementById('summaryPanel').style.display = 'none';
+  const breakdownEl = document.getElementById('summaryBreakdown');
+  if (breakdownEl) breakdownEl.style.display = 'none';
+  updateSettingsVisibility();
+  loadQuestion();
+}
+
+function showChallengeResults() {
+  if (gameState.dailyTimerInterval) {
+    clearInterval(gameState.dailyTimerInterval);
+    gameState.dailyTimerInterval = null;
+  }
+  const actionControlBar = document.getElementById('actionControlBar');
+  const arena = document.getElementById('interactionArena');
+  const summary = document.getElementById('summaryPanel');
+  if (actionControlBar) actionControlBar.style.display = 'none';
+  if (arena) arena.innerHTML = '';
+
+  const dState = gameState.dailyState;
+  const totalQ = dState.totalQuestions || 10;
+  const maxPts = totalQ * 100;
+  const totalScore = dState.score;
+  const correctCount = dState.results.filter(r => r.isCorrect).length;
+  const totalTimeSec = dState.results.reduce((acc, r) => acc + (r.elapsed || 0), 0);
+  const timeMin = Math.floor(totalTimeSec / 60);
+  const timeSec = Math.round(totalTimeSec % 60);
+  const timeFormatted = timeMin > 0 ? `${timeMin}m ${timeSec}s` : `${timeSec}s`;
+  const emojiRecap = dState.results.map(r => r.isCorrect ? '🟩' : '🟥').join('');
+
+  const prevBest = getChallengePersonalBest();
+  if (totalScore > prevBest) {
+    try { localStorage.setItem('bristol_pb_challenge', String(totalScore)); } catch (e) {}
+  }
+  updateTopRecordUI();
+  updateHomeUI();
+
+  const titleEl = document.getElementById('summaryTitle') || document.querySelector('#summaryPanel .summary-kicker');
+  if (titleEl) titleEl.textContent = `Challenge #${dState.challengeCode} Complete!`;
+
+  const restartBtn = document.querySelector('#summaryPanel .summary-buttons button.outline-btn');
+  if (restartBtn) restartBtn.textContent = 'Replay This Challenge';
+
+  document.getElementById('finalStreakDisplay').textContent = `Score: ${totalScore} / ${maxPts} pts`;
+  document.getElementById('finalPbDisplay').textContent = `${dState.challengeMeta} • ${correctCount}/${totalQ} correct • Time: ${timeFormatted}`;
+
+  const baseUrl = window.location.origin + window.location.pathname;
+  const shareUrl = `${baseUrl}?c=${dState.challengeRawCode}`;
+  const shareText = `UBSWPC Mastermind Challenge #${dState.challengeCode}\n${dState.challengeMeta}\nScore: ${totalScore}/${maxPts} (${correctCount}/${totalQ}) ⏱️ ${timeFormatted}\n${emojiRecap}\nBeat my score: ${shareUrl}`;
+
+  const breakdownEl = document.getElementById('summaryBreakdown');
+  if (breakdownEl) {
+    breakdownEl.style.display = 'block';
+    const rowsHtml = dState.results.map((r, i) => `
+      <div class="daily-breakdown-row">
+        <span class="breakdown-qnum">Q${i + 1}</span>
+        <span class="breakdown-qtext" title="${escHtml(r.prompt)}">${escHtml(r.prompt || `Question ${i + 1}`)}</span>
+        <span class="breakdown-qscore ${r.isCorrect ? 'correct' : 'incorrect'}">
+          ${r.isCorrect ? `🟩 +${r.pts}` : `🟥 0`}
+          <span class="breakdown-qtime">(${r.elapsed ? r.elapsed.toFixed(1) : '0.0'}s)</span>
+        </span>
+      </div>
+    `).join('');
+
+    breakdownEl.innerHTML = `
+      <div class="daily-results-card">
+        <div class="daily-breakdown-list">${rowsHtml}</div>
+        <div class="daily-share-box" id="dailyShareText">${escHtml(shareText).replace(/\n/g, '<br>')}</div>
+        <button class="primary-btn full-btn" onclick="copyDailyResults()" id="copyDailyBtn" style="margin-top: 10px;">📋 Copy Result &amp; Code</button>
+      </div>
+    `;
+  }
+
+  if (summary) summary.style.display = 'block';
+  updateSettingsVisibility();
+}
+
+// ==========================================================================
+// 30-SECOND HIGHER / LOWER BLITZ
+// Max time 30s • +2s correct • -5s wrong
+// Stats: Goals, Games Played, Wins, Goals/Game (5+ apps), Win % (5+ apps)
+// ==========================================================================
+
+const BLITZ_MAX_TIME = 30.0;
+const BLITZ_BONUS_SEC = 2.0;
+const BLITZ_PENALTY_SEC = 5.0;
+const BLITZ_STATS = [
+  { key: 'goals', label: 'Career Goals', eligible: p => p.goalApps > 0, val: p => p.goals, fmt: p => `${p.goals}` },
+  { key: 'apps', label: 'Games Played', eligible: p => p.apps > 0, val: p => p.apps, fmt: p => `${p.apps}` },
+  { key: 'wins', label: 'Career Wins', eligible: p => p.apps > 0, val: p => p.wins, fmt: p => `${p.wins}` },
+  { key: 'gpg', label: 'Goals / Game', eligible: p => p.goalApps >= STATS_MIN_RATE_APPS, val: p => parseFloat(p.gpg.toFixed(2)), fmt: p => p.gpg.toFixed(2) },
+  { key: 'winPct', label: 'Win %', eligible: p => p.apps >= STATS_MIN_RATE_APPS, val: p => Math.round(p.winPct), fmt: p => `${Math.round(p.winPct)}%` }
+];
+
+let blitzState = null;
+let blitzTimerId = null;
+let blitzLocked = false;
+
+function getBlitzPersonalBest() {
+  return parseInt(localStorage.getItem('bristol_pb_blitz') || '0', 10) || 0;
+}
+
+function stopBlitzTimer() {
+  if (blitzTimerId) {
+    clearInterval(blitzTimerId);
+    blitzTimerId = null;
+  }
+}
+
+function startBlitzMode() {
+  stopBlitzTimer();
+  const allPlayers = computeDirectoryStats('all', 'all');
+  if (allPlayers.length < 4) return;
+
+  blitzLocked = false;
+  blitzState = {
+    allPlayers,
+    timeLeft: BLITZ_MAX_TIME,
+    score: 0,
+    attempted: 0,
+    currentStat: null,
+    playerA: null,
+    playerB: null,
+    recentPairs: []
+  };
+
+  document.getElementById('homeScreen').style.display = 'none';
+  document.getElementById('gameplayContainer').style.display = 'none';
+  const guessScreen = document.getElementById('guessScreen');
+  if (guessScreen) guessScreen.style.display = 'none';
+  const blitzScreen = document.getElementById('blitzScreen');
+  if (blitzScreen) blitzScreen.style.display = 'flex';
+  document.getElementById('blitzPlayArea').style.display = 'flex';
+  document.getElementById('blitzSummaryArea').style.display = 'none';
+  updateSettingsVisibility();
+
+  nextBlitzRound();
+  updateBlitzHud();
+
+  let lastTick = Date.now();
+  blitzTimerId = setInterval(() => {
+    const now = Date.now();
+    const dt = (now - lastTick) / 1000;
+    lastTick = now;
+    if (!blitzState) return;
+    blitzState.timeLeft = Math.max(0, blitzState.timeLeft - dt);
+    updateBlitzHud();
+    if (blitzState.timeLeft <= 0) {
+      endBlitzMode();
+    }
+  }, 100);
+}
+
+function updateBlitzHud() {
+  if (!blitzState) return;
+  const tEl = document.getElementById('blitzTimerVal');
+  const sEl = document.getElementById('blitzScoreDisplay');
+  const barEl = document.getElementById('blitzBarFill');
+  if (tEl) tEl.textContent = `${blitzState.timeLeft.toFixed(1)}s`;
+  if (sEl) sEl.textContent = `Score: ${blitzState.score}`;
+  if (barEl) barEl.style.width = `${Math.max(0, Math.min(100, (blitzState.timeLeft / BLITZ_MAX_TIME) * 100))}%`;
+}
+
+function flashBlitzDelta(text, isPlus) {
+  const el = document.getElementById('blitzDelta');
+  if (!el) return;
+  el.textContent = text;
+  el.className = `blitz-delta ${isPlus ? 'plus' : 'minus'}`;
+  el.style.opacity = '1';
+  setTimeout(() => { el.style.opacity = '0'; }, 650);
+}
+
+function nextBlitzRound() {
+  if (!blitzState) return;
+  const statsShuffled = [...BLITZ_STATS].sort(() => Math.random() - 0.5);
+  const genders = ['Open', 'Female'].sort(() => Math.random() - 0.5);
+
+  let chosenStat = null, pA = null, pB = null;
+  for (const st of statsShuffled) {
+    for (const g of genders) {
+      const pool = blitzState.allPlayers.filter(p => p.gender === g && st.eligible(p));
+      if (pool.length < 4) continue;
+      for (let tries = 0; tries < 40; tries++) {
+        const a = pool[Math.floor(Math.random() * pool.length)];
+        const b = pool[Math.floor(Math.random() * pool.length)];
+        if (a.name === b.name) continue;
+        if (st.val(a) === st.val(b)) continue;
+        const pairKey = `${st.key}|${[a.name, b.name].sort().join('|')}`;
+        if (blitzState.recentPairs.includes(pairKey)) continue;
+        chosenStat = st;
+        pA = a;
+        pB = b;
+        blitzState.recentPairs.push(pairKey);
+        if (blitzState.recentPairs.length > 30) blitzState.recentPairs.shift();
+        break;
+      }
+      if (chosenStat) break;
+    }
+    if (chosenStat) break;
+  }
+
+  if (!chosenStat || !pA || !pB) {
+    endBlitzMode();
+    return;
+  }
+
+  blitzState.currentStat = chosenStat;
+  blitzState.playerA = pA;
+  blitzState.playerB = pB;
+
+  const gLabel = pA.gender === 'Female' ? "Women's" : 'Open';
+  document.getElementById('blitzStatBanner').textContent = chosenStat.label;
+  document.getElementById('blitzScopeSub').textContent = `${gLabel} · All-Time${(chosenStat.key === 'gpg' || chosenStat.key === 'winPct') ? ` (min. ${STATS_MIN_RATE_APPS} games)` : ''}`;
+  document.getElementById('blitzNameA').textContent = pA.name;
+  document.getElementById('blitzSubA').textContent = formatSquadShortList(pA.squads);
+  document.getElementById('blitzValA').textContent = chosenStat.fmt(pA);
+
+  document.getElementById('blitzNameB').textContent = pB.name;
+  document.getElementById('blitzSubB').textContent = formatSquadShortList(pB.squads);
+  document.getElementById('blitzValB').textContent = '?';
+
+  const cardB = document.getElementById('blitzCardB');
+  if (cardB) cardB.classList.remove('flash-correct', 'flash-wrong');
+  blitzLocked = false;
+}
+
+function answerBlitz(choice) {
+  if (!blitzState || blitzLocked || blitzState.timeLeft <= 0) return;
+  blitzLocked = true;
+
+  const st = blitzState.currentStat;
+  const vA = st.val(blitzState.playerA);
+  const vB = st.val(blitzState.playerB);
+  const isHigher = vB > vA;
+  const isCorrect = (choice === 'higher' && isHigher) || (choice === 'lower' && !isHigher);
+
+  blitzState.attempted += 1;
+  document.getElementById('blitzValB').textContent = st.fmt(blitzState.playerB);
+  const cardB = document.getElementById('blitzCardB');
+
+  if (isCorrect) {
+    blitzState.score += 1;
+    blitzState.timeLeft = Math.min(BLITZ_MAX_TIME, blitzState.timeLeft + BLITZ_BONUS_SEC);
+    if (cardB) cardB.classList.add('flash-correct');
+    flashBlitzDelta('+2s', true);
+  } else {
+    blitzState.timeLeft = Math.max(0, blitzState.timeLeft - BLITZ_PENALTY_SEC);
+    if (cardB) cardB.classList.add('flash-wrong');
+    flashBlitzDelta('-5s', false);
+  }
+
+  updateBlitzHud();
+
+  setTimeout(() => {
+    if (!blitzState) return;
+    if (blitzState.timeLeft <= 0) {
+      endBlitzMode();
+    } else {
+      nextBlitzRound();
+    }
+  }, isCorrect ? 420 : 600);
+}
+
+function endBlitzMode() {
+  stopBlitzTimer();
+  if (!blitzState) return;
+  const finalScore = blitzState.score;
+  const attempted = blitzState.attempted;
+  let pb = getBlitzPersonalBest();
+  if (finalScore > pb) {
+    pb = finalScore;
+    try { localStorage.setItem('bristol_pb_blitz', String(pb)); } catch (e) {}
+  }
+  updateTopRecordUI();
+  updateHomeUI();
+
+  document.getElementById('blitzPlayArea').style.display = 'none';
+  document.getElementById('blitzSummaryArea').style.display = 'flex';
+  document.getElementById('blitzFinalScore').textContent = `Score: ${finalScore}`;
+  document.getElementById('blitzFinalPb').textContent = `Personal Best: ${pb}`;
+  const acc = attempted > 0 ? Math.round((finalScore / attempted) * 100) : 0;
+  document.getElementById('blitzAccuracyLine').textContent = `${finalScore} of ${attempted} correct (${acc}%)`;
+}
+
+function exitBlitzMode() {
+  stopBlitzTimer();
+  blitzState = null;
+  returnToHome();
+}
+
+// Auto-open Challenge modal if page opened with ?c=XXXXXX
+(function checkChallengeUrlParam() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const c = params.get('c');
+    if (c) {
+      const decoded = decodeChallengeCode(c);
+      if (decoded) {
+        window.addEventListener('DOMContentLoaded', () => {
+          setTimeout(() => openChallengeModal(decoded.formatted), 150);
+        });
+      }
+    }
+  } catch (e) {}
+})();

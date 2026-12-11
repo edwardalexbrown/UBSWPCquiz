@@ -255,10 +255,10 @@
                 </div>
               </label>
               <label class="home-config-option">
-                <input type="radio" name="gameMode" value="endless" onchange="changeGameModeLive()">
+                <input type="radio" name="gameMode" value="other" onchange="changeGameModeLive()">
                 <div class="option-content">
-                  <div class="option-name">Classic Endless</div>
-                  <div class="option-desc">1 single life • Sudden death</div>
+                  <div class="option-name">Other Modes</div>
+                  <div class="option-desc">Challenge, 30s Blitz &amp; Endless</div>
                 </div>
               </label>
               <label class="home-config-option">
@@ -333,6 +333,35 @@
                 <div class="option-content">
                   <div class="option-name">Women's</div>
                   <div class="option-desc">Women's 1s & 2s Squads</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="home-config-row" id="homeOtherModeRow" style="display: none;">
+            <div class="home-config-header">
+              <span class="home-config-title">Other Modes</span>
+            </div>
+            <div class="home-config-options three-col">
+              <label class="home-config-option">
+                <input type="radio" name="otherSubMode" value="blitz" checked onchange="setOtherSubMode(this.value)">
+                <div class="option-content">
+                  <div class="option-name">30s Blitz</div>
+                  <div class="option-desc">Higher/Lower • +2s / -5s</div>
+                </div>
+              </label>
+              <label class="home-config-option">
+                <input type="radio" name="otherSubMode" value="challenge" onchange="setOtherSubMode(this.value)">
+                <div class="option-content">
+                  <div class="option-name">Challenge</div>
+                  <div class="option-desc">10-Q sprint • 6-digit code</div>
+                </div>
+              </label>
+              <label class="home-config-option">
+                <input type="radio" name="otherSubMode" value="endless" onchange="setOtherSubMode(this.value)">
+                <div class="option-content">
+                  <div class="option-name">Classic Endless</div>
+                  <div class="option-desc">1 single life • Sudden death</div>
                 </div>
               </label>
             </div>
@@ -820,6 +849,128 @@
         </div>
       </div>
     </div>
+
+    <!-- CHALLENGE A TEAMMATE MODAL -->
+    <div class="settings-modal-overlay" id="challengeModal" style="display: none;" onclick="closeStatsModalOnOverlay(event, 'challengeModal')">
+      <div class="settings-modal stats-modal challenge-modal" role="dialog" aria-modal="true" aria-label="Challenge a Teammate">
+        <div class="modal-header">
+          <h2>Challenge a Teammate</h2>
+          <button class="modal-close-btn" onclick="closeChallengeModal()" aria-label="Close">✕</button>
+        </div>
+
+        <div class="modal-body stats-modal-body">
+          <div class="challenge-block">
+            <div class="challenge-block-title">Join with 6-Digit Code</div>
+            <div class="challenge-join-row">
+              <input type="text" id="challengeJoinInput" class="stats-search-input challenge-code-input" placeholder="e.g. 482-915" inputmode="numeric" maxlength="7" autocomplete="off">
+              <button type="button" class="outline-btn challenge-go-btn" onclick="joinChallengeByCode()">Play</button>
+            </div>
+            <div id="challengeJoinError" class="stats-meta-note challenge-error" style="display: none;"></div>
+          </div>
+
+          <div class="challenge-divider"></div>
+
+          <div class="challenge-block">
+            <div class="challenge-block-title">Create a 10-Question Sprint</div>
+            <div class="stats-controls-row lb-controls-row">
+              <select id="chTeamSelect" class="stats-select" aria-label="Team" onchange="refreshGeneratedChallengeCode()">
+                <option value="0">All Squads</option>
+                <option value="1">Men's / Open</option>
+                <option value="2">Women's</option>
+                <option value="3">Open 1s</option>
+                <option value="4">Open 2s</option>
+                <option value="5">Women's 1s</option>
+                <option value="6">Women's 2s</option>
+              </select>
+              <select id="chSeasonSelect" class="stats-select" aria-label="Season" onchange="refreshGeneratedChallengeCode()">
+                <option value="0">All Seasons</option>
+                <option value="1">Last 2 Seasons</option>
+                <option value="2">Last 3 Seasons</option>
+                <option value="3">2026/27</option>
+                <option value="4">2025/26</option>
+                <option value="5">2024/25</option>
+                <option value="6">2023/24</option>
+                <option value="7">2022/23</option>
+              </select>
+              <select id="chDiffSelect" class="stats-select" aria-label="Difficulty" onchange="refreshGeneratedChallengeCode()">
+                <option value="0">Easy</option>
+                <option value="1">Hard</option>
+                <option value="2" selected>Increasing</option>
+              </select>
+            </div>
+
+            <div class="challenge-code-display">
+              <span class="challenge-code-label">Challenge Code</span>
+              <span class="challenge-code-digits" id="generatedChallengeCode">000-000</span>
+              <div class="challenge-code-actions">
+                <button type="button" class="lookup-back-btn" onclick="rerollChallengeCode()">New Code</button>
+                <button type="button" class="lookup-back-btn" id="copyChallengeCodeBtn" onclick="copyChallengeCode()">Copy Code</button>
+                <button type="button" class="lookup-back-btn" id="copyChallengeLinkBtn" onclick="copyChallengeLink()">Copy Link</button>
+              </div>
+            </div>
+
+            <button type="button" class="outline-btn full-btn" onclick="startCreatedChallenge()">Start This Challenge</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="outline-btn full-btn" onclick="closeChallengeModal()">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 30-SECOND HIGHER / LOWER BLITZ SCREEN -->
+    <section id="blitzScreen" class="blitz-screen" style="display: none;">
+      <div class="blitz-hud">
+        <div class="blitz-hud-left">
+          <span class="blitz-tag">30s Higher / Lower</span>
+          <span class="blitz-score" id="blitzScoreDisplay">Score: 0</span>
+        </div>
+        <div class="blitz-hud-right">
+          <span class="blitz-delta" id="blitzDelta"></span>
+          <span class="blitz-timer" id="blitzTimerVal">30.0s</span>
+          <button type="button" class="lookup-back-btn" onclick="exitBlitzMode()">Menu</button>
+        </div>
+      </div>
+      <div class="blitz-bar-track">
+        <div class="blitz-bar-fill" id="blitzBarFill" style="width: 100%;"></div>
+      </div>
+
+      <div id="blitzPlayArea" class="blitz-play-area">
+        <div class="blitz-stat-banner" id="blitzStatBanner">Career Goals</div>
+        <div class="blitz-scope-sub" id="blitzScopeSub">Open · All-Time</div>
+
+        <div class="blitz-cards">
+          <div class="blitz-card blitz-card-anchor">
+            <div class="blitz-card-label" id="blitzNameA">Player A</div>
+            <div class="blitz-card-sub" id="blitzSubA">Open 1s</div>
+            <div class="blitz-card-val" id="blitzValA">45</div>
+          </div>
+
+          <div class="blitz-card blitz-card-target" id="blitzCardB">
+            <div class="blitz-card-label" id="blitzNameB">Player B</div>
+            <div class="blitz-card-sub" id="blitzSubB">Open 1s</div>
+            <div class="blitz-card-val" id="blitzValB">?</div>
+          </div>
+        </div>
+
+        <div class="blitz-btn-row">
+          <button type="button" class="outline-btn blitz-choice-btn" id="blitzHigherBtn" onclick="answerBlitz('higher')">Higher ▲</button>
+          <button type="button" class="outline-btn blitz-choice-btn" id="blitzLowerBtn" onclick="answerBlitz('lower')">Lower ▼</button>
+        </div>
+      </div>
+
+      <div id="blitzSummaryArea" class="blitz-summary" style="display: none;">
+        <p class="summary-kicker">Time's Up!</p>
+        <h3 class="summary-streak" id="blitzFinalScore">Score: 0</h3>
+        <p class="summary-pb" id="blitzFinalPb">Personal Best: 0</p>
+        <p class="stats-meta-note" id="blitzAccuracyLine"></p>
+        <div class="summary-buttons">
+          <button class="outline-btn" onclick="startBlitzMode()">Play Again</button>
+          <button class="ghost-btn" onclick="exitBlitzMode()">Main Menu</button>
+        </div>
+      </div>
+    </section>
 
     <!-- MAIN GAMEPLAY AREA (SHOWN ONLY WHILE PLAYING) -->
     <main id="gameplayContainer" class="gameplay-area" style="display: none;">
