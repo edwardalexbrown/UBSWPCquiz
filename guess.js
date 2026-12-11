@@ -83,9 +83,7 @@ function recordGuessResult(won) {
 function guessStatusText() {
   const cat = guessCategory();
   const p = loadGuessProgress(getDailyDateStr(), cat);
-  const s = getGuessStreak(cat);
-  const today = !p || !p.done ? 'Not solved yet' : (p.won ? `Solved in ${p.guesses.length}/${GUESS_MAX}` : 'Missed today');
-  return `${today} · streak ${s.streak || 0}`;
+  return !p || !p.done ? 'Not solved yet' : (p.won ? `Solved in ${p.guesses.length}/${GUESS_MAX}` : 'Missed today');
 }
 
 function startGuessGame(practice) {

@@ -795,35 +795,19 @@ body.dark-mode.flash-incorrect {
 .masthead-right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
 }
 
-.stats-counter {
-  text-align: right;
-  min-width: 110px;
-}
-
-.counter-label {
-  display: block;
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--mid-gray);
-}
-
-.counter-value {
-  font-family: var(--font-serif);
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.night-mode-toggle-btn {
+.night-mode-toggle-btn,
+.settings-toggle-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  margin: 0;
+  line-height: 0;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -832,47 +816,20 @@ body.dark-mode.flash-incorrect {
   cursor: pointer;
   transition: opacity 0.15s ease;
   flex-shrink: 0;
-  position: fixed;
-  top: 14px;
-  right: 18px;
-  z-index: 1000;
+  position: static;
 }
 
-.night-mode-toggle-btn:hover {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  opacity: 0.65;
-}
-
-.night-mode-toggle-btn svg {
-  display: block;
-}
-
-.settings-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 0;
-  padding: 6px 10px;
-  font-family: var(--font-sans);
-  font-size: 0.78rem;
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--black);
-  cursor: pointer;
-  transition: opacity 0.15s ease;
-}
-
+.night-mode-toggle-btn:hover,
 .settings-toggle-btn:hover {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
   opacity: 0.65;
+}
+
+.night-mode-toggle-btn svg,
+.settings-toggle-btn svg {
+  display: block;
 }
 
 .masthead-divider {
@@ -1132,10 +1089,9 @@ body.dark-mode.flash-incorrect {
 }
 
 .home-meta-strip {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  gap: 16px;
+  justify-content: center;
   margin-top: 24px;
   padding-top: 20px;
   border-top: var(--line-subtle);
@@ -2879,29 +2835,30 @@ body.dark-mode .breakdown-qscore.incorrect {
     font-size: 1.05rem;
   }
 
-  /* Night Mode & Settings Header separation (No Overlap) */
-  .night-mode-toggle-btn {
-    top: 6px;
-    right: 6px;
-    width: 28px;
-    height: 28px;
-  }
-
+  /* Night Mode & Settings Header alignment */
   .masthead-right {
-    margin-right: 32px;
-    gap: 8px;
+    margin-right: 0;
+    gap: 6px;
     align-items: center;
   }
 
+  .night-mode-toggle-btn,
   .settings-toggle-btn {
-    padding: 4px 6px;
-    font-size: 0.72rem;
-    gap: 4px;
+    position: static;
+    width: 32px;
+    height: 32px;
+    padding: 0;
   }
 
+  .night-mode-toggle-btn svg,
   .settings-toggle-btn svg {
-    width: 14px;
-    height: 14px;
+    width: 18px;
+    height: 18px;
+  }
+
+  #nightModeIconMaroon {
+    width: 18px;
+    height: 22px;
   }
 
   .stats-counter {
@@ -6333,15 +6290,17 @@ body.layout-mobile .lb-controls-row #lbSeasonSelect {
   }
 
   .masthead-right {
-    margin-right: 44px;
-    gap: 24px;
+    margin-right: 0;
+    gap: 12px;
+    align-items: center;
   }
 
-  .night-mode-toggle-btn {
-    top: 22px;
-    right: 36px;
-    width: 34px;
-    height: 34px;
+  .night-mode-toggle-btn,
+  .settings-toggle-btn {
+    position: static;
+    width: 36px;
+    height: 36px;
+    padding: 0;
   }
 
   /* Home screen fills the full desktop viewport cleanly */
