@@ -3425,9 +3425,11 @@ function loadQuestion() {
   }
   gameState.currentQuestion = q;
 
-  document.getElementById('hudCategory').textContent = q.category;
+  const catEl = document.getElementById('hudCategory');
+  if (catEl) catEl.textContent = q.category;
   if (gameState.gameMode !== 'daily' && gameState.gameMode !== 'challenge') {
-    document.getElementById('hudStreak').textContent = gameState.currentStreak;
+    const streakEl = document.getElementById('hudStreak');
+    if (streakEl) streakEl.textContent = gameState.currentStreak;
   }
   document.getElementById('questionPrompt').textContent = q.prompt;
   document.getElementById('questionDetail').textContent = q.context;
@@ -4465,11 +4467,15 @@ function processAnswer(isCorrect, selectedIdx) {
     if (gameState.gameMode === 'milestones') {
       gameState.milestoneState.intervalProgress += 1;
       
-      // Did player complete the interval and earn a heart?
+      // Did player complete the interval and earn a heart? (Max 3 lives)
       if (gameState.milestoneState.intervalProgress >= gameState.milestoneState.intervalLength) {
-        gameState.lives += 1;
-        gameState.milestoneState.justEarnedHeart = true;
-        milestoneBonusMsg = ' Milestone cleared! Extra life awarded.';
+        if (gameState.lives < 3) {
+          gameState.lives += 1;
+          gameState.milestoneState.justEarnedHeart = true;
+          milestoneBonusMsg = ' Milestone cleared! Extra life awarded.';
+        } else {
+          milestoneBonusMsg = ' Milestone cleared! (Max 3 lives)';
+        }
 
         // Increment distance to next heart by 1 each time!
         gameState.milestoneState.intervalStartQuestion = gameState.currentStreak + 1;

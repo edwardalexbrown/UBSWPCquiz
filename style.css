@@ -6606,3 +6606,144 @@ body:not(.graphics-accessibility) .home-title {
     padding: 0 0 4px 0;
   }
 }
+
+
+/* ==========================================================================
+   ENDLESS HUD ROW, BORDERLESS ACTION BUTTONS & ZERO OPTION SHADING
+   ========================================================================== */
+
+/* Milestone boxes + Lives + Streak on one clean horizontal row */
+.milestone-track-section {
+  display: flex;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 6px 2px 10px !important;
+  margin-bottom: 4px !important;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.milestone-track-container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 0;
+}
+
+.milestone-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.hearts-row {
+  min-height: 20px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.track-box {
+  width: 42px !important;
+  height: 42px !important;
+  font-size: 1.05rem !important;
+}
+
+.track-box.heart-node svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+.track-connector-line {
+  width: 12px !important;
+}
+
+@media (max-width: 600px) {
+  .milestone-track-section {
+    padding: 4px 0 8px !important;
+    gap: 8px !important;
+  }
+
+  .track-box {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 0.94rem !important;
+  }
+
+  .track-box.heart-node svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  .track-connector-line {
+    width: 6px !important;
+  }
+
+  .milestone-hud-right {
+    gap: 10px;
+  }
+
+  .heart-icon {
+    width: 18px !important;
+    height: 18px !important;
+  }
+}
+
+/* Remove border boxes around Submit Allocation / Submit Order / Next Question / main action button */
+.main-action-btn,
+.main-action-btn:hover,
+.main-action-btn.next-mode,
+.main-action-btn.next-mode:hover,
+body.dark-mode .main-action-btn,
+body.dark-mode .main-action-btn:hover,
+body.dark-mode .main-action-btn.next-mode,
+body.theme-maroon .main-action-btn,
+body.theme-maroon .main-action-btn:hover,
+body.theme-maroon .main-action-btn.next-mode {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.main-action-btn:disabled {
+  text-decoration: none;
+  opacity: 0.5;
+}
+
+/* Zero background shading on selected options across EVERY question type & theme */
+.sort-choice {
+  border: 1.5px solid transparent !important;
+  background: transparent !important;
+}
+
+.sort-choice.chosen,
+.option-box.selected,
+.group-box.selected,
+.order-box.selected,
+.player-chip.selected,
+.score-number-chip.selected,
+body.dark-mode .option-box.selected,
+body.dark-mode .group-box.selected,
+body.dark-mode .order-box.selected,
+body.dark-mode .player-chip.selected,
+body.dark-mode .score-number-chip.selected,
+body.theme-maroon .option-box.selected,
+body.theme-maroon .group-box.selected,
+body.theme-maroon .order-box.selected,
+body.theme-maroon .player-chip.selected,
+body.theme-maroon .score-number-chip.selected {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: inherit !important;
+  border: 1.5px solid currentColor !important;
+  outline: none !important;
+}
+
+.tap-rank-item.ranked .tap-rank-badge {
+  background: transparent !important;
+}

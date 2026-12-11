@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>UBSWPC Mastermind</title>
-  <link rel="stylesheet" href="style.css?v=20261211ao">
+  <link rel="stylesheet" href="style.css?v=20261211ap">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,200;0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -1000,37 +1000,21 @@
         <span class="timer-points" id="dailyPointsVal">100 pts</span>
       </div>
 
-      <!-- LARGE CONNECTED MILESTONE STEP TRACKER (FOR LIVES MODE) -->
+      <!-- CONNECTED MILESTONE TRACKER + LIVES ON ONE ROW (ENDLESS MODE) -->
       <section class="milestone-track-section" id="milestoneTrackSection">
-        <div class="milestone-track-header">
-          <span class="milestone-track-title">Progress to Next Extra Life</span>
-          <span class="milestone-track-sub" id="milestoneDistanceSub">3 questions required</span>
-        </div>
         <div class="milestone-track-container" id="milestoneTrackContainer">
           <!-- Rendered dynamically by JS: e.g. [1] — [2] — [3] — [♥] — [4] -->
         </div>
-      </section>
-
-      <!-- STATUS BAR: CATEGORY, LIVES (HEARTS), CURRENT STREAK -->
-      <div class="status-strip">
-        <div class="status-meta">
-          <span class="stat-tag" id="hudCategory">Player Comparison</span>
-          <span class="stat-subtag" id="hudConjunction">Since 2023/24 • All Squads</span>
-        </div>
-        <div class="status-hud-right">
-          <!-- MINIMALIST LIVES HEARTS -->
-          <div class="lives-container" id="livesContainer" title="Current Lives">
-            <span class="lives-label">Lives</span>
-            <div class="hearts-row" id="heartsRow">
-              <!-- Rendered dynamically by JS -->
-            </div>
+        <div class="milestone-hud-right">
+          <div class="lives-container" id="livesContainer" title="Current Lives (max 3)">
+            <div class="hearts-row" id="heartsRow"></div>
           </div>
           <div class="streak-block">
             <span class="streak-label">Streak</span>
             <span class="streak-val" id="hudStreak">0</span>
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- QUESTION DISPLAY -->
       <section class="prompt-section">
@@ -1095,7 +1079,7 @@
 
   <script src="data.js?v=20261211b"></script>
   <script src="match_stats.js?v=20261211b"></script>
-  <script src="app.js?v=20261211af"></script>
+  <script src="app.js?v=20261211ap"></script>
   <script src="guess.js?v=20261211ac"></script>
   <script src="grid.js?v=20261211w"></script>
 </body>
