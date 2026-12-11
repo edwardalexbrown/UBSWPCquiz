@@ -6002,7 +6002,7 @@ function startBlitzMode() {
     const now = Date.now();
     const dt = (now - lastTick) / 1000;
     lastTick = now;
-    if (!blitzState) return;
+    if (!blitzState || blitzLocked) return;
     blitzState.timeLeft = Math.max(0, blitzState.timeLeft - dt);
     updateBlitzHud();
     if (blitzState.timeLeft <= 0) {
@@ -6147,7 +6147,7 @@ function answerBlitz(choice) {
     } else {
       nextBlitzRound();
     }
-  }, isCorrect ? 480 : 650);
+  }, isCorrect ? 850 : 1100);
 }
 
 function endBlitzMode() {
