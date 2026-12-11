@@ -4998,7 +4998,7 @@ function showPlayerLookupProfile(playerName) {
   const winEligible = sameGender.filter(p => p.apps >= STATS_MIN_RATE_APPS);
   const winRank = player.apps >= STATS_MIN_RATE_APPS ? computeRankInfo(winEligible, player.name, p => p.winPct) : null;
 
-  const fmtRank = (r) => r ? `#${r.rank}${r.tied ? '=' : ''} ${genderLabel}` : `Min. ${STATS_MIN_RATE_APPS} apps`;
+  const fmtRank = (r) => r ? `#${r.rank}${r.tied ? '=' : ''}/${r.total} ${genderLabel}` : `Min. ${STATS_MIN_RATE_APPS} apps`;
   const goalsDisplay = player.goalApps > 0 ? `${player.goals}` : '—';
   const goalsRankDisplay = player.goalApps > 0 ? fmtRank(goalsRank) : 'No scorer data';
   const gpgDisplay = player.goalApps > 0 ? player.gpg.toFixed(2) : '—';
