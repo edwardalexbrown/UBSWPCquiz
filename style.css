@@ -25,6 +25,12 @@
   --pill-radius: 0px;
 }
 
+/* Unified font across all elements (respects Modern & Accessibility modes) */
+body:not(.graphics-modern):not(.graphics-accessibility),
+body:not(.graphics-modern):not(.graphics-accessibility) * {
+  font-family: var(--font-serif) !important;
+}
+
 /* ==========================================================================
    GRAPHICS STYLES: MODERN, CLASSIC & ACCESSIBILITY
    ========================================================================== */
@@ -116,8 +122,8 @@ body.graphics-accessibility {
 }
 
 body.graphics-modern {
-  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-sans);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 
@@ -992,8 +998,16 @@ body.dark-mode.flash-incorrect {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  transition: all 0.15s ease;
+  transition: border-color 0.08s ease;
   user-select: none;
+}
+
+#homeModesRow,
+#homeDailyGamesRow,
+#homeDifficultyRow,
+#homeDailyCategoryRow,
+#homeDifficultyDivider {
+  transition: none !important;
 }
 
 .home-config-option:hover .option-content {
