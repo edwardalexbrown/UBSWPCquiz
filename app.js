@@ -1741,7 +1741,7 @@ function generateCenturyMilestoneRaceQuestion(players, rng, isDaily = false, cat
           }
         ],
         correctIndex: winner,
-        explanation: `${toTitleCase(winnerObj.player)} reached ${target} goals in just ${winnerObj.apps} appearances (scoring their ${target}th goal on ${winnerObj.date} vs ${winnerObj.opponent}), faster than ${toTitleCase(loserObj.player)} who took ${loserObj.apps} appearances (hitting the mark on ${loserObj.date} vs ${loserObj.opponent}).`
+        explanation: `${toTitleCase(winnerObj.player)}: ${winnerObj.apps} apps; ${toTitleCase(loserObj.player)}: ${loserObj.apps} apps.`
       };
     }
   }
@@ -2501,8 +2501,8 @@ function generateSquadSortingQuestion(players, rng, isDaily = false, category = 
   const sig = `sort_${chosenPlayers.map(p => p.name).sort().join('_')}`;
   if (!isDaily && gameState.recentQuestionSignatures.includes(sig)) return null;
 
-  const explA = selectedA.map(x => `${x.player.name} (${x.appsA} cap${x.appsA === 1 ? '' : 's'} 1s${x.appsB > 0 ? `, ${x.appsB} 2s` : ''})`).join(', ');
-  const explB = selectedB.map(x => `${x.player.name} (${x.appsB} cap${x.appsB === 1 ? '' : 's'} 2s${x.appsA > 0 ? `, ${x.appsA} 1s` : ''})`).join(', ');
+  const explA = selectedA.map(x => x.player.name).join(', ');
+  const explB = selectedB.map(x => x.player.name).join(', ');
 
   return {
     signature: sig,
@@ -2513,7 +2513,7 @@ function generateSquadSortingQuestion(players, rng, isDaily = false, category = 
     squadA: squadA,
     squadB: squadB,
     players: chosenPlayers,
-    explanation: `${explA} played more games for ${squadA}; ${explB} played more games for ${squadB}.`
+    explanation: `${squadShort(squadKeyA)}: ${explA}. ${squadShort(squadKeyB)}: ${explB}.`
   };
 }
 
@@ -4580,6 +4580,13 @@ function restartGame() {
     return;
   }
   if (gameState.gameMode === 'challenge' && gameState.dailyState && gameState.dailyState.challengeRawCode) {
+    const prev = decodeChallengeCode(gameState.dailyState.challengeRawCode);
+    if (prev) {
+      const freshSeed = pickFreshChallengeSeed(prev.teamIdx, prev.seasonMask, prev.diffIdx);
+      const { code6 } = encodeChallengeCode(prev.teamIdx, prev.seasonMask, prev.diffIdx, freshSeed);
+      startChallengeSprint(code6);
+      return;
+    }
     startChallengeSprint(gameState.dailyState.challengeRawCode);
     return;
   }
@@ -5622,8 +5629,33 @@ function closeChallengeModal() {
   if (modal) modal.style.display = 'none';
 }
 
+function getRecentChallengeCodes() {
+  try { return JSON.parse(localStorage.getItem('ubswpc_manup_recent') || '[]'); } catch (e) { return []; }
+}
+
+function recordRecentChallengeCode(code6) {
+  try {
+    const list = getRecentChallengeCodes().filter(c => c !== code6);
+    list.unshift(code6);
+    localStorage.setItem('ubswpc_manup_recent', JSON.stringify(list.slice(0, 60)));
+  } catch (e) {}
+}
+
+function pickFreshChallengeSeed(teamIdx, seasonMask, diffIdx) {
+  const recent = new Set(getRecentChallengeCodes());
+  for (let i = 0; i < 40; i++) {
+    const candidate = Math.floor(Math.random() * CHALLENGE_MAX_SEED);
+    const { code6 } = encodeChallengeCode(teamIdx, seasonMask, diffIdx, candidate);
+    if (!recent.has(code6)) return candidate;
+  }
+  return Math.floor(Math.random() * CHALLENGE_MAX_SEED);
+}
+
 function rerollChallengeCode() {
-  currentChallengeSeed = Math.floor(Math.random() * CHALLENGE_MAX_SEED);
+  const tIdx = parseInt((document.getElementById('chTeamSelect') || {}).value || '0', 10);
+  const seasonMask = getSelectedChallengeSeasonMask();
+  const dIdx = parseInt((document.getElementById('chDiffSelect') || {}).value || '2', 10);
+  currentChallengeSeed = pickFreshChallengeSeed(tIdx, seasonMask, dIdx);
   refreshGeneratedChallengeCode();
 }
 
@@ -5784,6 +5816,7 @@ function generateChallengeQuestions(decoded) {
 function startChallengeSprint(code6) {
   const decoded = decodeChallengeCode(code6);
   if (!decoded) return;
+  recordRecentChallengeCode(decoded.code6);
 
   const questions = generateChallengeQuestions(decoded);
   if (!questions || questions.length === 0) {
@@ -5856,7 +5889,7 @@ function showChallengeResults() {
   if (titleEl) titleEl.textContent = `Man Up #${dState.challengeCode} Complete!`;
 
   const restartBtn = document.querySelector('#summaryPanel .summary-buttons button.outline-btn');
-  if (restartBtn) restartBtn.textContent = 'Replay Man Up';
+  if (restartBtn) restartBtn.textContent = 'New Code (Same Settings)';
 
   document.getElementById('finalStreakDisplay').textContent = `Score: ${totalScore} / ${maxPts} pts`;
   document.getElementById('finalPbDisplay').textContent = `${dState.challengeMeta} • ${correctCount}/${totalQ} correct • Time: ${timeFormatted}`;

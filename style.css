@@ -6738,3 +6738,77 @@ body.theme-maroon .score-number-chip.selected {
 .tap-rank-item.ranked .tap-rank-badge {
   background: transparent !important;
 }
+
+
+/* ==========================================================================
+   QOL POLISH: UNDERLINE FOR 1s/2s, BORDERLESS ACTION BUTTONS, COMPACT GUESS
+   ========================================================================== */
+
+/* #2: Flush 1px underline instead of box on 1s or 2s? choices */
+.sort-choice,
+.sort-choice.chosen {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.sort-choice.chosen {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+
+/* #3: Borderless underlined action buttons across end screens, Grid, Blitz, Guess */
+.summary-buttons button,
+.grid-controls-row button,
+.guess-end button,
+.guess-head button {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+
+.summary-buttons button:hover,
+.grid-controls-row button:hover,
+.guess-end button:hover,
+.guess-head button:hover {
+  border: none !important;
+  background: transparent !important;
+  opacity: 0.65;
+}
+
+/* #6: Compact Guess the Player clue cards on mobile so multiple guesses fit cleanly */
+@media (max-width: 600px) {
+  .guess-row {
+    gap: 3px !important;
+    padding: 4px 0 !important;
+  }
+
+  .guess-name {
+    font-size: 0.84rem !important;
+  }
+
+  .guess-tiles {
+    gap: 3px !important;
+  }
+
+  .guess-tile {
+    padding: 4px 3px !important;
+    min-height: 36px !important;
+  }
+
+  .guess-tile:first-child {
+    min-height: 30px !important;
+  }
+
+  .guess-tile-label {
+    font-size: 0.54rem !important;
+  }
+
+  .guess-tile-val {
+    font-size: 0.72rem !important;
+  }
+}
