@@ -2546,8 +2546,8 @@ function generatePrecisionSliderQuestion(players) {
     signature: `slider_${player.name}_${season}`,
     type: 'precision_slider',
     category: 'Single Campaign Goal Estimate',
-    prompt: `Estimate ${toTitleCase(player.name)}'s total goals in the ${season} campaign`,
-    context: `${teamSquad} (${season}) • ${stats.appearances} appearances • Team played ${teamGames} games that season (±1 goal accepted)`,
+    prompt: `Estimate ${toTitleCase(player.name)}'s goals in ${season}`,
+    context: `${teamSquad} • ${stats.appearances} apps (team played ${teamGames}) • ±1 accepted`,
     player: player,
     season: season,
     actual: stats.goals,
@@ -3768,7 +3768,6 @@ function renderStatSheetGuess(q, container) {
   const card = document.createElement('div');
   card.className = 'blind-stat-card';
   card.innerHTML = `
-    <div class="stat-card-header">${c.kicker}</div>
     <div class="stat-card-grid">
       <div class="stat-cell"><span class="cell-val">${c.goals}</span><span class="cell-lbl">Goals</span></div>
       <div class="stat-cell"><span class="cell-val">${c.appearances}</span><span class="cell-lbl">Appearances</span></div>

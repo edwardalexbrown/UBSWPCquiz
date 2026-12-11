@@ -7008,3 +7008,110 @@ body.theme-maroon .daily-share-box {
     padding: 6px 4px !important;
   }
 }
+
+
+/* ==========================================================================
+   STANDARD MINIMALIST LOOK ACROSS ALL QUESTION TYPES & MODES
+   No unnecessary boxes, no background shading, clean spacing
+   ========================================================================== */
+
+/* 1v1 & 4-choice: no boxes or shading when unselected; clean 1.5px box on winner only when revealed */
+.interaction-arena:not(.revealed) .option-box,
+.interaction-arena:not(.revealed) .option-box:hover,
+body.dark-mode .interaction-arena:not(.revealed) .option-box,
+body.dark-mode .interaction-arena:not(.revealed) .option-box:hover,
+body.theme-maroon .interaction-arena:not(.revealed) .option-box,
+body.theme-maroon .interaction-arena:not(.revealed) .option-box:hover {
+  border: 1.5px solid transparent !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.interaction-arena.revealed .winner-box,
+body.dark-mode .interaction-arena.revealed .winner-box,
+body.theme-maroon .interaction-arena.revealed .winner-box {
+  border: 1.5px solid currentColor !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.interaction-arena.revealed .loser-box,
+.interaction-arena.revealed .chosen-incorrect,
+body.dark-mode .interaction-arena.revealed .loser-box,
+body.dark-mode .interaction-arena.revealed .chosen-incorrect,
+body.theme-maroon .interaction-arena.revealed .loser-box,
+body.theme-maroon .interaction-arena.revealed .chosen-incorrect {
+  border: 1.5px solid transparent !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Remove outer boxes & shading on stat cards, scoresheets, sliders, score builders, Guess end card, Man Up code card */
+.blind-stat-card,
+.missing-starter-table-card,
+.slider-container,
+.score-builder-card,
+.score-slots-grid,
+.sorting-pool,
+.guess-end,
+.challenge-code-display,
+.lookup-stat-card,
+.compare-together-box,
+body.dark-mode .blind-stat-card,
+body.dark-mode .slider-container,
+body.dark-mode .score-builder-card,
+body.dark-mode .score-slots-grid,
+body.dark-mode .sorting-pool {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Rank the Players: clean borderless rows separated by hairlines, borderless ▲ ▼ arrows */
+.order-box,
+body.dark-mode .order-box,
+body.theme-maroon .order-box {
+  border: none !important;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.order-box:last-child {
+  border-bottom: none !important;
+}
+
+.order-move-btn,
+.order-move-btn:hover,
+body.dark-mode .order-move-btn,
+body.dark-mode .order-move-btn:hover,
+body.theme-maroon .order-move-btn,
+body.theme-maroon .order-move-btn:hover {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Blitz: borderless player choices until flash feedback */
+.blitz-card,
+.blitz-card:hover {
+  border: 1.5px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Clean borderless modal footer & Man Up action buttons */
+.modal-footer .outline-btn,
+.challenge-go-btn,
+#challengeModal .outline-btn {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
