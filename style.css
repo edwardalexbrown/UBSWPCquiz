@@ -7168,3 +7168,20 @@ body.dark-mode #blitzSummaryArea button {
   text-underline-offset: 5px;
   text-decoration-thickness: 1px;
 }
+
+
+/* Summary buttons: side-by-side single-line spacing */
+.summary-buttons {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: center;
+  gap: 28px !important;
+  flex-wrap: nowrap !important;
+  width: 100%;
+}
+
+.summary-buttons button {
+  white-space: nowrap !important;
+  padding: 8px 6px !important;
+}
