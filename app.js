@@ -606,7 +606,10 @@ function updateSettingsVisibility() {
   const isSummary = summaryPanel && summaryPanel.style.display !== 'none';
 
   if (sBtn) {
-    sBtn.style.display = (isHome || isSummary) ? 'inline-flex' : 'none';
+    const show = (isHome || isSummary);
+    sBtn.style.display = 'inline-flex';
+    sBtn.style.visibility = show ? 'visible' : 'hidden';
+    sBtn.style.pointerEvents = show ? 'auto' : 'none';
   }
   document.body.classList.toggle('in-gameplay', !isHome);
 }

@@ -756,10 +756,32 @@ body.dark-mode.flash-incorrect {
 }
 
 .masthead-inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   align-items: center;
-  justify-content: space-between;
-  padding-bottom: 8px;
+  justify-items: center;
+  width: 100%;
+  padding: 2px 12px 8px;
+}
+
+.masthead-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 10px;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--black);
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.masthead-menu-btn:hover {
+  opacity: 0.65;
 }
 
 .masthead-left {
@@ -864,8 +886,12 @@ body.dark-mode.flash-incorrect {
   font-family: var(--font-serif);
   font-size: 2.65rem;
   font-weight: 300 !important;
-  letter-spacing: -0.015em;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: 0.01em;
   color: var(--black);
+  opacity: 0.92;
   line-height: 1.08;
   margin: 18px 0 18px 0;
   text-align: center;
@@ -2818,8 +2844,13 @@ body.dark-mode .breakdown-qscore.incorrect {
   }
 
   .masthead-inner {
-    padding-bottom: 2px;
+    padding: 2px 16px 4px;
     align-items: center;
+  }
+
+  .masthead-menu-btn {
+    height: 32px;
+    font-size: 0.98rem;
   }
 
   .masthead-sub {
