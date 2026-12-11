@@ -2,10 +2,12 @@
   "_about": "Hand-entered data that BUCS Play does not have. build_data.py applies these on top of the BUCS Play pull, so a fresh pull never wipes them. Each sheet replaces (or adds) the Bristol team sheet for that fixture.",
   "_about_captains": "captains replaces the BUCS Play team-page captains for those men's team-seasons (from the club's merged data). notCaptains are removed from every team's captains: Tom Barnard is listed on BUCS Play only so he can enter results.",
   "aliases": {
-    "michael sydenham": "mikey sydenham"
+    "michael sydenham": "mikey sydenham",
+    "samuel nabli": "hannibal nabli"
   },
   "displayNames": [
-    "Mikey Sydenham"
+    "Mikey Sydenham",
+    "Hannibal Nabli"
   ],
   "captains": {
     "21-22|1st": [
