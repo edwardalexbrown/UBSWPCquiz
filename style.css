@@ -283,7 +283,7 @@ body.dark-mode .home-config-option:hover .option-content {
 
 body.dark-mode .home-config-option input[type="radio"]:checked + .option-content {
   background: transparent !important;
-  border: 3.5px solid #ffffff !important;
+  border: 1.5px solid #ffffff !important;
   border-color: #ffffff !important;
   box-shadow: none !important;
   color: #ffffff !important;
@@ -1000,7 +1000,7 @@ body.dark-mode.flash-incorrect {
 }
 
 .home-config-option input[type="radio"]:checked + .option-content {
-  border: 3.5px solid var(--black) !important;
+  border: 1.5px solid var(--black) !important;
   border-color: var(--black) !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -3230,7 +3230,7 @@ body.dark-mode .breakdown-qscore.incorrect {
   }
 
   .home-config-option input[type="radio"]:checked + .option-content {
-    border-width: 2.5px !important;
+    border-width: 1.5px !important;
   }
 
   .home-actions {
@@ -3427,7 +3427,7 @@ body.theme-maroon .home-config-option:hover .option-content {
 /* Options (Selected): Thicker border, NO SOLID FILL */
 body.theme-maroon .home-config-option input[type="radio"]:checked + .option-content {
   background: transparent !important;
-  border: 3.5px solid #ffffff !important;
+  border: 1.5px solid #ffffff !important;
   border-color: #ffffff !important;
   box-shadow: none !important;
   color: #ffffff !important;
