@@ -4990,6 +4990,48 @@ body.graphics-accessibility .stats-select option {
   opacity: 0.75;
 }
 
+.challenge-select-row {
+  grid-template-columns: 1fr 1fr;
+}
+
+.challenge-seasons-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.challenge-seasons-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.challenge-season-pills {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.ch-season-pill {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  padding: 7px 4px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  opacity: 0.55;
+  cursor: pointer;
+  text-align: center;
+  min-height: 34px;
+  transition: opacity 0.12s ease, border-color 0.12s ease;
+}
+
+.ch-season-pill.active {
+  border: 2px solid currentColor;
+  opacity: 1;
+  font-weight: 600;
+}
+
 .challenge-join-row {
   display: grid;
   grid-template-columns: 1fr auto;

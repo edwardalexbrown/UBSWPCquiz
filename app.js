@@ -5428,8 +5428,8 @@ function renderLeaderboard() {
 
 // ==========================================================================
 // CHALLENGE A TEAMMATE (6-DIGIT VERBAL CODE • 10-QUESTION SPRINT)
-// 7 team presets × 8 season presets × 3 difficulties = 168 combos
-// floor(1,000,000 / 168) = 5,952 unique seeds per (team, season, difficulty)
+// 7 team presets × 31 non-empty season bitmasks (5 seasons) × 3 difficulties = 651 combos
+// floor(1,000,000 / 651) = 1,536 unique seeds per (team, custom seasons, difficulty)
 // ==========================================================================
 
 const CHALLENGE_TEAM_PRESETS = [
@@ -5442,15 +5442,12 @@ const CHALLENGE_TEAM_PRESETS = [
   { label: "Women's 2s", squads: ['Female 2'], cat: 'womens' }
 ];
 
-const CHALLENGE_SEASON_PRESETS = [
-  { label: 'All Seasons', seasons: ['2026/27', '2025/26', '2024/25', '2023/24', '2022/23'] },
-  { label: 'Last 2 Seasons', seasons: ['2026/27', '2025/26'] },
-  { label: 'Last 3 Seasons', seasons: ['2026/27', '2025/26', '2024/25'] },
-  { label: '2026/27', seasons: ['2026/27'] },
-  { label: '2025/26', seasons: ['2025/26'] },
-  { label: '2024/25', seasons: ['2024/25'] },
-  { label: '2023/24', seasons: ['2023/24'] },
-  { label: '2022/23', seasons: ['2022/23'] }
+const CHALLENGE_SEASONS_BITS = [
+  { bit: 1, full: '2026/27', short: '26/27' },
+  { bit: 2, full: '2025/26', short: '25/26' },
+  { bit: 4, full: '2024/25', short: '24/25' },
+  { bit: 8, full: '2023/24', short: '23/24' },
+  { bit: 16, full: '2022/23', short: '22/23' }
 ];
 
 const CHALLENGE_DIFF_PRESETS = [
@@ -5459,16 +5456,48 @@ const CHALLENGE_DIFF_PRESETS = [
   { label: 'Increasing', key: 'increasing' }
 ];
 
-const CHALLENGE_COMBO_COUNT = CHALLENGE_TEAM_PRESETS.length * CHALLENGE_SEASON_PRESETS.length * CHALLENGE_DIFF_PRESETS.length; // 168
-const CHALLENGE_MAX_SEED = Math.floor(1000000 / CHALLENGE_COMBO_COUNT); // 5952
+const CHALLENGE_SEASON_COMBOS = 31; // bitmasks 1..31
+const CHALLENGE_COMBO_COUNT = CHALLENGE_TEAM_PRESETS.length * CHALLENGE_SEASON_COMBOS * CHALLENGE_DIFF_PRESETS.length; // 651
+const CHALLENGE_MAX_SEED = Math.floor(1000000 / CHALLENGE_COMBO_COUNT); // 1536
 let currentChallengeSeed = Math.floor(Math.random() * CHALLENGE_MAX_SEED);
 
 function getChallengePersonalBest() {
   return parseInt(localStorage.getItem('bristol_pb_challenge') || '0', 10) || 0;
 }
 
-function encodeChallengeCode(teamIdx, seasonIdx, diffIdx, seed) {
-  const combo = (teamIdx * 24) + (seasonIdx * 3) + diffIdx;
+function getSelectedChallengeSeasonMask() {
+  const pills = document.querySelectorAll('#chSeasonPills .ch-season-pill.active');
+  let mask = 0;
+  pills.forEach(p => { mask |= parseInt(p.dataset.bit || '0', 10); });
+  return mask > 0 ? mask : 31;
+}
+
+function toggleChallengeSeasonPill(btn) {
+  if (!btn) return;
+  const activePills = document.querySelectorAll('#chSeasonPills .ch-season-pill.active');
+  if (btn.classList.contains('active') && activePills.length <= 1) return; // keep at least 1 season selected
+  btn.classList.toggle('active');
+  refreshGeneratedChallengeCode();
+}
+
+function selectAllChallengeSeasons() {
+  document.querySelectorAll('#chSeasonPills .ch-season-pill').forEach(p => p.classList.add('active'));
+  refreshGeneratedChallengeCode();
+}
+
+function decodeSeasonMask(mask) {
+  const picked = CHALLENGE_SEASONS_BITS.filter(s => (mask & s.bit) !== 0);
+  const seasons = picked.map(s => s.full);
+  let label = 'All Seasons';
+  if (picked.length < CHALLENGE_SEASONS_BITS.length) {
+    label = picked.map(s => s.short).join(', ');
+  }
+  return { seasons, label };
+}
+
+function encodeChallengeCode(teamIdx, seasonMask, diffIdx, seed) {
+  const sIdx = Math.max(0, Math.min(30, seasonMask - 1));
+  const combo = (teamIdx * (CHALLENGE_SEASON_COMBOS * 3)) + (sIdx * 3) + diffIdx;
   const num = (seed % CHALLENGE_MAX_SEED) * CHALLENGE_COMBO_COUNT + combo;
   const code6 = String(num).padStart(6, '0');
   return { code6, formatted: `${code6.slice(0, 3)}-${code6.slice(3)}` };
@@ -5482,20 +5511,21 @@ function decodeChallengeCode(raw) {
   const combo = num % CHALLENGE_COMBO_COUNT;
   const seed = Math.floor(num / CHALLENGE_COMBO_COUNT);
   const diffIdx = combo % 3;
-  const seasonIdx = Math.floor(combo / 3) % 8;
-  const teamIdx = Math.floor(combo / 24);
-  if (!CHALLENGE_TEAM_PRESETS[teamIdx] || !CHALLENGE_SEASON_PRESETS[seasonIdx] || !CHALLENGE_DIFF_PRESETS[diffIdx]) {
+  const sIdx = Math.floor(combo / 3) % CHALLENGE_SEASON_COMBOS;
+  const teamIdx = Math.floor(combo / (CHALLENGE_SEASON_COMBOS * 3));
+  const seasonMask = sIdx + 1;
+  if (!CHALLENGE_TEAM_PRESETS[teamIdx] || !CHALLENGE_DIFF_PRESETS[diffIdx] || seasonMask < 1 || seasonMask > 31) {
     return null;
   }
   return {
     code6: digits,
     formatted: `${digits.slice(0, 3)}-${digits.slice(3)}`,
     teamIdx,
-    seasonIdx,
+    seasonMask,
     diffIdx,
     seed,
     team: CHALLENGE_TEAM_PRESETS[teamIdx],
-    season: CHALLENGE_SEASON_PRESETS[seasonIdx],
+    season: decodeSeasonMask(seasonMask),
     diff: CHALLENGE_DIFF_PRESETS[diffIdx]
   };
 }
@@ -5525,9 +5555,9 @@ function rerollChallengeCode() {
 
 function refreshGeneratedChallengeCode() {
   const tIdx = parseInt((document.getElementById('chTeamSelect') || {}).value || '0', 10);
-  const sIdx = parseInt((document.getElementById('chSeasonSelect') || {}).value || '0', 10);
+  const seasonMask = getSelectedChallengeSeasonMask();
   const dIdx = parseInt((document.getElementById('chDiffSelect') || {}).value || '2', 10);
-  const { formatted } = encodeChallengeCode(tIdx, sIdx, dIdx, currentChallengeSeed);
+  const { formatted } = encodeChallengeCode(tIdx, seasonMask, dIdx, currentChallengeSeed);
   const el = document.getElementById('generatedChallengeCode');
   if (el) el.textContent = formatted;
 }
