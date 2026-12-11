@@ -4397,7 +4397,6 @@ body.layout-desktop .interaction-arena:not(.revealed) .group-box:hover {
     display: none !important;
   }
 
-  /* Home screen fits cleanly on 1 screen with title centred between top bar and Modes */
   .home-screen {
     flex: 1;
     min-height: 0;
@@ -4405,7 +4404,7 @@ body.layout-desktop .interaction-arena:not(.revealed) .group-box:hover {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 0 0 10px !important;
+    padding: 4px 4px 8px !important;
   }
 
   .home-hero {
@@ -4414,55 +4413,133 @@ body.layout-desktop .interaction-arena:not(.revealed) .group-box:hover {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 5px !important;
+    gap: 8px !important;
   }
 
   .home-title {
+    font-size: 2.5rem !important;
+    font-weight: 300 !important;
+    line-height: 1.05 !important;
+    letter-spacing: -0.01em;
     margin: auto 0 !important;
+    padding: 4px 0;
   }
 
   .home-config-card {
-    flex: 1;
+    flex: 1.25;
     min-height: 0;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    gap: 5px !important;
+    gap: 10px !important;
   }
 
   .home-config-card > .home-config-row:first-child {
     margin: auto 0 !important;
   }
 
+  .home-config-row {
+    gap: 4px !important;
+  }
+
+  .home-config-title {
+    font-size: 0.66rem !important;
+    letter-spacing: 0.12em !important;
+    opacity: 0.72;
+  }
+
   #homeModesRow,
   #homeDailyGamesRow,
   #homeDifficultyRow,
   #homeDailyCategoryRow {
-    min-height: 54px;
+    min-height: 62px;
   }
 
   .home-config-options.two-by-two,
   .home-config-options.two-col {
     grid-template-columns: 1fr 1fr !important;
-    gap: 4px !important;
+    gap: 8px !important;
   }
 
   .home-config-options.three-col {
     grid-template-columns: repeat(3, 1fr) !important;
+    gap: 6px !important;
+  }
+
+  .home-group-tab {
+    padding: 10px 8px !important;
+    min-height: 58px !important;
     gap: 4px !important;
   }
 
-  .home-config-option .option-content {
-    padding: 4px 4px !important;
-    min-height: 42px !important;
+  .home-group-tab .option-name {
+    font-size: 1.02rem !important;
+    letter-spacing: 0.01em;
+  }
+
+  .home-group-tab .option-desc {
+    font-size: 0.66rem !important;
+    line-height: 1.25 !important;
+    opacity: 0.8;
+  }
+
+  #homeModesRow .option-content,
+  #homeDailyGamesRow .option-content,
+  #homeDifficultyRow .option-content,
+  #homeDailyCategoryRow .option-content {
+    height: 46px !important;
+    min-height: 46px !important;
+    padding: 6px 6px !important;
+  }
+
+  #homeModesRow .option-name,
+  #homeDailyGamesRow .option-name,
+  #homeDifficultyRow .option-name,
+  #homeDailyCategoryRow .option-name {
+    font-size: 0.88rem !important;
+    letter-spacing: 0.01em;
+  }
+
+  .home-actions {
+    margin: auto 0 !important;
+    gap: 8px !important;
+    padding: 4px 0;
+  }
+
+  .start-game-btn {
+    font-size: 1.28rem !important;
+    letter-spacing: 0.02em;
+    padding: 8px 20px !important;
+  }
+
+  .settings-secondary-btn {
+    font-size: 0.76rem !important;
+    letter-spacing: 0.1em;
+    opacity: 0.82;
+  }
+
+  .home-meta-strip {
+    margin-top: 2px !important;
+    padding-top: 10px !important;
+    gap: 10px !important;
+  }
+
+  .meta-label {
+    font-size: 0.62rem !important;
+    letter-spacing: 0.09em;
+  }
+
+  .meta-val {
+    font-size: 0.82rem !important;
   }
 
   .app-footer {
     flex-shrink: 0;
     margin-top: 0 !important;
-    padding: 2px 0 18px !important;
+    padding: 4px 0 18px !important;
     font-size: 0.56rem !important;
-    line-height: 1.15 !important;
+    line-height: 1.2 !important;
+    opacity: 0.72;
   }
 
   .corner-contact-note {
