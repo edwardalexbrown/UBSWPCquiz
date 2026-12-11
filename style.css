@@ -4224,20 +4224,6 @@ body.graphics-accessibility .corner-data-btn {
    LAYOUT: LAPTOP vs PHONE (Settings > Layout; body.layout-desktop / body.layout-mobile)
    ========================================================================== */
 
-/* Let long pages scroll on small screens (the condensed mobile rules above clip them otherwise). */
-@media (max-width: 600px) {
-  html, body {
-    height: auto !important;
-    max-height: none !important;
-    overflow-y: auto !important;
-  }
-  .wrapper {
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-}
-
 .home-config-options.two-by-two {
   grid-template-columns: 1fr 1fr;
 }
@@ -4251,23 +4237,52 @@ body.graphics-accessibility .corner-data-btn {
 }
 
 .arena-hint {
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 600;
   text-align: center;
   min-height: 1.2em;
 }
 
 .sorting-instruction-hint {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   opacity: 0.85;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   text-align: center;
 }
 
-/* Laptop: drag handles and drop targets */
-body.layout-desktop .order-box { cursor: grab; }
-body.layout-desktop .order-box.dragging { cursor: grabbing; opacity: 0.6; }
-.order-grip { opacity: 0.5; margin-right: 6px; font-size: 0.9rem; letter-spacing: -2px; }
+/* Drag handles, touch drag, and move arrows for Rank the Players */
+.order-box {
+  cursor: grab;
+  touch-action: none;
+}
+.order-box.dragging {
+  cursor: grabbing;
+  opacity: 0.65;
+  border-style: dashed !important;
+}
+.order-grip {
+  opacity: 0.55;
+  margin-right: 4px;
+  font-size: 0.9rem;
+  letter-spacing: -2px;
+  flex-shrink: 0;
+}
+.order-info {
+  min-width: 0;
+}
+.order-move-btns {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.interaction-arena.revealed .order-move-btns {
+  display: none;
+}
+.interaction-arena:not(.revealed) .order-stat-val {
+  display: none;
+}
 body.layout-desktop .player-chip { cursor: grab; }
 .sorting-bin.drag-over { outline: 2px dashed currentColor; outline-offset: -4px; }
 body.layout-desktop .interaction-arena:not(.revealed) .option-box:hover,
@@ -4275,48 +4290,389 @@ body.layout-desktop .interaction-arena:not(.revealed) .group-box:hover {
   border-color: currentColor !important;
 }
 
-/* Phone: one column, large tap targets, action button always reachable */
-body.layout-mobile .home-screen {
-  justify-content: flex-start;
-  padding: 12px 4px 32px;
-  min-height: 0;
+/* Phone: strict single-screen fit — zero scrolling and zero layout jumping (Settings modal still scrolls) */
+@media (max-width: 600px) {
+  html, body {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    overscroll-behavior: none;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .wrapper {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    display: flex;
+    flex-direction: column;
+    padding: 6px 10px 4px !important;
+    gap: 4px !important;
+  }
+
+  .masthead {
+    flex-shrink: 0;
+  }
+
+  /* Hide footer & corner notes during active gameplay so the full viewport belongs to the quiz */
+  body.in-gameplay .app-footer,
+  body.in-gameplay .corner-contact-note,
+  body.in-gameplay .corner-data-btn {
+    display: none !important;
+  }
+
+  /* Home screen fits cleanly on 1 screen with stable row heights (no vertical jump when switching modes) */
+  .home-screen {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2px 0 22px !important;
+  }
+
+  .home-hero {
+    gap: 8px !important;
+  }
+
+  .home-config-card {
+    gap: 8px !important;
+  }
+
+  #homeDifficultyRow,
+  #homeDailyCategoryRow,
+  #homeOtherModeRow {
+    min-height: 70px;
+  }
+
+  .home-config-options.two-by-two {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 5px !important;
+  }
+
+  .home-config-options.three-col {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 5px !important;
+  }
+
+  .home-config-option .option-content {
+    padding: 6px 5px !important;
+    min-height: 50px !important;
+  }
+
+  .app-footer {
+    flex-shrink: 0;
+    margin-top: 0 !important;
+    padding: 2px 0 18px !important;
+    font-size: 0.56rem !important;
+    line-height: 1.15 !important;
+  }
+
+  .corner-contact-note {
+    position: fixed !important;
+    left: 10px !important;
+    bottom: 4px !important;
+    margin: 0 !important;
+    font-size: 0.56rem !important;
+    max-width: 74vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left !important;
+  }
+
+  .corner-data-btn {
+    position: fixed !important;
+    right: 10px !important;
+    bottom: 4px !important;
+    margin: 0 !important;
+    font-size: 0.6rem !important;
+    padding: 1px 4px !important;
+  }
+
+  /* Gameplay container: pinned top HUD, flexible middle arena, fixed-height bottom action bar (zero jump) */
+  .gameplay-area,
+  #gameplayContainer {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .daily-timer-strip,
+  .milestone-track-section,
+  .status-strip,
+  .prompt-section {
+    flex-shrink: 0;
+  }
+
+  .prompt-section {
+    min-height: 44px;
+  }
+
+  .interaction-arena {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  /* Keep 2-column grids on mobile so options never overflow vertically */
+  .comparison-columns,
+  .quad-options-grid,
+  .group-comparison-columns {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6px !important;
+  }
+
+  .option-box,
+  .group-box {
+    min-height: 62px !important;
+    padding: 8px 8px !important;
+  }
+
+  .box-title {
+    font-size: 0.92rem !important;
+    line-height: 1.15 !important;
+  }
+
+  .box-meta {
+    font-size: 0.66rem !important;
+  }
+
+  .reveal-figure {
+    font-size: 0.88rem !important;
+  }
+
+  /* Fixed-height bottom bar so feedback appearing never shifts the question or options */
+  .action-control-bar {
+    flex-shrink: 0;
+    position: static !important;
+    height: 94px;
+    min-height: 94px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: 0 !important;
+    padding: 2px 0 4px !important;
+    background: transparent !important;
+  }
+
+  .feedback-inline {
+    padding: 2px 2px !important;
+    gap: 6px !important;
+    font-size: 0.7rem !important;
+    line-height: 1.15 !important;
+    max-height: 44px;
+    overflow: hidden;
+  }
+
+  .feedback-badge {
+    font-size: 0.68rem !important;
+    flex-shrink: 0;
+  }
+
+  .feedback-text {
+    font-size: 0.68rem !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .main-action-btn {
+    width: 100%;
+    min-height: 44px !important;
+    padding: 8px 12px !important;
+    font-size: 0.88rem !important;
+  }
+
+  /* Rank the Players (Ordering) compact cards with touch-friendly ▲ ▼ arrows */
+  .clean-order-stack {
+    gap: 6px !important;
+  }
+
+  .order-box {
+    padding: 7px 9px !important;
+    min-height: 46px;
+  }
+
+  .order-box-left {
+    gap: 8px !important;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .order-name {
+    font-size: 0.9rem !important;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .order-team {
+    font-size: 0.66rem !important;
+  }
+
+  .order-move-btn {
+    min-width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    font-size: 0.78rem !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Compact Mystery Player scoresheet so table + 4 choices always fit */
+  .missing-starter-table-card {
+    margin-bottom: 4px !important;
+    padding: 4px 6px !important;
+  }
+
+  .scoresheet-table-wrap {
+    max-height: 23dvh;
+    overflow-y: auto;
+  }
+
+  .scoresheet-table th,
+  .scoresheet-table td {
+    padding: 2px 6px !important;
+    font-size: 0.72rem !important;
+  }
+
+  /* Compact Squad Sorting rows on mobile (single horizontal row per player) */
+  .sort-rows {
+    gap: 5px !important;
+  }
+
+  .sort-row {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 5px 0 !important;
+  }
+
+  .sort-row-name {
+    font-size: 0.86rem !important;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1px !important;
+  }
+
+  .sort-row-btns {
+    flex-shrink: 0;
+    gap: 4px !important;
+  }
+
+  .sort-choice {
+    min-height: 34px !important;
+    padding: 4px 8px !important;
+    font-size: 0.72rem !important;
+  }
+
+  /* 30s Blitz fits single screen */
+  .blitz-screen {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .blitz-play-area {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .blitz-cards {
+    gap: 8px;
+  }
+
+  .blitz-card-btn {
+    padding: 14px 10px;
+    min-height: 92px;
+  }
+
+  /* Game Over Summary fits single screen */
+  .summary-panel {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 4px !important;
+  }
+
+  .summary-content {
+    gap: 8px !important;
+  }
+
+  /* Guess the Player fits single screen (internal scroll only inside guess rows if many) */
+  .guess-screen {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .guess-wrap {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    gap: 6px !important;
+    padding: 2px 0 4px !important;
+  }
+
+  .guess-title {
+    font-size: 1.2rem !important;
+  }
+
+  .guess-sub,
+  .guess-help {
+    font-size: 0.72rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .guess-board {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
 }
-body.layout-mobile .home-config-options.three-col {
-  grid-template-columns: 1fr;
-}
-body.layout-mobile .home-config-option .option-content {
-  padding: 10px 12px;
-}
-body.layout-mobile .comparison-columns,
-body.layout-mobile .quad-options-grid,
-body.layout-mobile .group-comparison-columns {
-  grid-template-columns: 1fr !important;
-}
-body.layout-mobile .option-box {
-  min-height: 58px;
-  padding: 12px 14px;
-}
-body.layout-mobile .box-title {
-  font-size: 1.1rem;
-}
-body.layout-mobile .prompt-title {
-  font-size: 1.3rem;
-  line-height: 1.25;
-}
-body.layout-mobile .action-control-bar {
-  position: sticky;
-  bottom: 0;
-  background: var(--white);
-  padding: 8px 0 10px;
-  z-index: 5;
+
+/* Explicit Phone Layout mode (when user selects "Phone" in Settings > Layout on a wider screen) */
+body.layout-mobile .order-move-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 body.layout-mobile .main-action-btn {
   width: 100%;
-  min-height: 52px;
-}
-body.layout-mobile .order-move-btn {
-  font-size: 1rem;
-  padding: 10px 14px;
+  min-height: 46px;
 }
 
 /* Phone ordering: tap players in rank order */
@@ -4559,14 +4915,6 @@ body.layout-mobile .guess-tile:first-child {
   min-height: 40px;
 }
 
-/* Phone: page scrolls, so the corner note and Data button sit at the bottom instead of floating over content */
-body.layout-mobile .corner-contact-note,
-body.layout-mobile .corner-data-btn {
-  position: static !important;
-  display: block;
-  margin: 8px auto 0;
-  text-align: center;
-}
 body.layout-mobile .main-action-btn {
   justify-content: center;
   align-items: center;

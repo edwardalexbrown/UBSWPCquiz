@@ -593,6 +593,7 @@ function updateSettingsVisibility() {
   if (sBtn) {
     sBtn.style.display = (isHome || isSummary) ? 'inline-flex' : 'none';
   }
+  document.body.classList.toggle('in-gameplay', !isHome);
 }
 
 function startGame() {
@@ -1033,12 +1034,12 @@ function applyLayoutClass() {
   gameState.isMobileLayout = mobile;
   document.body.classList.toggle('layout-mobile', mobile);
   document.body.classList.toggle('layout-desktop', !mobile);
-  // Re-draw an unanswered ordering / sorting question so it uses the right controls.
+  // Re-draw an unanswered sorting question so it uses the right controls.
   const q = gameState.currentQuestion;
   const arena = document.getElementById('interactionArena');
-  if (changed && q && !gameState.isAnswered && arena && arena.childElementCount && (q.type === 'ordering' || q.type === 'squad_sorting')) {
+  if (changed && q && !gameState.isAnswered && arena && arena.childElementCount && q.type === 'squad_sorting') {
     arena.innerHTML = '';
-    if (q.type === 'ordering') renderOrdering(q, arena); else renderSquadSorting(q, arena);
+    renderSquadSorting(q, arena);
   }
 }
 
@@ -3546,11 +3547,10 @@ let selectedOrderBox = null;
 let orderTapState = [];
 
 function renderOrdering(q, container) {
-  if (gameState.isMobileLayout) { renderOrderingTap(q, container); return; }
   selectedOrderBox = null;
   const hint = document.createElement('div');
   hint.className = 'sorting-instruction-hint';
-  hint.textContent = 'Drag the cards (or use the arrows) so the highest is at the top.';
+  hint.textContent = 'Drag cards or use ▲ ▼ arrows — highest at top.';
   container.appendChild(hint);
 
   const stack = document.createElement('div');
@@ -3565,7 +3565,7 @@ function renderOrdering(q, container) {
       <div class="order-box-left">
         <span class="order-grip" aria-hidden="true">⋮⋮</span>
         <span class="order-index">${index + 1}</span>
-        <div>
+        <div class="order-info">
           <div class="order-name">${item.name}</div>
           <div class="order-team">${item.teams}</div>
         </div>
@@ -3579,13 +3579,55 @@ function renderOrdering(q, container) {
       </div>
     `;
     box.addEventListener('dragstart', e => {
+      if (gameState.isAnswered) { e.preventDefault(); return; }
       box.classList.add('dragging');
       if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', item.id); }
     });
     box.addEventListener('dragend', () => { box.classList.remove('dragging'); updateOrderIndices(); });
+
+    // Touch drag-and-drop for mobile (ignoring arrow button taps)
+    let touchStartY = 0;
+    let isTouchDragging = false;
+    box.addEventListener('touchstart', e => {
+      if (gameState.isAnswered) return;
+      if (e.target.closest('.order-move-btn')) return;
+      if (!e.touches || e.touches.length !== 1) return;
+      touchStartY = e.touches[0].clientY;
+      isTouchDragging = false;
+    }, { passive: true });
+
+    box.addEventListener('touchmove', e => {
+      if (gameState.isAnswered) return;
+      if (e.target.closest('.order-move-btn')) return;
+      if (!e.touches || e.touches.length !== 1) return;
+      const y = e.touches[0].clientY;
+      if (!isTouchDragging && Math.abs(y - touchStartY) > 6) {
+        isTouchDragging = true;
+        box.classList.add('dragging');
+      }
+      if (isTouchDragging) {
+        e.preventDefault();
+        const after = getDragAfter(stack, y);
+        if (after == null) stack.appendChild(box);
+        else if (after !== box) stack.insertBefore(box, after);
+        updateOrderIndices();
+      }
+    }, { passive: false });
+
+    const endTouchDrag = () => {
+      if (isTouchDragging) {
+        box.classList.remove('dragging');
+        updateOrderIndices();
+        isTouchDragging = false;
+      }
+    };
+    box.addEventListener('touchend', endTouchDrag);
+    box.addEventListener('touchcancel', endTouchDrag);
+
     stack.appendChild(box);
   });
   stack.addEventListener('dragover', e => {
+    if (gameState.isAnswered) return;
     e.preventDefault();
     const dragging = stack.querySelector('.dragging');
     if (!dragging) return;
@@ -3683,7 +3725,13 @@ function submitOrder() {
     const list = document.getElementById('tapRankList');
     q.correctOrderIds.forEach(id => list.appendChild(list.querySelector(`[data-id="${id}"]`)));
   } else {
-    current = [...document.querySelectorAll('.order-box')].map(b => b.dataset.id);
+    const boxes = [...document.querySelectorAll('.order-box')];
+    current = boxes.map(b => b.dataset.id);
+    boxes.forEach((b, idx) => {
+      b.draggable = false;
+      const right = q.correctOrderIds[idx] === b.dataset.id;
+      b.classList.add(right ? 'winner-box' : 'loser-box');
+    });
   }
   processAnswer(current.join('|') === q.correctOrderIds.join('|'));
 }
