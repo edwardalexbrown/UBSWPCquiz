@@ -756,16 +756,15 @@ body.dark-mode.flash-incorrect {
 }
 
 .masthead-inner {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
   align-items: center;
-  justify-items: center;
+  justify-content: space-between;
   width: 100%;
-  padding: 2px 12px 8px;
+  padding: 2px 0 8px;
 }
 
 .masthead-menu-btn {
-  display: inline-flex;
+  display: none;
   align-items: center;
   justify-content: center;
   height: 36px;
@@ -2844,13 +2843,25 @@ body.dark-mode .breakdown-qscore.incorrect {
   }
 
   .masthead-inner {
-    padding: 2px 16px 4px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     align-items: center;
+    justify-items: center;
+    padding: 2px 16px 4px;
+  }
+
+  .masthead-left {
+    display: none;
   }
 
   .masthead-menu-btn {
+    display: inline-flex;
     height: 32px;
     font-size: 0.98rem;
+  }
+
+  .masthead-right {
+    display: contents;
   }
 
   .masthead-sub {
