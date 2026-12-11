@@ -4413,12 +4413,25 @@ body.layout-desktop .interaction-arena:not(.revealed) .group-box:hover {
     min-height: 0;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
+    gap: 5px !important;
+  }
+
+  .home-title {
+    margin: auto 0 !important;
+  }
+
+  .home-config-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
     justify-content: flex-end;
     gap: 5px !important;
   }
 
-  .home-config-card {
-    gap: 5px !important;
+  .home-config-card > .home-config-row:first-child {
+    margin: auto 0 !important;
   }
 
   #homeModesRow,
