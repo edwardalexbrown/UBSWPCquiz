@@ -372,6 +372,14 @@
         <div class="modal-body">
           <div class="selection-error-banner" id="settingsSelectionError" style="display: none;"></div>
 
+          <!-- QUICK TOOLS: PLAYER LOOKUP & LEADERBOARDS -->
+          <div class="modal-section settings-tools-section">
+            <div class="settings-tools-row">
+              <button type="button" class="outline-btn settings-tool-btn" id="openPlayerLookupBtn" onclick="openPlayerLookup()">Player Lookup</button>
+              <button type="button" class="outline-btn settings-tool-btn" id="openLeaderboardBtn" onclick="openLeaderboard()">Leaderboards</button>
+            </div>
+          </div>
+
           <!-- GRAPHICS THEME (CLASSIC VS MODERN) -->
           <div class="modal-section">
             <div class="section-head">
@@ -730,6 +738,85 @@
 
         <div class="modal-footer">
           <button class="outline-btn full-btn" onclick="toggleMissingDataModal()">Close Data View</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLAYER LOOKUP MODAL -->
+    <div class="settings-modal-overlay" id="playerLookupModal" style="display: none;" onclick="closeStatsModalOnOverlay(event, 'playerLookupModal')">
+      <div class="settings-modal stats-modal" role="dialog" aria-modal="true" aria-label="Player Lookup">
+        <div class="modal-header">
+          <h2>Player Lookup</h2>
+          <button class="modal-close-btn" onclick="closePlayerLookup()" aria-label="Close">✕</button>
+        </div>
+
+        <div class="modal-body stats-modal-body">
+          <div class="stats-controls-row lookup-controls-row">
+            <input type="search" id="playerLookupInput" class="stats-search-input" placeholder="Search player name..." autocomplete="off" oninput="renderPlayerLookupResults()">
+            <select id="playerLookupSeason" class="stats-select" aria-label="Season" onchange="onPlayerLookupSeasonChange()">
+              <option value="all">All-Time</option>
+              <option value="2026/27">2026/27</option>
+              <option value="2025/26">2025/26</option>
+              <option value="2024/25">2024/25</option>
+              <option value="2023/24">2023/24</option>
+              <option value="2022/23">2022/23</option>
+              <option value="2021/22">2021/22</option>
+            </select>
+          </div>
+
+          <div id="playerLookupProfile" class="lookup-profile" style="display: none;"></div>
+          <div id="playerLookupList" class="stats-list"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="outline-btn full-btn" onclick="closePlayerLookup()">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEADERBOARDS MODAL -->
+    <div class="settings-modal-overlay" id="leaderboardModal" style="display: none;" onclick="closeStatsModalOnOverlay(event, 'leaderboardModal')">
+      <div class="settings-modal stats-modal" role="dialog" aria-modal="true" aria-label="Leaderboards">
+        <div class="modal-header">
+          <h2>Leaderboards</h2>
+          <button class="modal-close-btn" onclick="closeLeaderboard()" aria-label="Close">✕</button>
+        </div>
+
+        <div class="modal-body stats-modal-body">
+          <div class="stats-controls-row lb-controls-row">
+            <select id="lbStatSelect" class="stats-select" aria-label="Stat" onchange="renderLeaderboard()">
+              <option value="goals">Goals</option>
+              <option value="apps">Games Played</option>
+              <option value="gpg">Goals / Game</option>
+              <option value="winPct">Win %</option>
+              <option value="wins">Wins</option>
+            </select>
+            <select id="lbTeamSelect" class="stats-select" aria-label="Team" onchange="renderLeaderboard()">
+              <option value="all">Overall (All)</option>
+              <option value="open">Men's / Open</option>
+              <option value="female">Women's</option>
+              <option value="Open 1">Open 1s</option>
+              <option value="Open 2">Open 2s</option>
+              <option value="Female 1">Women's 1s</option>
+              <option value="Female 2">Women's 2s</option>
+            </select>
+            <select id="lbSeasonSelect" class="stats-select" aria-label="Season" onchange="renderLeaderboard()">
+              <option value="all">All-Time</option>
+              <option value="2026/27">2026/27</option>
+              <option value="2025/26">2025/26</option>
+              <option value="2024/25">2024/25</option>
+              <option value="2023/24">2023/24</option>
+              <option value="2022/23">2022/23</option>
+              <option value="2021/22">2021/22</option>
+            </select>
+          </div>
+
+          <div id="lbMetaNote" class="stats-meta-note"></div>
+          <div id="leaderboardList" class="stats-list"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="outline-btn full-btn" onclick="closeLeaderboard()">Close</button>
         </div>
       </div>
     </div>

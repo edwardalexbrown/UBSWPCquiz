@@ -4697,3 +4697,457 @@ function copyDailyResults() {
     alert("Results ready to copy:\n\n" + text);
   }
 }
+
+// ==========================================================================
+// PLAYER LOOKUP & LEADERBOARDS (MOBILE-OPTIMISED)
+// ==========================================================================
+
+const STATS_MIN_RATE_APPS = 7;
+let currentLookupPlayerName = null;
+
+function escHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatSquadShortList(squads) {
+  const order = ['Open 1', 'Open 2', 'Female 1', 'Female 2'];
+  const labels = { 'Open 1': 'Open 1s', 'Open 2': 'Open 2s', 'Female 1': "Women's 1s", 'Female 2': "Women's 2s" };
+  return [...new Set(squads)]
+    .sort((a, b) => order.indexOf(a) - order.indexOf(b))
+    .map(s => labels[s] || s)
+    .join(', ');
+}
+
+// Build player stats for any (seasonScope, teamScope) combination.
+// seasonScope: 'all' or '2025/26' etc.
+// teamScope: 'all' | 'open' | 'female' | 'Open 1' | 'Open 2' | 'Female 1' | 'Female 2'
+function computeDirectoryStats(seasonScope = 'all', teamScope = 'all') {
+  if (typeof SEASONS_DATA === 'undefined') return [];
+
+  const targetSeasonKeys = seasonScope === 'all'
+    ? Object.keys(SEASONS_DATA)
+    : [seasonScope.replace('/', '-')].filter(k => SEASONS_DATA[k]);
+
+  const isSingleSquad = ['Open 1', 'Open 2', 'Female 1', 'Female 2'].includes(teamScope);
+
+  // Build exact per-squad W-D-L from MATCH_STATS.matches when filtering to a single squad
+  const squadWdlMap = new Map();
+  if (isSingleSquad && typeof MATCH_STATS !== 'undefined' && Array.isArray(MATCH_STATS.matches)) {
+    const shortSeasonSet = new Set(targetSeasonKeys.map(k => k.slice(2))); // '2025-26' -> '25-26'
+    MATCH_STATS.matches.forEach(m => {
+      if (!shortSeasonSet.has(m.season)) return;
+      if (m.squad !== teamScope) return;
+      if (!Array.isArray(m.roster)) return;
+      m.roster.forEach(rp => {
+        if (!rp || !rp.name) return;
+        const key = rp.name.toLowerCase();
+        let rec = squadWdlMap.get(key);
+        if (!rec) {
+          rec = { wins: 0, draws: 0, losses: 0 };
+          squadWdlMap.set(key, rec);
+        }
+        if (m.result === 'W') rec.wins += 1;
+        else if (m.result === 'D') rec.draws += 1;
+        else if (m.result === 'L') rec.losses += 1;
+      });
+    });
+  }
+
+  const map = new Map();
+  targetSeasonKeys.forEach(sKey => {
+    const seasonObj = SEASONS_DATA[sKey];
+    if (!seasonObj || !Array.isArray(seasonObj.players)) return;
+
+    seasonObj.players.forEach(p => {
+      const gender = (p.gender === 'Female' || p.gender === 'Women') ? 'Female' : 'Open';
+      if (teamScope === 'open' && gender !== 'Open') return;
+      if (teamScope === 'female' && gender !== 'Female') return;
+
+      let apps = 0;
+      let goals = 0;
+      let goalApps = 0;
+      let wins = 0;
+      let draws = 0;
+      let losses = 0;
+      let matchedSquads = [];
+
+      if (isSingleSquad) {
+        apps = (p.squadAppearances && p.squadAppearances[teamScope]) ? p.squadAppearances[teamScope] : 0;
+        if (apps <= 0) return;
+        goals = (p.squadGoals && p.squadGoals[teamScope]) ? p.squadGoals[teamScope] : 0;
+        goalApps = (p.squadGoalApps && p.squadGoalApps[teamScope]) ? p.squadGoalApps[teamScope] : 0;
+        matchedSquads = [teamScope];
+      } else {
+        apps = p.appearances || 0;
+        if (apps <= 0) return;
+        goals = p.goals || 0;
+        goalApps = p.goalApps !== undefined ? p.goalApps : (seasonObj.goalsRecorded ? apps : 0);
+        wins = p.wins || 0;
+        draws = p.draws || 0;
+        losses = p.losses || 0;
+        if (p.squadAppearances) {
+          ['Open 1', 'Open 2', 'Female 1', 'Female 2'].forEach(sq => {
+            if (p.squadAppearances[sq] > 0) matchedSquads.push(sq);
+          });
+        }
+      }
+
+      const normKey = p.name.toLowerCase();
+      let entry = map.get(normKey);
+      if (!entry) {
+        entry = {
+          name: p.name,
+          gender,
+          squads: new Set(matchedSquads),
+          apps: 0,
+          goals: 0,
+          goalApps: 0,
+          wins: 0,
+          draws: 0,
+          losses: 0
+        };
+        map.set(normKey, entry);
+      } else {
+        matchedSquads.forEach(sq => entry.squads.add(sq));
+      }
+
+      entry.apps += apps;
+      entry.goals += goals;
+      entry.goalApps += goalApps;
+      if (!isSingleSquad) {
+        entry.wins += wins;
+        entry.draws += draws;
+        entry.losses += losses;
+      }
+    });
+  });
+
+  return Array.from(map.values()).map(p => {
+    if (isSingleSquad) {
+      const wdl = squadWdlMap.get(p.name.toLowerCase()) || { wins: 0, draws: 0, losses: 0 };
+      p.wins = wdl.wins;
+      p.draws = wdl.draws;
+      p.losses = wdl.losses;
+    }
+    const gpg = p.goalApps > 0 ? (p.goals / p.goalApps) : 0;
+    const winPct = p.apps > 0 ? ((p.wins / p.apps) * 100) : 0;
+    return {
+      name: p.name,
+      gender: p.gender,
+      squads: Array.from(p.squads),
+      apps: p.apps,
+      goals: p.goals,
+      goalApps: p.goalApps,
+      wins: p.wins,
+      draws: p.draws,
+      losses: p.losses,
+      gpg,
+      winPct
+    };
+  });
+}
+
+// Compute standard competition rank (1, 2, 2, 4) within a list for a numeric getter
+function computeRankInfo(list, targetName, getter) {
+  const sorted = [...list].sort((a, b) => getter(b) - getter(a));
+  const targetVal = getter(sorted.find(p => p.name.toLowerCase() === targetName.toLowerCase()));
+  if (targetVal === undefined) return null;
+  let higherCount = 0;
+  let tiedCount = 0;
+  for (const p of sorted) {
+    const v = getter(p);
+    if (v > targetVal + 1e-9) higherCount++;
+    else if (Math.abs(v - targetVal) <= 1e-9) tiedCount++;
+  }
+  return { rank: higherCount + 1, tied: tiedCount > 1, total: sorted.length };
+}
+
+function closeStatsModalOnOverlay(e, modalId) {
+  if (e.target && e.target.id === modalId) {
+    if (modalId === 'playerLookupModal') closePlayerLookup();
+    if (modalId === 'leaderboardModal') closeLeaderboard();
+  }
+}
+
+function openPlayerLookup(preselectName = null, seasonOverride = null) {
+  const settings = document.getElementById('settingsModal');
+  if (settings) settings.style.display = 'none';
+  const lb = document.getElementById('leaderboardModal');
+  if (lb) lb.style.display = 'none';
+
+  const modal = document.getElementById('playerLookupModal');
+  if (!modal) return;
+
+  const seasonEl = document.getElementById('playerLookupSeason');
+  if (seasonEl && seasonOverride) seasonEl.value = seasonOverride;
+
+  const input = document.getElementById('playerLookupInput');
+  if (input) input.value = '';
+
+  modal.style.display = 'flex';
+
+  if (preselectName) {
+    showPlayerLookupProfile(preselectName);
+  } else {
+    currentLookupPlayerName = null;
+    const profileEl = document.getElementById('playerLookupProfile');
+    if (profileEl) profileEl.style.display = 'none';
+    renderPlayerLookupResults();
+    if (input) setTimeout(() => input.focus(), 50);
+  }
+}
+
+function closePlayerLookup() {
+  const modal = document.getElementById('playerLookupModal');
+  if (modal) modal.style.display = 'none';
+  currentLookupPlayerName = null;
+}
+
+function onPlayerLookupSeasonChange() {
+  if (currentLookupPlayerName) {
+    showPlayerLookupProfile(currentLookupPlayerName);
+  } else {
+    renderPlayerLookupResults();
+  }
+}
+
+function renderPlayerLookupResults() {
+  const listEl = document.getElementById('playerLookupList');
+  const profileEl = document.getElementById('playerLookupProfile');
+  const input = document.getElementById('playerLookupInput');
+  const seasonEl = document.getElementById('playerLookupSeason');
+  if (!listEl) return;
+
+  const query = (input ? input.value : '').trim().toLowerCase();
+  const seasonScope = seasonEl ? seasonEl.value : 'all';
+
+  if (query.length > 0) {
+    currentLookupPlayerName = null;
+    if (profileEl) profileEl.style.display = 'none';
+  }
+
+  const allPlayers = computeDirectoryStats(seasonScope, 'all')
+    .sort((a, b) => b.apps - a.apps || b.goals - a.goals || a.name.localeCompare(b.name));
+
+  const matches = query
+    ? allPlayers.filter(p => p.name.toLowerCase().includes(query))
+    : allPlayers.slice(0, 12);
+
+  listEl.style.display = 'flex';
+
+  if (matches.length === 0) {
+    listEl.innerHTML = `<div class="stats-empty">No players found${seasonScope !== 'all' ? ` in ${escHtml(seasonScope)}` : ''}.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = matches.slice(0, 30).map(p => `
+    <button type="button" class="stats-list-row" onclick="showPlayerLookupProfile('${escHtml(p.name).replace(/'/g, "\\'")}')">
+      <div class="stats-row-left">
+        <div class="stats-name-wrap">
+          <span class="stats-name">${escHtml(p.name)}</span>
+          <span class="stats-sub">${escHtml(formatSquadShortList(p.squads))}</span>
+        </div>
+      </div>
+      <div class="stats-val">${p.apps} apps</div>
+    </button>
+  `).join('');
+}
+
+function showPlayerLookupProfile(playerName) {
+  const profileEl = document.getElementById('playerLookupProfile');
+  const listEl = document.getElementById('playerLookupList');
+  const seasonEl = document.getElementById('playerLookupSeason');
+  if (!profileEl) return;
+
+  currentLookupPlayerName = playerName;
+  const seasonScope = seasonEl ? seasonEl.value : 'all';
+  const allPlayers = computeDirectoryStats(seasonScope, 'all');
+  const player = allPlayers.find(p => p.name.toLowerCase() === playerName.toLowerCase());
+
+  if (listEl) listEl.style.display = 'none';
+  profileEl.style.display = 'flex';
+
+  if (!player) {
+    profileEl.innerHTML = `
+      <div class="lookup-profile-head">
+        <div>
+          <div class="lookup-player-name">${escHtml(playerName)}</div>
+          <div class="lookup-player-meta">No appearances in ${escHtml(seasonScope)}</div>
+        </div>
+        <button type="button" class="lookup-back-btn" onclick="clearPlayerLookupProfile()">← Search</button>
+      </div>
+      <div class="stats-empty">Switch season to All-Time to view career stats.</div>
+    `;
+    return;
+  }
+
+  const genderLabel = player.gender === 'Female' ? "Women's" : 'Open';
+  const sameGender = allPlayers.filter(p => p.gender === player.gender);
+
+  const appsRank = computeRankInfo(sameGender, player.name, p => p.apps);
+  const goalsPool = sameGender.filter(p => p.goalApps > 0);
+  const goalsRank = player.goalApps > 0 ? computeRankInfo(goalsPool, player.name, p => p.goals) : null;
+
+  const gpgEligible = sameGender.filter(p => p.goalApps >= STATS_MIN_RATE_APPS);
+  const gpgRank = player.goalApps >= STATS_MIN_RATE_APPS ? computeRankInfo(gpgEligible, player.name, p => p.gpg) : null;
+
+  const winEligible = sameGender.filter(p => p.apps >= STATS_MIN_RATE_APPS);
+  const winRank = player.apps >= STATS_MIN_RATE_APPS ? computeRankInfo(winEligible, player.name, p => p.winPct) : null;
+
+  const fmtRank = (r) => r ? `#${r.rank}${r.tied ? '=' : ''} ${genderLabel}` : `Min. ${STATS_MIN_RATE_APPS} apps`;
+  const goalsDisplay = player.goalApps > 0 ? `${player.goals}` : '—';
+  const goalsRankDisplay = player.goalApps > 0 ? fmtRank(goalsRank) : 'No scorer data';
+  const gpgDisplay = player.goalApps > 0 ? player.gpg.toFixed(2) : '—';
+  const gpgRankDisplay = player.goalApps > 0 ? fmtRank(gpgRank) : 'No scorer data';
+  const winPctDisplay = `${Math.round(player.winPct)}%`;
+  const wdlDisplay = `${player.wins}W–${player.draws}D–${player.losses}L`;
+  const scopeLabel = seasonScope === 'all' ? 'All-Time' : seasonScope;
+
+  profileEl.innerHTML = `
+    <div class="lookup-profile-head">
+      <div>
+        <div class="lookup-player-name">${escHtml(player.name)}</div>
+        <div class="lookup-player-meta">${escHtml(formatSquadShortList(player.squads))} · ${escHtml(scopeLabel)}</div>
+      </div>
+      <button type="button" class="lookup-back-btn" onclick="clearPlayerLookupProfile()">← Search</button>
+    </div>
+
+    <div class="lookup-stat-grid">
+      <div class="lookup-stat-card">
+        <span class="lookup-stat-label">Goals</span>
+        <span class="lookup-stat-value">${goalsDisplay}</span>
+        <span class="lookup-stat-rank">${goalsRankDisplay}</span>
+      </div>
+      <div class="lookup-stat-card">
+        <span class="lookup-stat-label">Games Played</span>
+        <span class="lookup-stat-value">${player.apps}</span>
+        <span class="lookup-stat-rank">${fmtRank(appsRank)}</span>
+      </div>
+      <div class="lookup-stat-card">
+        <span class="lookup-stat-label">Goals / Game</span>
+        <span class="lookup-stat-value">${gpgDisplay}</span>
+        <span class="lookup-stat-rank">${gpgRankDisplay}</span>
+      </div>
+      <div class="lookup-stat-card">
+        <span class="lookup-stat-label">Win %</span>
+        <span class="lookup-stat-value">${winPctDisplay}</span>
+        <span class="lookup-stat-sub">${wdlDisplay}</span>
+        <span class="lookup-stat-rank">${fmtRank(winRank)}</span>
+      </div>
+    </div>
+
+    <div class="lookup-rank-note">Rankings are ${genderLabel} overall. Goals/Game &amp; Win % require ${STATS_MIN_RATE_APPS}+ games.</div>
+  `;
+}
+
+function clearPlayerLookupProfile() {
+  currentLookupPlayerName = null;
+  const profileEl = document.getElementById('playerLookupProfile');
+  if (profileEl) profileEl.style.display = 'none';
+  renderPlayerLookupResults();
+  const input = document.getElementById('playerLookupInput');
+  if (input) input.focus();
+}
+
+function openLeaderboard() {
+  const settings = document.getElementById('settingsModal');
+  if (settings) settings.style.display = 'none';
+  const lookup = document.getElementById('playerLookupModal');
+  if (lookup) lookup.style.display = 'none';
+
+  const modal = document.getElementById('leaderboardModal');
+  if (!modal) return;
+  modal.style.display = 'flex';
+  renderLeaderboard();
+}
+
+function closeLeaderboard() {
+  const modal = document.getElementById('leaderboardModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function renderLeaderboard() {
+  const listEl = document.getElementById('leaderboardList');
+  const noteEl = document.getElementById('lbMetaNote');
+  const statEl = document.getElementById('lbStatSelect');
+  const teamEl = document.getElementById('lbTeamSelect');
+  const seasonEl = document.getElementById('lbSeasonSelect');
+  if (!listEl) return;
+
+  const stat = statEl ? statEl.value : 'goals';
+  const teamScope = teamEl ? teamEl.value : 'all';
+  const seasonScope = seasonEl ? seasonEl.value : 'all';
+
+  let players = computeDirectoryStats(seasonScope, teamScope);
+
+  let getter, tiebreak, formatter, subFormatter, note = 'Tap any player for full stats.';
+  if (stat === 'goals') {
+    players = players.filter(p => p.goalApps > 0 && p.goals > 0);
+    getter = p => p.goals;
+    tiebreak = p => p.gpg;
+    formatter = p => `${p.goals}`;
+    subFormatter = p => `${p.goalApps} games · ${p.gpg.toFixed(2)}/g`;
+  } else if (stat === 'apps') {
+    players = players.filter(p => p.apps > 0);
+    getter = p => p.apps;
+    tiebreak = p => p.wins;
+    formatter = p => `${p.apps}`;
+    subFormatter = p => `${p.wins}W–${p.draws}D–${p.losses}L`;
+  } else if (stat === 'gpg') {
+    players = players.filter(p => p.goalApps >= STATS_MIN_RATE_APPS && p.goals > 0);
+    getter = p => p.gpg;
+    tiebreak = p => p.goals;
+    formatter = p => p.gpg.toFixed(2);
+    subFormatter = p => `${p.goals} goals in ${p.goalApps} games`;
+    note = `Minimum ${STATS_MIN_RATE_APPS} games with recorded scorers. Tap any player for full stats.`;
+  } else if (stat === 'winPct') {
+    players = players.filter(p => p.apps >= STATS_MIN_RATE_APPS);
+    getter = p => p.winPct;
+    tiebreak = p => p.apps;
+    formatter = p => `${Math.round(p.winPct)}%`;
+    subFormatter = p => `${p.wins}W–${p.draws}D–${p.losses}L (${p.apps} games)`;
+    note = `Minimum ${STATS_MIN_RATE_APPS} games played. Tap any player for full stats.`;
+  } else if (stat === 'wins') {
+    players = players.filter(p => p.wins > 0);
+    getter = p => p.wins;
+    tiebreak = p => p.winPct;
+    formatter = p => `${p.wins}`;
+    subFormatter = p => `${Math.round(p.winPct)}% · ${p.apps} games`;
+  }
+
+  if (noteEl) noteEl.textContent = note;
+
+  players.sort((a, b) => (getter(b) - getter(a)) || (tiebreak(b) - tiebreak(a)) || a.name.localeCompare(b.name));
+  const top10 = players.slice(0, 10);
+
+  if (top10.length === 0) {
+    listEl.innerHTML = `<div class="stats-empty">No qualifying players for this filter${(stat === 'gpg' || stat === 'winPct') ? ` (min. ${STATS_MIN_RATE_APPS} games)` : ''}.</div>`;
+    return;
+  }
+
+  let prevVal = null;
+  let currentRank = 0;
+  listEl.innerHTML = top10.map((p, idx) => {
+    const val = getter(p);
+    if (prevVal === null || Math.abs(val - prevVal) > 1e-9) {
+      currentRank = idx + 1;
+      prevVal = val;
+    }
+    return `
+      <button type="button" class="stats-list-row" onclick="openPlayerLookup('${escHtml(p.name).replace(/'/g, "\\'")}', '${escHtml(seasonScope)}')">
+        <div class="stats-row-left">
+          <span class="stats-rank">#${currentRank}</span>
+          <div class="stats-name-wrap">
+            <span class="stats-name">${escHtml(p.name)}</span>
+            <span class="stats-sub">${escHtml(subFormatter(p))}</span>
+          </div>
+        </div>
+        <div class="stats-val">${formatter(p)}</div>
+      </button>
+    `;
+  }).join('');
+}
