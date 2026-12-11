@@ -4869,6 +4869,114 @@ body.graphics-accessibility .stats-select option {
   text-align: center;
 }
 
+.lookup-profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.lookup-compare-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  font-size: 0.78rem;
+}
+
+.compare-head-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.compare-player-col {
+  min-width: 0;
+}
+
+.compare-player-col.right {
+  text-align: right;
+}
+
+.compare-player-name {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compare-player-sub {
+  font-size: 0.68rem;
+  opacity: 0.72;
+  margin-top: 2px;
+}
+
+.compare-vs-tag {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+}
+
+.compare-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.compare-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 4px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.compare-val {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.compare-val.right {
+  text-align: right;
+}
+
+.compare-val.winner {
+  font-weight: 700;
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.compare-metric {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.72;
+  text-align: center;
+}
+
+.compare-together-box {
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1.5px solid color-mix(in srgb, currentColor 30%, transparent);
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+.compare-together-box strong {
+  font-weight: 700;
+}
+
 /* Mobile-specific uncluttered polish */
 @media (max-width: 600px) {
   .stats-modal {

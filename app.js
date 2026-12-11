@@ -4704,6 +4704,9 @@ function copyDailyResults() {
 
 const STATS_MIN_RATE_APPS = 5;
 let currentLookupPlayerName = null;
+let comparePlayerA = null;
+let comparePlayerB = null;
+let pickingCompareTarget = false;
 
 function escHtml(str) {
   return String(str || '')
@@ -4892,9 +4895,15 @@ function openPlayerLookup(preselectName = null, seasonOverride = null) {
   modal.style.display = 'flex';
 
   if (preselectName) {
+    comparePlayerA = null;
+    comparePlayerB = null;
+    pickingCompareTarget = false;
     showPlayerLookupProfile(preselectName);
   } else {
     currentLookupPlayerName = null;
+    comparePlayerA = null;
+    comparePlayerB = null;
+    pickingCompareTarget = false;
     const profileEl = document.getElementById('playerLookupProfile');
     if (profileEl) profileEl.style.display = 'none';
     renderPlayerLookupResults();
@@ -4906,14 +4915,162 @@ function closePlayerLookup() {
   const modal = document.getElementById('playerLookupModal');
   if (modal) modal.style.display = 'none';
   currentLookupPlayerName = null;
+  comparePlayerA = null;
+  comparePlayerB = null;
+  pickingCompareTarget = false;
 }
 
 function onPlayerLookupSeasonChange() {
-  if (currentLookupPlayerName) {
+  if (comparePlayerA && comparePlayerB) {
+    showPlayerComparison(comparePlayerA, comparePlayerB);
+  } else if (currentLookupPlayerName && !pickingCompareTarget) {
     showPlayerLookupProfile(currentLookupPlayerName);
   } else {
     renderPlayerLookupResults();
   }
+}
+
+function startCompareWithPlayer(playerName) {
+  comparePlayerA = playerName;
+  comparePlayerB = null;
+  pickingCompareTarget = true;
+  const input = document.getElementById('playerLookupInput');
+  if (input) {
+    input.value = '';
+    input.placeholder = `Compare ${playerName} with...`;
+    input.focus();
+  }
+  const profileEl = document.getElementById('playerLookupProfile');
+  if (profileEl) {
+    profileEl.style.display = 'flex';
+    profileEl.innerHTML = `
+      <div class="lookup-compare-banner">
+        <span>Comparing with <strong>${escHtml(playerName)}</strong></span>
+        <button type="button" class="lookup-back-btn" onclick="cancelCompareMode()">Cancel</button>
+      </div>
+    `;
+  }
+  renderPlayerLookupResults();
+}
+
+function cancelCompareMode() {
+  const backTo = comparePlayerA;
+  pickingCompareTarget = false;
+  comparePlayerB = null;
+  const input = document.getElementById('playerLookupInput');
+  if (input) input.placeholder = 'Search player name...';
+  if (backTo) {
+    comparePlayerA = null;
+    showPlayerLookupProfile(backTo);
+  } else {
+    clearPlayerLookupProfile();
+  }
+}
+
+function computeTogetherRecord(nameA, nameB, seasonScope = 'all') {
+  let played = 0, wins = 0, draws = 0, losses = 0;
+  if (typeof MATCH_STATS === 'undefined' || !Array.isArray(MATCH_STATS.matches)) {
+    return { played, wins, draws, losses };
+  }
+  const shortTarget = seasonScope === 'all' ? null : seasonScope.slice(2).replace('/', '-');
+  const aLow = nameA.toLowerCase();
+  const bLow = nameB.toLowerCase();
+  MATCH_STATS.matches.forEach(m => {
+    if (shortTarget && m.season !== shortTarget) return;
+    if (!Array.isArray(m.roster)) return;
+    let hasA = false, hasB = false;
+    for (const rp of m.roster) {
+      if (!rp || !rp.name) continue;
+      const n = rp.name.toLowerCase();
+      if (n === aLow) hasA = true;
+      if (n === bLow) hasB = true;
+      if (hasA && hasB) break;
+    }
+    if (hasA && hasB) {
+      played += 1;
+      if (m.result === 'W') wins += 1;
+      else if (m.result === 'D') draws += 1;
+      else if (m.result === 'L') losses += 1;
+    }
+  });
+  return { played, wins, draws, losses };
+}
+
+function showPlayerComparison(nameA, nameB) {
+  const profileEl = document.getElementById('playerLookupProfile');
+  const listEl = document.getElementById('playerLookupList');
+  const seasonEl = document.getElementById('playerLookupSeason');
+  const input = document.getElementById('playerLookupInput');
+  if (!profileEl) return;
+
+  comparePlayerA = nameA;
+  comparePlayerB = nameB;
+  pickingCompareTarget = false;
+  if (input) {
+    input.value = '';
+    input.placeholder = 'Search player name...';
+  }
+  if (listEl) listEl.style.display = 'none';
+  profileEl.style.display = 'flex';
+
+  const seasonScope = seasonEl ? seasonEl.value : 'all';
+  const scopeLabel = seasonScope === 'all' ? 'All-Time' : seasonScope;
+  const allPlayers = computeDirectoryStats(seasonScope, 'all');
+  const pA = allPlayers.find(p => p.name.toLowerCase() === nameA.toLowerCase()) || {
+    name: nameA, squads: [], apps: 0, goals: 0, goalApps: 0, wins: 0, draws: 0, losses: 0, gpg: 0, winPct: 0
+  };
+  const pB = allPlayers.find(p => p.name.toLowerCase() === nameB.toLowerCase()) || {
+    name: nameB, squads: [], apps: 0, goals: 0, goalApps: 0, wins: 0, draws: 0, losses: 0, gpg: 0, winPct: 0
+  };
+
+  const together = computeTogetherRecord(nameA, nameB, seasonScope);
+  const togetherText = together.played > 0
+    ? `Played together: <strong>${together.played} game${together.played === 1 ? '' : 's'}</strong> · <strong>${together.wins} win${together.wins === 1 ? '' : 's'}</strong> (${Math.round((together.wins / together.played) * 100)}%)`
+    : `Never played in the same BUCS match${seasonScope !== 'all' ? ` in ${escHtml(seasonScope)}` : ''}`;
+
+  const row = (label, dispA, dispB, numA, numB, validA = true, validB = true) => {
+    const winA = validA && (!validB || numA > numB + 1e-9);
+    const winB = validB && (!validA || numB > numA + 1e-9);
+    return `
+      <div class="compare-row">
+        <div class="compare-val ${winA ? 'winner' : ''}">${dispA}</div>
+        <div class="compare-metric">${label}</div>
+        <div class="compare-val right ${winB ? 'winner' : ''}">${dispB}</div>
+      </div>
+    `;
+  };
+
+  profileEl.innerHTML = `
+    <div class="lookup-profile-head">
+      <div class="lookup-player-meta">Comparison · ${escHtml(scopeLabel)}</div>
+      <div class="lookup-profile-actions">
+        <button type="button" class="lookup-back-btn" onclick="startCompareWithPlayer('${escHtml(nameA).replace(/'/g, "\\'")}')">Swap 2nd</button>
+        <button type="button" class="lookup-back-btn" onclick="cancelCompareMode()">← Back</button>
+      </div>
+    </div>
+
+    <div class="compare-head-grid">
+      <div class="compare-player-col">
+        <div class="compare-player-name">${escHtml(pA.name)}</div>
+        <div class="compare-player-sub">${escHtml(formatSquadShortList(pA.squads) || '—')}</div>
+      </div>
+      <div class="compare-vs-tag">vs</div>
+      <div class="compare-player-col right">
+        <div class="compare-player-name">${escHtml(pB.name)}</div>
+        <div class="compare-player-sub">${escHtml(formatSquadShortList(pB.squads) || '—')}</div>
+      </div>
+    </div>
+
+    <div class="compare-rows">
+      ${row('Goals', pA.goalApps > 0 ? pA.goals : '—', pB.goalApps > 0 ? pB.goals : '—', pA.goals, pB.goals, pA.goalApps > 0, pB.goalApps > 0)}
+      ${row('Games', pA.apps, pB.apps, pA.apps, pB.apps, pA.apps > 0, pB.apps > 0)}
+      ${row('Goals / Game', pA.goalApps > 0 ? pA.gpg.toFixed(2) : '—', pB.goalApps > 0 ? pB.gpg.toFixed(2) : '—', pA.gpg, pB.gpg, pA.goalApps > 0, pB.goalApps > 0)}
+      ${row('Win %', pA.apps > 0 ? `${Math.round(pA.winPct)}%` : '—', pB.apps > 0 ? `${Math.round(pB.winPct)}%` : '—', pA.winPct, pB.winPct, pA.apps > 0, pB.apps > 0)}
+      ${row('Record', `${pA.wins}W–${pA.draws}D–${pA.losses}L`, `${pB.wins}W–${pB.draws}D–${pB.losses}L`, pA.wins, pB.wins, pA.apps > 0, pB.apps > 0)}
+    </div>
+
+    <div class="compare-together-box">${togetherText}</div>
+  `;
 }
 
 function renderPlayerLookupResults() {
@@ -4926,13 +5083,19 @@ function renderPlayerLookupResults() {
   const query = (input ? input.value : '').trim().toLowerCase();
   const seasonScope = seasonEl ? seasonEl.value : 'all';
 
-  if (query.length > 0) {
+  if (query.length > 0 && !pickingCompareTarget) {
     currentLookupPlayerName = null;
+    comparePlayerA = null;
+    comparePlayerB = null;
     if (profileEl) profileEl.style.display = 'none';
   }
 
-  const allPlayers = computeDirectoryStats(seasonScope, 'all')
+  let allPlayers = computeDirectoryStats(seasonScope, 'all')
     .sort((a, b) => b.apps - a.apps || b.goals - a.goals || a.name.localeCompare(b.name));
+
+  if (pickingCompareTarget && comparePlayerA) {
+    allPlayers = allPlayers.filter(p => p.name.toLowerCase() !== comparePlayerA.toLowerCase());
+  }
 
   const matches = query
     ? allPlayers.filter(p => p.name.toLowerCase().includes(query))
@@ -4945,17 +5108,23 @@ function renderPlayerLookupResults() {
     return;
   }
 
-  listEl.innerHTML = matches.slice(0, 30).map(p => `
-    <button type="button" class="stats-list-row" onclick="showPlayerLookupProfile('${escHtml(p.name).replace(/'/g, "\\'")}')">
-      <div class="stats-row-left">
-        <div class="stats-name-wrap">
-          <span class="stats-name">${escHtml(p.name)}</span>
-          <span class="stats-sub">${escHtml(formatSquadShortList(p.squads))}</span>
+  listEl.innerHTML = matches.slice(0, 30).map(p => {
+    const safeName = escHtml(p.name).replace(/'/g, "\\'");
+    const clickAction = (pickingCompareTarget && comparePlayerA)
+      ? `showPlayerComparison('${escHtml(comparePlayerA).replace(/'/g, "\\'")}', '${safeName}')`
+      : `showPlayerLookupProfile('${safeName}')`;
+    return `
+      <button type="button" class="stats-list-row" onclick="${clickAction}">
+        <div class="stats-row-left">
+          <div class="stats-name-wrap">
+            <span class="stats-name">${escHtml(p.name)}</span>
+            <span class="stats-sub">${escHtml(formatSquadShortList(p.squads))}</span>
+          </div>
         </div>
-      </div>
-      <div class="stats-val">${p.apps} apps</div>
-    </button>
-  `).join('');
+        <div class="stats-val">${p.apps} apps</div>
+      </button>
+    `;
+  }).join('');
 }
 
 function showPlayerLookupProfile(playerName) {
@@ -5014,7 +5183,10 @@ function showPlayerLookupProfile(playerName) {
         <div class="lookup-player-name">${escHtml(player.name)}</div>
         <div class="lookup-player-meta">${escHtml(formatSquadShortList(player.squads))} · ${escHtml(scopeLabel)}</div>
       </div>
-      <button type="button" class="lookup-back-btn" onclick="clearPlayerLookupProfile()">← Search</button>
+      <div class="lookup-profile-actions">
+        <button type="button" class="lookup-back-btn" onclick="startCompareWithPlayer('${escHtml(player.name).replace(/'/g, "\\'")}')">Compare</button>
+        <button type="button" class="lookup-back-btn" onclick="clearPlayerLookupProfile()">← Search</button>
+      </div>
     </div>
 
     <div class="lookup-stat-grid">
