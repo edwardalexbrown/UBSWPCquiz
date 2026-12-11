@@ -1427,8 +1427,8 @@ function generateSquadSeasonTopScorerQuestion(rng, isDaily = false, category = '
         signature: sig,
         type: 'quad_choice',
         category: 'Highest Season Goal Tally',
-        prompt: `Which of these four players scored the most goals for the ${squadInfo.short} in ${shortSeason}?`,
-        context: `${squadInfo.full} • Official BUCS statistics for the ${seasonName} campaign`,
+        prompt: `Who scored the most for ${squadInfo.short} in ${shortSeason}?`,
+        context: '',
         options: options,
         correctIndex: correctIdx,
         explanation: `${toTitleCase(winner.name)} recorded the highest tally among these four players with ${winner.goals} goal${winner.goals === 1 ? '' : 's'} (${winner.appearances} appearance${winner.appearances === 1 ? '' : 's'}) for the ${squadInfo.short} during ${seasonName}.`
@@ -1554,7 +1554,7 @@ function generateSquadSeasonHighestGpgQuestion(rng, isDaily = false, category = 
         type: 'quad_choice',
         category: 'Goals Per Game',
         prompt: `Who averaged the highest goals per game for the ${squadInfo.short} in ${shortSeason}?`,
-        context: `${squadInfo.full} • Minimum 2 appearances • Official BUCS ${seasonName} campaign`,
+        context: `Min. 2 appearances`,
         options: options,
         correctIndex: correctIdx,
         explanation: `${toTitleCase(topLeader.name)} recorded the highest scoring rate for the ${squadInfo.short} in ${seasonName} with ${topLeader.displayGpg} goals/game (${topLeader.goals} goals across ${topLeader.appearances} appearances).`
@@ -1639,7 +1639,7 @@ function generateFixtureHighScorerQuestion(rng, isDaily = false) {
         type: 'quad_choice',
         category: 'Highest Scoring Match',
         prompt: `In which of these ${seasonFromShort(top.season)} matches did the ${SQUAD_LABEL[top.squad]} score the most goals?`,
-        context: `${SQUAD_LABEL[top.squad]} · BUCS ${seasonFromShort(top.season)}`,
+        context: '',
         options: options,
         correctIndex: four.indexOf(top),
         explanation: `The ${SQUAD_LABEL[top.squad]} scored ${top.bristolScore} ${top.isHome ? 'at home to' : 'away at'} ${oppShort(top.opponent)} on ${top.formattedDate} (${top.score}).`
@@ -1722,7 +1722,7 @@ function generateCenturyMilestoneRaceQuestion(players, rng, isDaily = false, cat
         type: 'head_to_head',
         category: 'Milestone Race',
         prompt: `Who reached ${target} career BUCS goals in fewer match appearances?`,
-        context: `Counting BUCS games from 2023/24, when scorers started being recorded`,
+        context: `BUCS games since 2023/24`,
         options: [
           {
             title: toTitleCase(p1.player),
@@ -2153,7 +2153,7 @@ function generateTeamGoalDifferentialQuestion(rng) {
       type: 'team_goal_differential',
       category: 'Better Result',
       prompt: `Which was the better result for the ${SQUAD_LABEL[m0.squad]} in ${seasonFromShort(m0.season)}?`,
-      context: `Judged on goal difference · BUCS ${seasonFromShort(m0.season)}`,
+      context: `By goal difference`,
       options: pair.map(m => ({ title: `${m.isHome ? 'vs' : 'at'} ${oppShort(m.opponent)} (${m.formattedDate})`, subtitle: '', val: gd(m), displayVal: fmt(m) })),
       correctIndex: w,
       explanation: `${pair[w].isHome ? 'vs' : 'at'} ${oppShort(pair[w].opponent)}: ${fmt(pair[w])}. ${pair[1 - w].isHome ? 'vs' : 'at'} ${oppShort(pair[1 - w].opponent)}: ${fmt(pair[1 - w])}.`
@@ -2634,7 +2634,7 @@ function generateScoreBuilderQuestion(rng, isDaily = false, category = 'mixed') 
     signature: m.id,
     type: 'score_builder',
     category: 'Scoreline Builder',
-    prompt: `Place the correct scores for both teams in this historic fixture`,
+    prompt: `What was the final score?`,
     context: `${squadShort(m.team)} ${m.venue === 'Away' ? 'at' : 'vs'} ${oppShort(m.opp)} · ${formatFixtureDate(m.date)}`,
     match: m,
     numberOptions: numberOptions,
@@ -2821,7 +2821,7 @@ function generateMissingStarterQuestion(rng, isDaily = false, category = 'mixed'
       signature: sig,
       type: 'missing_starter',
       category: 'Mystery Player',
-      prompt: `Which player scored ${targetGoals} goal${targetGoals === 1 ? '' : 's'} in this fixture to complete the scoresheet?`,
+      prompt: `Who is the mystery scorer (${targetGoals} goal${targetGoals === 1 ? '' : 's'})?`,
       context: `${squadShort(m.bristolTeam)} ${m.isHome ? 'vs' : 'at'} ${oppShort(m.opponent)} · ${dateStr} · Bristol ${m.result === 'W' ? 'won' : (m.result === 'D' ? 'drew' : 'lost')} ${scoreStr}`,
       matchContext: `${m.bristolTeam || "Bristol"} vs ${m.opponent} (${scoreStr})`,
       tableRows: tableRows,
@@ -2931,8 +2931,8 @@ function generateDualCitizenQuestion(players, rng, isDaily = false, category = '
         signature: sig,
         type: 'head_to_head',
         category: 'Dual Citizen',
-        prompt: `For which squad has ${d.player.name} made more official BUCS appearances?`,
-        context: `${d.player.name} has represented both Bristol squads • Career appearances breakdown`,
+        prompt: `Has ${d.player.name} played more for the 1s or 2s?`,
+        context: `Career BUCS appearances`,
         options: options,
         correctIndex: winner,
         explanation: `${d.player.name} recorded ${d.apps1} caps for the 1st Team and ${d.apps2} caps for the 2nd Team.`
@@ -2969,8 +2969,8 @@ function generateDualCitizenQuestion(players, rng, isDaily = false, category = '
         signature: sig,
         type: 'quad_choice',
         category: 'Dual Citizen',
-        prompt: `Which of these players has represented BOTH Bristol's 1st Team and 2nd Team in official BUCS matches?`,
-        context: `${targetGender === 'Female' ? "Women's" : "Open"} Squads • Multi-squad eligibility`,
+        prompt: `Who has played for both the 1s and 2s?`,
+        context: `Played for both 1s & 2s`,
         options: options,
         correctIndex: correctIdx,
         explanation: `${target.player.name} played for both squads: ${target.apps1} appearance${target.apps1 === 1 ? '' : 's'} for the 1st Team and ${target.apps2} for the 2nd Team.`
@@ -3041,20 +3041,20 @@ function generateOverUnderSeasonGoalsQuestion(players, rng, isDaily = false, cat
       signature: sig,
       type: 'head_to_head',
       category: 'Over / Under: Season Goals',
-      prompt: `Did ${toTitleCase(p.name)} score Over or Under ${line} BUCS goals in the ${item.season} season?`,
+      prompt: `${toTitleCase(p.name)} in ${item.season.slice(2)}: over or under ${line} goals?`,
       context: `${item.teams.map(squadShort).join(', ')} · ${item.appearances} BUCS games in ${item.season}`,
       options: [
         {
           title: `OVER ${line}`,
           subtitle: `More than ${line} goals in ${item.season}`,
           val: 'OVER',
-          displayVal: `${actualGoals} goals (OVER)`
+          displayVal: isOver ? `${actualGoals} goal${actualGoals === 1 ? '' : 's'}` : ''
         },
         {
           title: `UNDER ${line}`,
           subtitle: `Fewer than ${line} goals in ${item.season}`,
           val: 'UNDER',
-          displayVal: `${actualGoals} goals (UNDER)`
+          displayVal: !isOver ? `${actualGoals} goal${actualGoals === 1 ? '' : 's'}` : ''
         }
       ],
       correctIndex: correctIdx,
@@ -3135,19 +3135,19 @@ function generateOverUnderGameGoalsQuestion(rng, isDaily = false, category = 'mi
       type: 'head_to_head',
       category: 'Over / Under: Match Goals',
       prompt: `${p.name} ${m.isHome ? 'vs' : 'at'} ${oppShort(m.opponent)} on ${dateStr}: over or under ${line} goals?`,
-      context: `${squadShort(m.bristolTeam)} · ${seasonFromShort(m.season)} · Bristol ${m.result === 'W' ? 'won' : (m.result === 'D' ? 'drew' : 'lost')} ${m.score} ${m.isHome ? 'at home' : 'away'}`,
+      context: `Bristol ${m.result === 'W' ? 'won' : (m.result === 'D' ? 'drew' : 'lost')} ${m.score}`,
       options: [
         {
           title: `OVER ${line}`,
           subtitle: `More than ${line} goals in this fixture`,
           val: 'OVER',
-          displayVal: `${actualGoals} goals (OVER)`
+          displayVal: isOver ? `${actualGoals} goal${actualGoals === 1 ? '' : 's'}` : ''
         },
         {
           title: `UNDER ${line}`,
           subtitle: `Fewer than ${line} goals in this fixture`,
           val: 'UNDER',
-          displayVal: `${actualGoals} goals (UNDER)`
+          displayVal: !isOver ? `${actualGoals} goal${actualGoals === 1 ? '' : 's'}` : ''
         }
       ],
       correctIndex: correctIdx,
@@ -3520,7 +3520,6 @@ function renderComparison(q, container) {
       </div>
       <div class="box-stat-reveal">
         <div class="reveal-figure">${opt.displayVal}</div>
-        <div class="reveal-label">Official Metric</div>
       </div>
     `;
     grid.appendChild(box);
@@ -5845,10 +5844,10 @@ function showChallengeResults() {
   updateHomeUI();
 
   const titleEl = document.getElementById('summaryTitle') || document.querySelector('#summaryPanel .summary-kicker');
-  if (titleEl) titleEl.textContent = `Challenge #${dState.challengeCode} Complete!`;
+  if (titleEl) titleEl.textContent = `Man Up #${dState.challengeCode} Complete!`;
 
   const restartBtn = document.querySelector('#summaryPanel .summary-buttons button.outline-btn');
-  if (restartBtn) restartBtn.textContent = 'Replay This Challenge';
+  if (restartBtn) restartBtn.textContent = 'Replay Man Up';
 
   document.getElementById('finalStreakDisplay').textContent = `Score: ${totalScore} / ${maxPts} pts`;
   document.getElementById('finalPbDisplay').textContent = `${dState.challengeMeta} • ${correctCount}/${totalQ} correct • Time: ${timeFormatted}`;
