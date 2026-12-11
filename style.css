@@ -6592,15 +6592,6 @@ body.theme-maroon .home-config-option input[type="radio"]:checked + .option-cont
   opacity: 1;
 }
 
-/* True light display serif weight for UBSWPC Mastermind title (same size, finer strokes) */
-body:not(.graphics-accessibility) .home-title {
-  font-family: 'Newsreader', "Times New Roman", Times, Georgia, serif !important;
-  font-weight: 200 !important;
-  font-variation-settings: "opsz" 72, "wght" 240;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
 @media (max-width: 600px) {
   .home-config-option .option-name {
     padding: 0 0 4px 0;
