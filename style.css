@@ -7613,3 +7613,40 @@ body.theme-maroon .track-box.current {
   justify-content: center;
   text-align: center;
 }
+
+/* Home title & subtitle group */
+.home-title-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-top: 24px;
+}
+
+.home-title-group .home-title {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.home-subtitle {
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  opacity: 0.82;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .home-title-group {
+    margin: 36px 0 0 0 !important;
+    gap: 4px;
+  }
+
+  .home-subtitle {
+    font-size: 0.82rem !important;
+    letter-spacing: 0.07em;
+  }
+}
