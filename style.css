@@ -4467,9 +4467,9 @@ body.layout-desktop .interaction-arena:not(.revealed) .group-box:hover {
   }
 
   .home-group-tab {
-    padding: 10px 8px !important;
-    min-height: 58px !important;
-    gap: 4px !important;
+    padding: 8px 8px !important;
+    min-height: 46px !important;
+    justify-content: center;
   }
 
   .home-group-tab .option-name {
