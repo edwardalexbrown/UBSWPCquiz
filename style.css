@@ -879,7 +879,7 @@ body.dark-mode.flash-incorrect {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 48px 16px 64px 16px;
+  padding: 16px 16px 48px 16px;
   text-align: center;
 }
 
@@ -889,16 +889,17 @@ body.dark-mode.flash-incorrect {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
 }
 
 .home-title {
   font-family: var(--font-serif);
-  font-size: 2.25rem;
+  font-size: 2.85rem;
   font-weight: 400;
   letter-spacing: -0.02em;
   color: var(--black);
-  line-height: 1.2;
+  line-height: 1.15;
+  margin: 24px 0 24px 0;
 }
 
 .home-subtitle {
@@ -3169,11 +3170,15 @@ body.dark-mode .breakdown-qscore.incorrect {
     width: 100%;
     max-width: 100%;
     margin: 0 auto;
+    flex: 1;
+    min-height: 0;
+    justify-content: flex-end;
   }
 
   .home-title {
-    font-size: 1.35rem;
-    margin: 0;
+    font-size: 1.95rem;
+    margin: auto 0 !important;
+    padding: 8px 0;
     line-height: 1.15;
   }
 
@@ -4347,18 +4352,23 @@ body.layout-desktop .interaction-arena:not(.revealed) .group-box:hover {
     display: none !important;
   }
 
-  /* Home screen fits cleanly on 1 screen with stable row heights (no vertical jump when switching modes) */
+  /* Home screen fits cleanly on 1 screen with title centred between top bar and Modes */
   .home-screen {
     flex: 1;
     min-height: 0;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    padding: 2px 0 22px !important;
+    justify-content: space-between;
+    padding: 0 0 10px !important;
   }
 
   .home-hero {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
     gap: 5px !important;
   }
 
