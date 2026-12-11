@@ -202,7 +202,7 @@ function setColorTheme(theme, save = true) {
 }
 
 function setGraphicsStyle(style, save = true) {
-  const validStyle = (style === 'modern') ? 'modern' : ((style === 'accessibility' || style === 'accesibility') ? 'accessibility' : 'classic');
+  const validStyle = (style === 'accessibility' || style === 'accesibility') ? 'accessibility' : 'classic';
   gameState.graphicsStyle = validStyle;
 
   document.body.classList.remove('graphics-modern', 'graphics-classic', 'graphics-accessibility');
