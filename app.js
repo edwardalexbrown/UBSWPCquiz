@@ -3442,10 +3442,13 @@ function loadQuestion() {
     const streakEl = document.getElementById('hudStreak');
     if (streakEl) streakEl.textContent = gameState.currentStreak;
   }
+  const promptSection = document.querySelector('#gameplayContainer .prompt-section');
+  if (promptSection) promptSection.style.display = '';
   document.getElementById('questionPrompt').textContent = q.prompt;
   document.getElementById('questionDetail').textContent = q.context;
 
   const arena = document.getElementById('interactionArena');
+  arena.style.display = '';
   arena.innerHTML = '';
   arena.classList.remove('revealed');
 
@@ -4562,12 +4565,21 @@ function showSummary() {
   const arena = document.getElementById('interactionArena');
   const summary = document.getElementById('summaryPanel');
   const breakdownEl = document.getElementById('summaryBreakdown');
+  const promptSection = document.querySelector('#gameplayContainer .prompt-section');
+  const milestoneSection = document.getElementById('milestoneTrackSection');
+  const dailyStrip = document.getElementById('dailyTimerStrip');
 
   if (actionControlBar) actionControlBar.style.display = 'none';
-  if (arena) arena.innerHTML = '';
+  if (promptSection) promptSection.style.display = 'none';
+  if (milestoneSection) milestoneSection.style.display = 'none';
+  if (dailyStrip) dailyStrip.style.display = 'none';
+  if (arena) {
+    arena.innerHTML = '';
+    arena.style.display = 'none';
+  }
   if (breakdownEl) breakdownEl.style.display = 'none';
 
-  summary.style.display = 'block';
+  summary.style.display = 'flex';
 
   const titleEl = document.getElementById('summaryTitle') || document.querySelector('#summaryPanel .summary-kicker');
   if (titleEl) titleEl.textContent = 'Series Concluded';
