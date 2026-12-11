@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>UBSWPC Mastermind</title>
-  <link rel="stylesheet" href="style.css?v=20261211ah">
+  <link rel="stylesheet" href="style.css?v=20261211ai">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -184,19 +184,19 @@
 
   <div class="wrapper">
 
-    <!-- MASTHEAD: DESKTOP BRAND+ICONS / MOBILE EQUALLY SPACED MENU, SETTINGS, THEME -->
+    <!-- MASTHEAD -->
     <header class="masthead">
       <div class="masthead-inner">
-        <div class="masthead-left" onclick="returnToHome()" style="cursor: pointer;" title="Return to Home">
+        <div class="masthead-left" onclick="returnToHome()" style="cursor: pointer;" title="Return to Menu">
           <svg class="bristol-crest" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" aria-label="University of Bristol Crest">
             <use href="#bristolCrestSymbol"/>
           </svg>
           <div class="masthead-title">
-            <h1>University of Bristol</h1>
+            <h1 class="masthead-brand-desktop">University of Bristol</h1>
+            <h1 class="masthead-brand-mobile">Menu</h1>
             <p class="masthead-sub">Swimming & Water Polo Club</p>
           </div>
         </div>
-        <button type="button" class="masthead-menu-btn" onclick="returnToHome()" aria-label="Menu" title="Return to Menu">Menu</button>
         <div class="masthead-right">
           <button class="settings-toggle-btn" id="settingsToggleBtn" onclick="toggleSettingsModal()" aria-label="Settings" title="Settings">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

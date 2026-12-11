@@ -763,24 +763,8 @@ body.dark-mode.flash-incorrect {
   padding: 2px 0 8px;
 }
 
-.masthead-menu-btn {
+.masthead-brand-mobile {
   display: none;
-  align-items: center;
-  justify-content: center;
-  height: 36px;
-  padding: 0 10px;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: var(--black);
-  font-size: 1.05rem;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: opacity 0.15s ease;
-}
-
-.masthead-menu-btn:hover {
-  opacity: 0.65;
 }
 
 .masthead-left {
@@ -2843,25 +2827,18 @@ body.dark-mode .breakdown-qscore.incorrect {
   }
 
   .masthead-inner {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
     align-items: center;
-    justify-items: center;
-    padding: 2px 16px 4px;
+    justify-content: space-between;
+    padding-bottom: 2px;
   }
 
-  .masthead-left {
+  .masthead-brand-desktop {
     display: none;
   }
 
-  .masthead-menu-btn {
-    display: inline-flex;
-    height: 32px;
-    font-size: 0.98rem;
-  }
-
-  .masthead-right {
-    display: contents;
+  .masthead-brand-mobile {
+    display: block;
   }
 
   .masthead-sub {
