@@ -6812,3 +6812,96 @@ body.theme-maroon .score-number-chip.selected {
     font-size: 0.72rem !important;
   }
 }
+
+
+/* ==========================================================================
+   DUOS / GROUPS STACKED CLEANLY & ZERO EXTRA LINES ON NEXT QUESTION / ACTIONS
+   ========================================================================== */
+
+/* Stack Duos / Group Combined one below another with adequate spacing, no boxes or underlines */
+.group-comparison-columns {
+  grid-template-columns: 1fr !important;
+  gap: 20px !important;
+}
+
+.interaction-arena:not(.revealed) .group-box,
+body.theme-maroon .interaction-arena:not(.revealed) .group-box,
+body.dark-mode .interaction-arena:not(.revealed) .group-box {
+  border: 1.5px solid transparent !important;
+  background: transparent !important;
+  min-height: auto !important;
+  padding: 14px 16px !important;
+  text-align: center;
+  align-items: center;
+}
+
+.group-box-label {
+  border: none !important;
+  text-decoration: none !important;
+  margin-bottom: 8px !important;
+}
+
+.group-members-list {
+  width: 100%;
+  max-width: 340px;
+  gap: 6px !important;
+  margin-bottom: 6px !important;
+  align-items: center;
+}
+
+.group-player-row {
+  border-bottom: none !important;
+  padding-bottom: 2px !important;
+  justify-content: center !important;
+  gap: 10px;
+  font-size: 1.05rem !important;
+}
+
+.group-total-row {
+  border-top: none !important;
+  padding-top: 4px !important;
+  margin-top: 2px !important;
+}
+
+.group-total-figure {
+  text-align: center !important;
+}
+
+@media (max-width: 600px) {
+  .group-comparison-columns {
+    grid-template-columns: 1fr !important;
+    gap: 22px !important;
+  }
+
+  .group-box {
+    min-height: auto !important;
+    padding: 12px 10px !important;
+  }
+
+  .group-player-row {
+    font-size: 1.02rem !important;
+  }
+}
+
+/* Remove ALL outlines, borders, and underlines from Next Question & main action buttons */
+.main-action-btn,
+.main-action-btn:hover,
+.main-action-btn:focus,
+.main-action-btn.next-mode,
+.main-action-btn.next-mode:hover,
+body.dark-mode .main-action-btn,
+body.dark-mode .main-action-btn.next-mode,
+body.theme-maroon .main-action-btn,
+body.theme-maroon .main-action-btn.next-mode {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  text-decoration: none !important;
+  font-size: 0.96rem !important;
+  letter-spacing: 0.06em;
+}
+
+.main-action-btn:hover:not(:disabled) {
+  opacity: 0.68;
+}
