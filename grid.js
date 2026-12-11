@@ -15,8 +15,8 @@ let geoGridState = {
   validMap: [],
   cells: [],
   usedPlayers: new Set(),
-  mistakesMade: 0,
-  maxMistakesAllowed: 1, // 1 incorrect guess allowed; 2nd wrong guess ends the grid
+  guessesLeft: 10,
+  maxGuesses: 10,
   done: false,
   won: false,
   activeCell: null,
@@ -77,7 +77,7 @@ function saveDailyGridProgress() {
     const payload = {
       cells: geoGridState.cells,
       usedPlayers: [...geoGridState.usedPlayers],
-      mistakesMade: geoGridState.mistakesMade,
+      guessesLeft: geoGridState.guessesLeft,
       done: geoGridState.done,
       won: geoGridState.won,
       feedback: geoGridState.feedback
@@ -94,8 +94,9 @@ function getTodayGridAttemptSummary(dailyCat) {
   const saved = loadDailyGridProgress(getGridTodayDateStr(), gender);
   if (!saved) return { played: false, done: false, label: '—' };
   const count = Array.isArray(saved.usedPlayers) ? saved.usedPlayers.length : 0;
+  const usedAny = typeof saved.guessesLeft === 'number' ? saved.guessesLeft < 10 : (saved.mistakesMade > 0);
   return {
-    played: count > 0 || saved.mistakesMade > 0 || saved.done,
+    played: count > 0 || usedAny || saved.done,
     done: !!saved.done,
     label: saved.done ? `${count}/9` : (count > 0 ? `${count}/9…` : '—')
   };
@@ -501,7 +502,7 @@ function startGridMode(genderOverride, practice = false) {
     [{ player: null, status: 'empty' }, { player: null, status: 'empty' }, { player: null, status: 'empty' }]
   ];
   let usedPlayers = new Set();
-  let mistakesMade = 0;
+  let guessesLeft = 10;
   let done = false;
   let won = false;
   let feedback = '';
@@ -511,7 +512,9 @@ function startGridMode(genderOverride, practice = false) {
     if (saved && Array.isArray(saved.cells) && saved.cells.length === 3) {
       cells = saved.cells;
       usedPlayers = new Set(saved.usedPlayers || []);
-      mistakesMade = saved.mistakesMade || 0;
+      guessesLeft = typeof saved.guessesLeft === 'number'
+        ? saved.guessesLeft
+        : Math.max(0, 10 - usedPlayers.size - (saved.mistakesMade || 0));
       done = !!saved.done;
       won = !!saved.won;
       feedback = saved.feedback || (done ? 'Tap any square to see all valid answers.' : '');
@@ -528,8 +531,8 @@ function startGridMode(genderOverride, practice = false) {
     validMap: generated.validMap,
     cells,
     usedPlayers,
-    mistakesMade,
-    maxMistakesAllowed: 1,
+    guessesLeft,
+    maxGuesses: 10,
     done,
     won,
     activeCell: null,
@@ -651,6 +654,8 @@ function submitGridPlayerGuess(playerName) {
 
   closeGridOverlays();
 
+  geoGridState.guessesLeft = Math.max(0, geoGridState.guessesLeft - 1);
+
   if (isCorrect) {
     geoGridState.cells[r][c] = { player: playerName, status: 'correct' };
     geoGridState.usedPlayers.add(playerName);
@@ -659,7 +664,11 @@ function submitGridPlayerGuess(playerName) {
     if (solvedCount === 9) {
       geoGridState.done = true;
       geoGridState.won = true;
-      geoGridState.feedback = 'Grid Complete! Tap any square to see all valid answers.';
+      geoGridState.feedback = 'Grid Complete! Tap any square for valid answers.';
+    } else if (geoGridState.guessesLeft === 0) {
+      geoGridState.done = true;
+      geoGridState.won = false;
+      geoGridState.feedback = `Out of guesses (${solvedCount}/9) — tap any square for answers.`;
     } else {
       geoGridState.feedback = `Correct — ${playerName} (${solvedCount}/9)`;
     }
@@ -668,13 +677,12 @@ function submitGridPlayerGuess(playerName) {
     return;
   }
 
-  geoGridState.mistakesMade += 1;
-  if (geoGridState.mistakesMade > geoGridState.maxMistakesAllowed) {
+  if (geoGridState.guessesLeft === 0) {
     geoGridState.done = true;
     geoGridState.won = false;
-    geoGridState.feedback = `Incorrect (${playerName}). Out of lives — tap any square for answers.`;
+    geoGridState.feedback = `Incorrect (${playerName}). Out of guesses — tap any square for answers.`;
   } else {
-    geoGridState.feedback = `Incorrect — ${playerName} doesn't fit. Last chance!`;
+    geoGridState.feedback = `Incorrect — ${playerName} doesn't fit.`;
   }
   saveDailyGridProgress();
   renderGridScreen();
@@ -728,12 +736,6 @@ function renderGridScreen() {
   if (!screen) return;
 
   const solvedCount = geoGridState.usedPlayers.size;
-  const livesTotal = geoGridState.maxMistakesAllowed + 1;
-  const livesLeft = Math.max(0, livesTotal - geoGridState.mistakesMade);
-
-  const dotsHtml = Array.from({ length: livesTotal }, (_, i) =>
-    `<span class="grid-mistake-dot ${i < livesLeft ? 'active' : 'used'}"></span>`
-  ).join('');
 
   const genderBtns = ['Open', 'Female', 'All'].map(g => `
     <button type="button" class="grid-scope-pill ${geoGridState.genderFilter === g ? 'active' : ''}" onclick="setGridGender('${g}')">
@@ -824,8 +826,7 @@ function renderGridScreen() {
     </div>
 
     <div class="grid-sub-bar">
-      <span class="grid-instruction">${geoGridState.done ? 'Tap any square to see all valid players.' : 'Tap a square to name a player fitting both row & column.'}</span>
-      <span class="grid-mistakes">Lives: ${dotsHtml}</span>
+      <span class="grid-mistakes">Guesses: ${geoGridState.guessesLeft}</span>
     </div>
 
     <div class="grid-play-area">
