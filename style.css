@@ -4236,6 +4236,7 @@ body.graphics-accessibility .corner-data-btn {
 
 #homeModesRow .option-content,
 #homeDailyGamesRow .option-content,
+#homeDifficultyRow .option-content,
 #homeDailyCategoryRow .option-content {
   text-align: center;
   align-items: center;
