@@ -3773,7 +3773,7 @@ function renderStatSheetGuess(q, container) {
       <div class="stat-cell"><span class="cell-val">${c.goals}</span><span class="cell-lbl">Goals</span></div>
       <div class="stat-cell"><span class="cell-val">${c.appearances}</span><span class="cell-lbl">Appearances</span></div>
       <div class="stat-cell"><span class="cell-val">${c.gpg}</span><span class="cell-lbl">Goals / game</span></div>
-      <div class="stat-cell"><span class="cell-val">${c.teams}</span><span class="cell-lbl">${c.seasons}</span></div>
+      <div class="stat-cell"><span class="cell-val">${c.teams}</span><span class="cell-lbl">Teams</span></div>
     </div>
   `;
   container.appendChild(card);
