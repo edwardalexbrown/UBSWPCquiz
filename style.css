@@ -7708,3 +7708,22 @@ body.dark-mode .sorting-instruction-hint {
     margin: 0 auto;
   }
 }
+
+/* Minimalist inset horizontal line separating the question from the answers */
+.prompt-section::after,
+.blitz-scope-sub::after {
+  content: '';
+  display: block;
+  width: 88%;
+  height: 1px;
+  background: color-mix(in srgb, currentColor 28%, transparent);
+  margin: 12px auto 0;
+}
+
+@media (max-width: 600px) {
+  .prompt-section::after,
+  .blitz-scope-sub::after {
+    width: 92%;
+    margin: 10px auto 0;
+  }
+}
