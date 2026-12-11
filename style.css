@@ -7727,3 +7727,25 @@ body.dark-mode .sorting-instruction-hint {
     margin: 10px auto 0;
   }
 }
+
+/* Settings popup: no outer outline & borderless Done button across all themes */
+#settingsModal .settings-modal,
+body.theme-maroon #settingsModal .settings-modal,
+body.dark-mode #settingsModal .settings-modal {
+  border: none !important;
+  outline: none !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38) !important;
+}
+
+#settingsModal .modal-footer button,
+#settingsModal .modal-footer button:hover,
+body.theme-maroon #settingsModal .modal-footer button,
+body.theme-maroon #settingsModal .modal-footer button:hover,
+body.dark-mode #settingsModal .modal-footer button,
+body.dark-mode #settingsModal .modal-footer button:hover {
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+}
