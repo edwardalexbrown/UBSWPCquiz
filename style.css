@@ -4406,7 +4406,15 @@ body.layout-desktop .interaction-arena:not(.revealed) .group-box:hover {
   }
 
   #homeModesRow,
-  #homeDailyGamesRow,
+  #homeDailyGamesRow {
+    margin: auto 0 !important;
+    min-height: 62px;
+  }
+
+  #homeDifficultyDivider {
+    display: none !important;
+  }
+
   #homeDifficultyRow,
   #homeDailyCategoryRow {
     min-height: 62px;
