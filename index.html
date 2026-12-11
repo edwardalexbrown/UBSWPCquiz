@@ -347,7 +347,7 @@
                 <input type="radio" name="otherSubMode" value="blitz" checked onchange="setOtherSubMode(this.value)">
                 <div class="option-content">
                   <div class="option-name">30s Blitz</div>
-                  <div class="option-desc">Higher/Lower • +2s / -5s</div>
+                  <div class="option-desc">Pick who has more • +2s / -5s</div>
                 </div>
               </label>
               <label class="home-config-option">
@@ -919,11 +919,11 @@
       </div>
     </div>
 
-    <!-- 30-SECOND HIGHER / LOWER BLITZ SCREEN -->
+    <!-- 30-SECOND BLITZ SCREEN -->
     <section id="blitzScreen" class="blitz-screen" style="display: none;">
       <div class="blitz-hud">
         <div class="blitz-hud-left">
-          <span class="blitz-tag">30s Higher / Lower</span>
+          <span class="blitz-tag">30s Blitz</span>
           <span class="blitz-score" id="blitzScoreDisplay">Score: 0</span>
         </div>
         <div class="blitz-hud-right">
@@ -937,26 +937,21 @@
       </div>
 
       <div id="blitzPlayArea" class="blitz-play-area">
-        <div class="blitz-stat-banner" id="blitzStatBanner">Career Goals</div>
-        <div class="blitz-scope-sub" id="blitzScopeSub">Open · All-Time</div>
+        <div class="blitz-stat-banner" id="blitzStatBanner">Who has more Career Goals?</div>
+        <div class="blitz-scope-sub" id="blitzScopeSub">Open · All-Time · Tap a player</div>
 
         <div class="blitz-cards">
-          <div class="blitz-card blitz-card-anchor">
+          <button type="button" class="blitz-card blitz-card-btn" id="blitzCardA" onclick="answerBlitz('A')">
             <div class="blitz-card-label" id="blitzNameA">Player A</div>
             <div class="blitz-card-sub" id="blitzSubA">Open 1s</div>
-            <div class="blitz-card-val" id="blitzValA">45</div>
-          </div>
+            <div class="blitz-card-val" id="blitzValA"></div>
+          </button>
 
-          <div class="blitz-card blitz-card-target" id="blitzCardB">
+          <button type="button" class="blitz-card blitz-card-btn" id="blitzCardB" onclick="answerBlitz('B')">
             <div class="blitz-card-label" id="blitzNameB">Player B</div>
             <div class="blitz-card-sub" id="blitzSubB">Open 1s</div>
-            <div class="blitz-card-val" id="blitzValB">?</div>
-          </div>
-        </div>
-
-        <div class="blitz-btn-row">
-          <button type="button" class="outline-btn blitz-choice-btn" id="blitzHigherBtn" onclick="answerBlitz('higher')">Higher ▲</button>
-          <button type="button" class="outline-btn blitz-choice-btn" id="blitzLowerBtn" onclick="answerBlitz('lower')">Lower ▼</button>
+            <div class="blitz-card-val" id="blitzValB"></div>
+          </button>
         </div>
       </div>
 

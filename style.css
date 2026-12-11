@@ -5153,26 +5153,38 @@ body.graphics-accessibility .stats-select option {
 }
 
 .blitz-card {
-  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
-  padding: 16px 10px;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  background: transparent;
+  color: inherit;
+  padding: 20px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
   gap: 6px;
-  min-height: 132px;
-  transition: border-color 0.15s ease;
+  min-height: 152px;
+  cursor: pointer;
+  width: 100%;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+
+.blitz-card:hover {
+  border-color: currentColor;
+}
+
+.blitz-card:active {
+  transform: scale(0.98);
 }
 
 .blitz-card.flash-correct {
   border-color: #4ade80 !important;
-  border-width: 2px !important;
+  border-width: 2.5px !important;
 }
 
 .blitz-card.flash-wrong {
   border-color: #f87171 !important;
-  border-width: 2px !important;
+  border-width: 2.5px !important;
 }
 
 .blitz-card-label {

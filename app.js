@@ -5796,11 +5796,11 @@ const BLITZ_MAX_TIME = 30.0;
 const BLITZ_BONUS_SEC = 2.0;
 const BLITZ_PENALTY_SEC = 5.0;
 const BLITZ_STATS = [
-  { key: 'goals', label: 'Career Goals', eligible: p => p.goalApps > 0, val: p => p.goals, fmt: p => `${p.goals}` },
-  { key: 'apps', label: 'Games Played', eligible: p => p.apps > 0, val: p => p.apps, fmt: p => `${p.apps}` },
-  { key: 'wins', label: 'Career Wins', eligible: p => p.apps > 0, val: p => p.wins, fmt: p => `${p.wins}` },
-  { key: 'gpg', label: 'Goals / Game', eligible: p => p.goalApps >= STATS_MIN_RATE_APPS, val: p => parseFloat(p.gpg.toFixed(2)), fmt: p => p.gpg.toFixed(2) },
-  { key: 'winPct', label: 'Win %', eligible: p => p.apps >= STATS_MIN_RATE_APPS, val: p => Math.round(p.winPct), fmt: p => `${Math.round(p.winPct)}%` }
+  { key: 'goals', label: 'Who has more Career Goals?', eligible: p => p.goalApps > 0, val: p => p.goals, fmt: p => `${p.goals}` },
+  { key: 'apps', label: 'Who has more Games Played?', eligible: p => p.apps > 0, val: p => p.apps, fmt: p => `${p.apps}` },
+  { key: 'wins', label: 'Who has more Career Wins?', eligible: p => p.apps > 0, val: p => p.wins, fmt: p => `${p.wins}` },
+  { key: 'gpg', label: 'Who has a higher Goals / Game?', eligible: p => p.goalApps >= STATS_MIN_RATE_APPS, val: p => parseFloat(p.gpg.toFixed(2)), fmt: p => p.gpg.toFixed(2) },
+  { key: 'winPct', label: 'Who has a higher Win %?', eligible: p => p.apps >= STATS_MIN_RATE_APPS, val: p => Math.round(p.winPct), fmt: p => `${Math.round(p.winPct)}%` }
 ];
 
 let blitzState = null;
@@ -5924,13 +5924,15 @@ function nextBlitzRound() {
   document.getElementById('blitzScopeSub').textContent = `${gLabel} · All-Time${(chosenStat.key === 'gpg' || chosenStat.key === 'winPct') ? ` (min. ${STATS_MIN_RATE_APPS} games)` : ''}`;
   document.getElementById('blitzNameA').textContent = pA.name;
   document.getElementById('blitzSubA').textContent = formatSquadShortList(pA.squads);
-  document.getElementById('blitzValA').textContent = chosenStat.fmt(pA);
+  document.getElementById('blitzValA').textContent = '';
 
   document.getElementById('blitzNameB').textContent = pB.name;
   document.getElementById('blitzSubB').textContent = formatSquadShortList(pB.squads);
-  document.getElementById('blitzValB').textContent = '?';
+  document.getElementById('blitzValB').textContent = '';
 
+  const cardA = document.getElementById('blitzCardA');
   const cardB = document.getElementById('blitzCardB');
+  if (cardA) cardA.classList.remove('flash-correct', 'flash-wrong');
   if (cardB) cardB.classList.remove('flash-correct', 'flash-wrong');
   blitzLocked = false;
 }
@@ -5942,21 +5944,27 @@ function answerBlitz(choice) {
   const st = blitzState.currentStat;
   const vA = st.val(blitzState.playerA);
   const vB = st.val(blitzState.playerB);
-  const isHigher = vB > vA;
-  const isCorrect = (choice === 'higher' && isHigher) || (choice === 'lower' && !isHigher);
+  const winnerSide = vA > vB ? 'A' : 'B';
+  const isCorrect = (choice === winnerSide);
 
   blitzState.attempted += 1;
+  document.getElementById('blitzValA').textContent = st.fmt(blitzState.playerA);
   document.getElementById('blitzValB').textContent = st.fmt(blitzState.playerB);
+
+  const cardA = document.getElementById('blitzCardA');
   const cardB = document.getElementById('blitzCardB');
+  const winnerCard = winnerSide === 'A' ? cardA : cardB;
+  const chosenCard = choice === 'A' ? cardA : cardB;
+
+  if (winnerCard) winnerCard.classList.add('flash-correct');
+  if (!isCorrect && chosenCard) chosenCard.classList.add('flash-wrong');
 
   if (isCorrect) {
     blitzState.score += 1;
     blitzState.timeLeft = Math.min(BLITZ_MAX_TIME, blitzState.timeLeft + BLITZ_BONUS_SEC);
-    if (cardB) cardB.classList.add('flash-correct');
     flashBlitzDelta('+2s', true);
   } else {
     blitzState.timeLeft = Math.max(0, blitzState.timeLeft - BLITZ_PENALTY_SEC);
-    if (cardB) cardB.classList.add('flash-wrong');
     flashBlitzDelta('-5s', false);
   }
 
@@ -5969,7 +5977,7 @@ function answerBlitz(choice) {
     } else {
       nextBlitzRound();
     }
-  }, isCorrect ? 420 : 600);
+  }, isCorrect ? 480 : 650);
 }
 
 function endBlitzMode() {
