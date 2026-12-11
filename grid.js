@@ -747,7 +747,7 @@ function renderGridScreen() {
     ? 'Practice'
     : formatGridDateShort(geoGridState.dateStr);
 
-  let boardHtml = `<div class="geogrid-corner">${solvedCount}/9</div>`;
+  let boardHtml = `<div class="geogrid-corner"></div>`;
   for (let c = 0; c < 3; c++) {
     boardHtml += `
       <div class="geogrid-header geogrid-col-header" title="${geoGridState.cols[c].sub}">
