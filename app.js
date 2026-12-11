@@ -4863,7 +4863,8 @@ function computeRankInfo(list, targetName, getter) {
     if (v > targetVal + 1e-9) higherCount++;
     else if (Math.abs(v - targetVal) <= 1e-9) tiedCount++;
   }
-  return { rank: higherCount + 1, tied: tiedCount > 1, total: sorted.length };
+  const isLastTie = (higherCount + tiedCount === sorted.length) && tiedCount > 1;
+  return { rank: isLastTie ? sorted.length : (higherCount + 1), tied: tiedCount > 1, total: sorted.length };
 }
 
 function closeStatsModalOnOverlay(e, modalId) {
@@ -4998,7 +4999,7 @@ function showPlayerLookupProfile(playerName) {
   const winEligible = sameGender.filter(p => p.apps >= STATS_MIN_RATE_APPS);
   const winRank = player.apps >= STATS_MIN_RATE_APPS ? computeRankInfo(winEligible, player.name, p => p.winPct) : null;
 
-  const fmtRank = (r) => r ? `#${r.rank}${r.tied ? '=' : ''}/${r.total} ${genderLabel}` : `Min. ${STATS_MIN_RATE_APPS} apps`;
+  const fmtRank = (r) => r ? `#${r.rank}/${r.total} ${genderLabel}` : `Min. ${STATS_MIN_RATE_APPS} apps`;
   const goalsDisplay = player.goalApps > 0 ? `${player.goals}` : '—';
   const goalsRankDisplay = player.goalApps > 0 ? fmtRank(goalsRank) : 'No scorer data';
   const gpgDisplay = player.goalApps > 0 ? player.gpg.toFixed(2) : '—';
