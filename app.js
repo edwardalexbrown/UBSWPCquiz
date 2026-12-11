@@ -593,16 +593,7 @@ function updateHomeUI() {
 
   const startBtn = document.querySelector('.home-start-btn') || document.querySelector('#homeScreen .primary-btn') || document.getElementById('pressToStartBtn');
   if (startBtn) {
-    if (mode === 'daily') startBtn.textContent = 'Start Daily Quiz';
-    else if (mode === 'guess') startBtn.textContent = "Play Today's Player";
-    else if (mode === 'grid') {
-      const sum = (typeof getTodayGridAttemptSummary === 'function')
-        ? getTodayGridAttemptSummary(gameState.dailyCategory || 'mixed')
-        : { done: false };
-      startBtn.textContent = sum.done ? "View Today's Grid" : "Play Today's Grid";
-    } else if (mode === 'blitz') startBtn.textContent = 'Start Blitz';
-    else if (mode === 'challenge') startBtn.textContent = 'Open Man Up';
-    else startBtn.textContent = 'Press to Start';
+    startBtn.textContent = 'Press to Start';
   }
 }
 
