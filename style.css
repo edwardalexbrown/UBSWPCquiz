@@ -5105,10 +5105,21 @@ body.layout-mobile .main-action-btn {
 }
 
 .settings-tool-btn {
-  padding: 10px 12px;
-  font-size: 0.8rem;
+  padding: 8px 10px;
+  font-size: 0.88rem;
   text-align: center;
-  min-height: 40px;
+  min-height: 36px;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.settings-tool-btn:hover {
+  border: none !important;
+  background: transparent !important;
+  opacity: 0.65;
 }
 
 .stats-modal {
