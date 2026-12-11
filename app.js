@@ -6182,3 +6182,20 @@ function exitBlitzMode() {
     }
   } catch (e) {}
 })();
+
+
+// iOS Safari guard: prevent page getting stuck scrolled behind the status bar after banners/keyboard dismiss
+(function initMobileViewportReset() {
+  const snapTop = () => {
+    if (window.innerWidth <= 600 && (window.scrollY !== 0 || window.scrollX !== 0)) {
+      window.scrollTo(0, 0);
+    }
+  };
+  window.addEventListener('scroll', snapTop, { passive: true });
+  window.addEventListener('pageshow', () => setTimeout(snapTop, 50));
+  window.addEventListener('focusout', () => setTimeout(snapTop, 80));
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', snapTop);
+    window.visualViewport.addEventListener('scroll', snapTop);
+  }
+})();
