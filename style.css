@@ -6354,7 +6354,7 @@ body.layout-mobile .lb-controls-row #lbSeasonSelect {
   }
 
   .home-hero {
-    max-width: 760px;
+    max-width: none;
     width: 100%;
     flex: 1;
     display: flex;
@@ -6371,17 +6371,17 @@ body.layout-mobile .lb-controls-row #lbSeasonSelect {
   }
 
   .home-config-card {
-    max-width: 680px;
+    max-width: none;
     width: 100%;
     gap: 16px;
   }
 
   .home-config-options.two-col {
-    gap: 14px;
+    gap: 24px;
   }
 
   .home-config-options.three-col {
-    gap: 12px;
+    gap: 18px;
   }
 
   .home-group-tab {
@@ -6432,7 +6432,8 @@ body.layout-mobile .lb-controls-row #lbSeasonSelect {
   }
 
   .home-meta-strip {
-    max-width: 680px;
+    max-width: none;
+    width: 100%;
     margin-top: 4px;
     padding-top: 16px;
     gap: 24px;
