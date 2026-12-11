@@ -590,6 +590,12 @@ function updateHomeUI() {
     }
   }
 
+  const homeSubActions = document.querySelector('.home-sub-actions');
+  if (homeSubActions) {
+    homeSubActions.style.visibility = isDailyGroup ? 'hidden' : 'visible';
+    homeSubActions.style.pointerEvents = isDailyGroup ? 'none' : 'auto';
+  }
+
   const startBtn = document.querySelector('.home-start-btn') || document.querySelector('#homeScreen .primary-btn') || document.getElementById('pressToStartBtn');
   if (startBtn) {
     startBtn.textContent = 'Press to Start';
@@ -605,11 +611,16 @@ function updateSettingsVisibility() {
   const isHome = homeScreen && homeScreen.style.display !== 'none';
   const isSummary = summaryPanel && summaryPanel.style.display !== 'none';
 
+  const isDailyActive = (gameState.gameMode === 'daily' || gameState.gameMode === 'guess' || gameState.gameMode === 'grid');
   if (sBtn) {
-    const show = (isHome || isSummary);
+    const show = isHome || (isSummary && !isDailyActive);
     sBtn.style.display = 'inline-flex';
     sBtn.style.visibility = show ? 'visible' : 'hidden';
     sBtn.style.pointerEvents = show ? 'auto' : 'none';
+  }
+  const sumSettingsBtn = document.getElementById('summarySettingsBtn');
+  if (sumSettingsBtn) {
+    sumSettingsBtn.style.display = isDailyActive ? 'none' : '';
   }
   document.body.classList.toggle('in-gameplay', !isHome);
 }
