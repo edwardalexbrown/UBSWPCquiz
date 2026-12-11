@@ -5925,8 +5925,8 @@ body.layout-mobile .lb-controls-row #lbSeasonSelect {
 }
 
 .geogrid-cell.filled {
-  border: 2px solid currentColor;
-  background: color-mix(in srgb, currentColor 12%, transparent);
+  border: 1.5px solid currentColor;
+  background: transparent;
 }
 
 .geogrid-cell.missed {
