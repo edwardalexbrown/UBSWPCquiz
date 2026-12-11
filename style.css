@@ -4473,15 +4473,17 @@ body.layout-desktop .interaction-arena:not(.revealed) .group-box:hover {
   #homeDailyCategoryRow .option-content {
     height: 46px !important;
     min-height: 46px !important;
-    padding: 6px 6px !important;
+    padding: 6px 2px !important;
   }
 
   #homeModesRow .option-name,
   #homeDailyGamesRow .option-name,
   #homeDifficultyRow .option-name,
   #homeDailyCategoryRow .option-name {
-    font-size: 0.88rem !important;
-    letter-spacing: 0.01em;
+    font-size: 0.78rem !important;
+    letter-spacing: 0 !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
   }
 
   .home-actions {
@@ -6567,7 +6569,7 @@ body.theme-maroon .home-config-option input[type="radio"]:checked + .option-cont
 .home-config-option .option-name {
   position: relative;
   display: inline-block;
-  padding: 0 8px 6px 8px;
+  padding: 0 0 5px 0;
 }
 
 .home-config-option .option-name::after {
@@ -6576,7 +6578,7 @@ body.theme-maroon .home-config-option input[type="radio"]:checked + .option-cont
   left: 0;
   right: 0;
   bottom: 0;
-  height: 1.5px;
+  height: 1px;
   background: currentColor;
   opacity: 0;
   pointer-events: none;
@@ -6601,6 +6603,6 @@ body:not(.graphics-accessibility) .home-title {
 
 @media (max-width: 600px) {
   .home-config-option .option-name {
-    padding: 0 6px 5px 6px;
+    padding: 0 0 4px 0;
   }
 }
