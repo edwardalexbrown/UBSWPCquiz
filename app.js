@@ -4702,7 +4702,7 @@ function copyDailyResults() {
 // PLAYER LOOKUP & LEADERBOARDS (MOBILE-OPTIMISED)
 // ==========================================================================
 
-const STATS_MIN_RATE_APPS = 7;
+const STATS_MIN_RATE_APPS = 5;
 let currentLookupPlayerName = null;
 
 function escHtml(str) {
