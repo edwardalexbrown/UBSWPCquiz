@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>UBSWPC Mastermind</title>
-  <link rel="stylesheet" href="style.css?v=20261211d">
+  <link rel="stylesheet" href="style.css?v=20261211f">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -214,13 +214,13 @@
           </svg>
           <div class="masthead-title">
             <h1>University of Bristol</h1>
-            <p class="masthead-sub">Swimming & Water Polo Club • Performance Records</p>
+            <p class="masthead-sub">Swimming & Water Polo Club</p>
           </div>
         </div>
 
         <div class="masthead-right">
           <div class="stats-counter">
-            <span class="counter-label" id="recordModeLabel">Best (Milestones)</span>
+            <span class="counter-label" id="recordModeLabel">Best (Endless)</span>
             <span class="counter-value" id="topRecord">0</span>
           </div>
           <button class="settings-toggle-btn" id="settingsToggleBtn" onclick="toggleSettingsModal()" aria-label="Settings">
@@ -240,39 +240,73 @@
       <div class="home-hero">
         <h2 class="home-title">UBSWPC Mastermind</h2>
         
-        <!-- GAME MODE & DIFFICULTY SELECTION ON START PAGE -->
+        <!-- MAIN MENU: MODES vs DAILY GAMES -->
         <div class="home-config-card">
           <div class="home-config-row">
-            <div class="home-config-header">
-              <span class="home-config-title">Game Mode</span>
+            <div class="home-config-options two-col">
+              <label class="home-config-option">
+                <input type="radio" name="homeGroup" value="modes" checked onchange="setHomeGroup(this.value)">
+                <div class="option-content home-group-tab">
+                  <div class="option-name">Modes</div>
+                  <div class="option-desc">Endless, 30s Blitz &amp; Man Up</div>
+                </div>
+              </label>
+              <label class="home-config-option">
+                <input type="radio" name="homeGroup" value="daily_games" onchange="setHomeGroup(this.value)">
+                <div class="option-content home-group-tab">
+                  <div class="option-name">Daily Games</div>
+                  <div class="option-desc">Daily Quiz, Guess the Player &amp; The Grid</div>
+                </div>
+              </label>
             </div>
-            <div class="home-config-options two-by-two">
+          </div>
+
+          <!-- ROW 2A: MODES (3-col, no captions) -->
+          <div class="home-config-row" id="homeModesRow">
+            <div class="home-config-header">
+              <span class="home-config-title">Mode</span>
+            </div>
+            <div class="home-config-options three-col">
               <label class="home-config-option">
                 <input type="radio" name="gameMode" value="milestones" checked onchange="changeGameModeLive()">
                 <div class="option-content">
-                  <div class="option-name">Milestones</div>
-                  <div class="option-desc">Earn extra lives on streaks</div>
+                  <div class="option-name">Endless</div>
                 </div>
               </label>
               <label class="home-config-option">
-                <input type="radio" name="gameMode" value="other" onchange="changeGameModeLive()">
+                <input type="radio" name="gameMode" value="blitz" onchange="changeGameModeLive()">
                 <div class="option-content">
-                  <div class="option-name">Other Modes</div>
-                  <div class="option-desc">Challenge, 30s Blitz &amp; Endless</div>
+                  <div class="option-name">30s Blitz</div>
                 </div>
               </label>
+              <label class="home-config-option">
+                <input type="radio" name="gameMode" value="challenge" onchange="changeGameModeLive()">
+                <div class="option-content">
+                  <div class="option-name">Man Up</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- ROW 2B: DAILY GAMES (3-col, no heading, no captions) -->
+          <div class="home-config-row" id="homeDailyGamesRow" style="display: none;">
+            <div class="home-config-options three-col">
               <label class="home-config-option">
                 <input type="radio" name="gameMode" value="daily" onchange="changeGameModeLive()">
                 <div class="option-content">
                   <div class="option-name">Daily Quiz</div>
-                  <div class="option-desc">5 timed daily questions • Same for all</div>
                 </div>
               </label>
               <label class="home-config-option">
                 <input type="radio" name="gameMode" value="guess" onchange="changeGameModeLive()">
                 <div class="option-content">
                   <div class="option-name">Guess the Player</div>
-                  <div class="option-desc">Daily mystery player • 8 guesses with clues</div>
+                </div>
+              </label>
+              <label class="home-config-option">
+                <input type="radio" name="gameMode" value="grid" onchange="changeGameModeLive()">
+                <div class="option-content">
+                  <div class="option-name">The Grid</div>
                 </div>
               </label>
             </div>
@@ -280,6 +314,7 @@
 
           <div class="home-config-divider" id="homeDifficultyDivider"></div>
 
+          <!-- ROW 3A: DIFFICULTY (for Endless) -->
           <div class="home-config-row" id="homeDifficultyRow">
             <div class="home-config-header">
               <span class="home-config-title">Difficulty</span>
@@ -289,14 +324,14 @@
                 <input type="radio" name="difficulty" value="easy" checked onchange="applyFiltersLive(false)">
                 <div class="option-content">
                   <div class="option-name">Easy</div>
-                  <div class="option-desc">Standard questions & tolerances</div>
+                  <div class="option-desc">Standard questions &amp; tolerances</div>
                 </div>
               </label>
               <label class="home-config-option">
                 <input type="radio" name="difficulty" value="hard" onchange="applyFiltersLive(false)">
                 <div class="option-content">
                   <div class="option-name">Hard</div>
-                  <div class="option-desc">Expert formats & tight tolerances</div>
+                  <div class="option-desc">Expert formats &amp; tight tolerances</div>
                 </div>
               </label>
               <label class="home-config-option">
@@ -309,59 +344,25 @@
             </div>
           </div>
 
+          <!-- ROW 3B: DAILY GENDER (for all 3 Daily Games, no heading, no captions) -->
           <div class="home-config-row" id="homeDailyCategoryRow" style="display: none;">
-            <div class="home-config-header">
-              <span class="home-config-title">Daily Category</span>
-            </div>
             <div class="home-config-options three-col">
               <label class="home-config-option">
                 <input type="radio" name="dailyCategory" value="mixed" checked onchange="setDailyCategory(this.value)">
                 <div class="option-content">
                   <div class="option-name">Mixed</div>
-                  <div class="option-desc">All Men's & Women's Squads</div>
                 </div>
               </label>
               <label class="home-config-option">
                 <input type="radio" name="dailyCategory" value="mens" onchange="setDailyCategory(this.value)">
                 <div class="option-content">
                   <div class="option-name">Men's</div>
-                  <div class="option-desc">Open 1s & Open 2s Squads</div>
                 </div>
               </label>
               <label class="home-config-option">
                 <input type="radio" name="dailyCategory" value="womens" onchange="setDailyCategory(this.value)">
                 <div class="option-content">
                   <div class="option-name">Women's</div>
-                  <div class="option-desc">Women's 1s & 2s Squads</div>
-                </div>
-              </label>
-            </div>
-          </div>
-
-          <div class="home-config-row" id="homeOtherModeRow" style="display: none;">
-            <div class="home-config-header">
-              <span class="home-config-title">Other Modes</span>
-            </div>
-            <div class="home-config-options three-col">
-              <label class="home-config-option">
-                <input type="radio" name="otherSubMode" value="blitz" checked onchange="setOtherSubMode(this.value)">
-                <div class="option-content">
-                  <div class="option-name">30s Blitz</div>
-                  <div class="option-desc">Pick who has more • +2s / -5s</div>
-                </div>
-              </label>
-              <label class="home-config-option">
-                <input type="radio" name="otherSubMode" value="challenge" onchange="setOtherSubMode(this.value)">
-                <div class="option-content">
-                  <div class="option-name">Challenge</div>
-                  <div class="option-desc">10-Q sprint • 6-digit code</div>
-                </div>
-              </label>
-              <label class="home-config-option">
-                <input type="radio" name="otherSubMode" value="endless" onchange="setOtherSubMode(this.value)">
-                <div class="option-content">
-                  <div class="option-name">Classic Endless</div>
-                  <div class="option-desc">1 single life • Sudden death</div>
                 </div>
               </label>
             </div>
@@ -394,7 +395,7 @@
     <div class="settings-modal-overlay" id="settingsModal" style="display: none;" onclick="closeModalOnOverlay(event)">
       <div class="settings-modal" role="dialog" aria-modal="true">
         <div class="modal-header">
-          <h2>Settings (Seasons & Question Types)</h2>
+          <h2>Settings</h2>
           <button class="modal-close-btn" onclick="toggleSettingsModal()">✕</button>
         </div>
 
@@ -407,55 +408,6 @@
               <button type="button" class="outline-btn settings-tool-btn" id="openPlayerLookupBtn" onclick="openPlayerLookup()">Player Lookup</button>
               <button type="button" class="outline-btn settings-tool-btn" id="openLeaderboardBtn" onclick="openLeaderboard()">Leaderboards</button>
             </div>
-          </div>
-
-          <!-- GRAPHICS THEME (CLASSIC VS MODERN) -->
-          <div class="modal-section">
-            <div class="section-head">
-              <h3>Graphics Style</h3>
-            </div>
-            <div class="radio-row">
-              <label class="clean-radio">
-                <input type="radio" name="graphicsStyle" value="classic" checked onchange="setGraphicsStyle(this.value)">
-                <span class="dot"></span>
-                <span class="label">Classic</span>
-              </label>
-              <label class="clean-radio">
-                <input type="radio" name="graphicsStyle" value="modern" onchange="setGraphicsStyle(this.value)">
-                <span class="dot"></span>
-                <span class="label">Modern</span>
-              </label>
-              <label class="clean-radio">
-                <input type="radio" name="graphicsStyle" value="accessibility" onchange="setGraphicsStyle(this.value)">
-                <span class="dot"></span>
-                <span class="label">Accessibility</span>
-              </label>
-            </div>
-          </div>
-
-          <!-- LAYOUT (LAPTOP VS PHONE) -->
-          <div class="modal-section">
-            <div class="section-head">
-              <h3>Layout</h3>
-            </div>
-            <div class="radio-row">
-              <label class="clean-radio">
-                <input type="radio" name="layoutMode" value="auto" checked onchange="setLayoutMode(this.value)">
-                <span class="dot"></span>
-                <span class="label">Auto</span>
-              </label>
-              <label class="clean-radio">
-                <input type="radio" name="layoutMode" value="desktop" onchange="setLayoutMode(this.value)">
-                <span class="dot"></span>
-                <span class="label">Laptop</span>
-              </label>
-              <label class="clean-radio">
-                <input type="radio" name="layoutMode" value="mobile" onchange="setLayoutMode(this.value)">
-                <span class="dot"></span>
-                <span class="label">Phone</span>
-              </label>
-            </div>
-            <p class="expert-explanation">Auto picks the phone layout on touch screens and narrow windows.</p>
           </div>
 
           <!-- SEASONS -->
@@ -532,6 +484,55 @@
                 <span class="label">Women's 2nd Team</span>
               </label>
             </div>
+          </div>
+
+          <!-- GRAPHICS THEME (CLASSIC VS MODERN) -->
+          <div class="modal-section">
+            <div class="section-head">
+              <h3>Graphics Style</h3>
+            </div>
+            <div class="radio-row">
+              <label class="clean-radio">
+                <input type="radio" name="graphicsStyle" value="classic" checked onchange="setGraphicsStyle(this.value)">
+                <span class="dot"></span>
+                <span class="label">Classic</span>
+              </label>
+              <label class="clean-radio">
+                <input type="radio" name="graphicsStyle" value="modern" onchange="setGraphicsStyle(this.value)">
+                <span class="dot"></span>
+                <span class="label">Modern</span>
+              </label>
+              <label class="clean-radio">
+                <input type="radio" name="graphicsStyle" value="accessibility" onchange="setGraphicsStyle(this.value)">
+                <span class="dot"></span>
+                <span class="label">Accessibility</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- LAYOUT (LAPTOP VS PHONE) -->
+          <div class="modal-section">
+            <div class="section-head">
+              <h3>Layout</h3>
+            </div>
+            <div class="radio-row">
+              <label class="clean-radio">
+                <input type="radio" name="layoutMode" value="auto" checked onchange="setLayoutMode(this.value)">
+                <span class="dot"></span>
+                <span class="label">Auto</span>
+              </label>
+              <label class="clean-radio">
+                <input type="radio" name="layoutMode" value="desktop" onchange="setLayoutMode(this.value)">
+                <span class="dot"></span>
+                <span class="label">Laptop</span>
+              </label>
+              <label class="clean-radio">
+                <input type="radio" name="layoutMode" value="mobile" onchange="setLayoutMode(this.value)">
+                <span class="dot"></span>
+                <span class="label">Phone</span>
+              </label>
+            </div>
+            <p class="expert-explanation">Auto picks the phone layout on touch screens and narrow windows.</p>
           </div>
 
           <!-- QUESTION TYPES (ALWAYS VISIBLE) -->
@@ -846,11 +847,11 @@
       </div>
     </div>
 
-    <!-- CHALLENGE A TEAMMATE MODAL -->
+    <!-- MAN UP MODAL -->
     <div class="settings-modal-overlay" id="challengeModal" style="display: none;" onclick="closeStatsModalOnOverlay(event, 'challengeModal')">
-      <div class="settings-modal stats-modal challenge-modal" role="dialog" aria-modal="true" aria-label="Challenge a Teammate">
+      <div class="settings-modal stats-modal challenge-modal" role="dialog" aria-modal="true" aria-label="Man Up">
         <div class="modal-header">
-          <h2>Challenge a Teammate</h2>
+          <h2>Man Up</h2>
           <button class="modal-close-btn" onclick="closeChallengeModal()" aria-label="Close">✕</button>
         </div>
 
@@ -867,7 +868,7 @@
           <div class="challenge-divider"></div>
 
           <div class="challenge-block">
-            <div class="challenge-block-title">Create a 10-Question Sprint</div>
+            <div class="challenge-block-title">Set Questions Multiplayer</div>
             <div class="stats-controls-row challenge-select-row">
               <select id="chTeamSelect" class="stats-select" aria-label="Team" onchange="refreshGeneratedChallengeCode()">
                 <option value="0">All Squads</option>
@@ -900,7 +901,7 @@
             </div>
 
             <div class="challenge-code-display">
-              <span class="challenge-code-label">Challenge Code</span>
+              <span class="challenge-code-label">Man Up Code</span>
               <span class="challenge-code-digits" id="generatedChallengeCode">000-000</span>
               <div class="challenge-code-actions">
                 <button type="button" class="lookup-back-btn" onclick="rerollChallengeCode()">New Code</button>
@@ -909,7 +910,7 @@
               </div>
             </div>
 
-            <button type="button" class="outline-btn full-btn" onclick="startCreatedChallenge()">Start This Challenge</button>
+            <button type="button" class="outline-btn full-btn" onclick="startCreatedChallenge()">Start Man Up</button>
           </div>
         </div>
 
@@ -966,6 +967,45 @@
         </div>
       </div>
     </section>
+
+    <!-- 3x3 CLUB GEOGRID SCREEN -->
+    <section id="gridScreen" class="grid-screen" style="display: none;"></section>
+
+    <!-- 3x3 GRID PLAYER SEARCH OVERLAY (NO PAGE JUMP) -->
+    <div class="settings-modal-overlay grid-overlay" id="gridSearchOverlay" style="display: none;" onclick="if(event.target===this) closeGridOverlays()">
+      <div class="settings-modal grid-popup-modal" role="dialog" aria-modal="true" aria-label="Pick a Player">
+        <div class="modal-header">
+          <div>
+            <h2 id="gridSearchTitle">Row × Column</h2>
+            <p class="grid-popup-sub" id="gridSearchSub"></p>
+          </div>
+          <button class="modal-close-btn" onclick="closeGridOverlays()" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body grid-popup-body">
+          <input type="text" id="gridSearchInput" class="stats-search-input grid-search-input" placeholder="Type a player's name..." autocomplete="off" oninput="renderGridSuggestions(this.value)">
+          <div id="gridSuggestionsList" class="grid-suggestions-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3x3 GRID CORRECT ANSWERS OVERLAY (POST-GAME) -->
+    <div class="settings-modal-overlay grid-overlay" id="gridAnswersOverlay" style="display: none;" onclick="if(event.target===this) closeGridOverlays()">
+      <div class="settings-modal grid-popup-modal" role="dialog" aria-modal="true" aria-label="Valid Answers">
+        <div class="modal-header">
+          <div>
+            <h2 id="gridAnswersTitle">Row × Column</h2>
+            <p class="grid-popup-sub" id="gridAnswersSub"></p>
+          </div>
+          <button class="modal-close-btn" onclick="closeGridOverlays()" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body grid-popup-body">
+          <div id="gridAnswersList" class="grid-answers-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="outline-btn full-btn" onclick="closeGridOverlays()">Close</button>
+        </div>
+      </div>
+    </div>
 
     <!-- MAIN GAMEPLAY AREA (SHOWN ONLY WHILE PLAYING) -->
     <main id="gameplayContainer" class="gameplay-area" style="display: none;">
@@ -1072,7 +1112,8 @@
 
   <script src="data.js?v=20261211b"></script>
   <script src="match_stats.js?v=20261211b"></script>
-  <script src="app.js?v=20261211d"></script>
+  <script src="app.js?v=20261211f"></script>
   <script src="guess.js?v=20261211b"></script>
+  <script src="grid.js?v=20261211f"></script>
 </body>
 </html>

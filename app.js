@@ -453,50 +453,61 @@ function updateTopRecordUI() {
     if (label) label.textContent = 'Guess Streak';
     return;
   }
-  if (mode === 'other') {
-    const sub = gameState.otherSubMode || 'blitz';
-    if (sub === 'blitz') {
-      if (el) el.textContent = getBlitzPersonalBest();
-      if (label) label.textContent = 'Best (30s Blitz)';
-      return;
-    }
-    if (sub === 'challenge') {
-      if (el) el.textContent = `${getChallengePersonalBest()}/1000`;
-      if (label) label.textContent = 'Best (Challenge)';
-      return;
-    }
-    if (el) el.textContent = gameState.highScores.endless || 0;
-    if (label) label.textContent = 'Best (Endless)';
+  if (mode === 'grid') {
+    const sum = (typeof getTodayGridAttemptSummary === 'function')
+      ? getTodayGridAttemptSummary(gameState.dailyCategory || 'mixed')
+      : { label: '—' };
+    if (el) el.textContent = sum.label;
+    if (label) label.textContent = "Today's Attempt";
+    return;
+  }
+  if (mode === 'blitz') {
+    if (el) el.textContent = getBlitzPersonalBest();
+    if (label) label.textContent = 'Best (30s Blitz)';
     return;
   }
   if (mode === 'challenge') {
     if (el) el.textContent = `${getChallengePersonalBest()}/1000`;
-    if (label) label.textContent = 'Best (Challenge)';
+    if (label) label.textContent = 'Best (Man Up)';
     return;
   }
 
-  const currentRecord = gameState.highScores[mode] || 0;
+  const currentRecord = gameState.highScores.milestones || 0;
   if (el) el.textContent = currentRecord;
-  if (label) {
-    label.textContent = mode === 'milestones' ? 'Best (Milestones)' : 'Best (Endless)';
-  }
+  if (label) label.textContent = 'Best (Endless)';
 }
 
-function setOtherSubMode(sub) {
-  gameState.otherSubMode = sub;
-  try { localStorage.setItem('bristol_other_submode', sub); } catch (e) {}
-  updateHomeUI();
+function setHomeGroup(group) {
+  const dailyModes = ['daily', 'guess', 'grid'];
+  const normalModes = ['milestones', 'blitz', 'challenge'];
+  if (group === 'daily_games') {
+    if (!dailyModes.includes(gameState.gameMode)) {
+      gameState.gameMode = gameState.lastDailyMode || 'daily';
+    }
+  } else {
+    if (!normalModes.includes(gameState.gameMode)) {
+      gameState.gameMode = gameState.lastNormalMode || 'milestones';
+    }
+  }
   updateTopRecordUI();
+  updateHomeUI();
 }
 
 function updateHomeUI() {
-  const mode = gameState.gameMode;
-  const uiMode = (mode === 'endless' || mode === 'challenge' || mode === 'blitz') ? 'other' : mode;
-  if (!gameState.otherSubMode) {
-    gameState.otherSubMode = localStorage.getItem('bristol_other_submode') || 'blitz';
+  const dailyModes = ['daily', 'guess', 'grid'];
+  const normalModes = ['milestones', 'blitz', 'challenge'];
+  if (!dailyModes.includes(gameState.gameMode) && !normalModes.includes(gameState.gameMode)) {
+    gameState.gameMode = 'milestones';
   }
-  
-  const modeRadio = document.querySelector(`input[name="gameMode"][value="${uiMode}"]`);
+  const mode = gameState.gameMode;
+  const isDailyGroup = dailyModes.includes(mode);
+  if (isDailyGroup) gameState.lastDailyMode = mode;
+  else gameState.lastNormalMode = mode;
+
+  const groupRadio = document.querySelector(`input[name="homeGroup"][value="${isDailyGroup ? 'daily_games' : 'modes'}"]`);
+  if (groupRadio) groupRadio.checked = true;
+
+  const modeRadio = document.querySelector(`input[name="gameMode"][value="${mode}"]`);
   if (modeRadio) modeRadio.checked = true;
 
   const diffRadio = document.querySelector(`input[name="difficulty"][value="${gameState.difficulty}"]`);
@@ -505,26 +516,40 @@ function updateHomeUI() {
   const catRadio = document.querySelector(`input[name="dailyCategory"][value="${gameState.dailyCategory || 'mixed'}"]`);
   if (catRadio) catRadio.checked = true;
 
-  const otherRadio = document.querySelector(`input[name="otherSubMode"][value="${gameState.otherSubMode}"]`);
-  if (otherRadio) otherRadio.checked = true;
-
+  const modesRow = document.getElementById('homeModesRow');
+  const dailyGamesRow = document.getElementById('homeDailyGamesRow');
   const diffRow = document.getElementById('homeDifficultyRow');
   const catRow = document.getElementById('homeDailyCategoryRow');
-  const otherRow = document.getElementById('homeOtherModeRow');
   const diffDiv = document.getElementById('homeDifficultyDivider');
 
-  const isDailyMode = (uiMode === 'daily' || uiMode === 'guess');
-  const isOtherMode = (uiMode === 'other');
-  if (diffRow) diffRow.style.display = (!isDailyMode && !isOtherMode) ? 'flex' : 'none';
-  if (catRow) catRow.style.display = isDailyMode ? 'flex' : 'none';
-  if (otherRow) otherRow.style.display = isOtherMode ? 'flex' : 'none';
-  if (diffDiv) diffDiv.style.display = 'block';
+  if (modesRow) modesRow.style.display = isDailyGroup ? 'none' : 'flex';
+  if (dailyGamesRow) dailyGamesRow.style.display = isDailyGroup ? 'flex' : 'none';
+
+  // Row 3: Difficulty for Milestones (hidden-visibility placeholder for Blitz/Challenge so menu never jumps!), Daily Category for all 3 Daily Games
+  if (isDailyGroup) {
+    if (diffRow) { diffRow.style.display = 'none'; diffRow.style.visibility = 'visible'; }
+    if (catRow) catRow.style.display = 'flex';
+    if (diffDiv) diffDiv.style.visibility = 'visible';
+  } else {
+    if (catRow) catRow.style.display = 'none';
+    if (diffRow) {
+      diffRow.style.display = 'flex';
+      diffRow.style.visibility = (mode === 'milestones') ? 'visible' : 'hidden';
+      diffRow.style.pointerEvents = (mode === 'milestones') ? 'auto' : 'none';
+    }
+    if (diffDiv) diffDiv.style.visibility = (mode === 'milestones') ? 'visible' : 'hidden';
+  }
 
   const recordVal = document.getElementById('homeRecordVal');
   if (recordVal) {
-    if (uiMode === 'guess') {
+    if (mode === 'guess') {
       recordVal.textContent = guessStatusText();
-    } else if (uiMode === 'daily') {
+    } else if (mode === 'grid') {
+      const sum = (typeof getTodayGridAttemptSummary === 'function')
+        ? getTodayGridAttemptSummary(gameState.dailyCategory || 'mixed')
+        : { played: false, done: false, label: '—' };
+      recordVal.textContent = sum.done ? `${sum.label} (Completed)` : (sum.played ? `${sum.label} (In Progress)` : 'No attempts yet');
+    } else if (mode === 'daily') {
       const cat = gameState.dailyCategory || 'mixed';
       const firstScore = getDailyFirstAttemptScore(getDailyDateStr(), cat);
       const attempts = getDailyAttemptsCount(getDailyDateStr(), cat);
@@ -533,34 +558,31 @@ function updateHomeUI() {
       } else {
         recordVal.textContent = `No attempts yet`;
       }
-    } else if (uiMode === 'other') {
-      const sub = gameState.otherSubMode;
-      if (sub === 'blitz') recordVal.textContent = `${getBlitzPersonalBest()} streak`;
-      else if (sub === 'challenge') recordVal.textContent = `${getChallengePersonalBest()}/1000`;
-      else recordVal.textContent = gameState.highScores.endless || 0;
+    } else if (mode === 'blitz') {
+      recordVal.textContent = `${getBlitzPersonalBest()} streak`;
+    } else if (mode === 'challenge') {
+      recordVal.textContent = `${getChallengePersonalBest()}/1000`;
     } else {
-      recordVal.textContent = gameState.highScores[mode] || 0;
+      recordVal.textContent = gameState.highScores.milestones || 0;
     }
   }
 
   const scopeVal = document.getElementById('homeScopeVal');
   if (scopeVal) {
-    if (uiMode === 'guess') {
+    if (mode === 'guess') {
       const cat = gameState.dailyCategory || 'mixed';
       scopeVal.textContent = `Guess the Player • ${cat === 'mens' ? 'Open Squads' : (cat === 'womens' ? "Women's Squads" : 'All Squads')}`;
-    } else if (uiMode === 'daily') {
+    } else if (mode === 'grid') {
+      const cat = gameState.dailyCategory || 'mixed';
+      scopeVal.textContent = `The Grid • ${cat === 'mens' ? 'Open Squads' : (cat === 'womens' ? "Women's Squads" : 'All Squads')}`;
+    } else if (mode === 'daily') {
       const cat = gameState.dailyCategory || 'mixed';
       const catName = cat === 'mens' ? "Men's Squads" : (cat === 'womens' ? "Women's Squads" : "All Squads (Mixed)");
       scopeVal.textContent = `Daily Quiz • ${catName}`;
-    } else if (uiMode === 'other') {
-      const sub = gameState.otherSubMode;
-      if (sub === 'blitz') scopeVal.textContent = '30s Higher/Lower • +2s / -5s';
-      else if (sub === 'challenge') scopeVal.textContent = '10-Question Sprint • 6-Digit Code';
-      else {
-        const earliest = getEarliestSeasonLabel(gameState.activeSeasons);
-        const squadCount = gameState.activeTeams.length === 4 ? 'All Squads' : `${gameState.activeTeams.length} Squads`;
-        scopeVal.textContent = `Since ${earliest} • ${squadCount}`;
-      }
+    } else if (mode === 'blitz') {
+      scopeVal.textContent = '30s Higher/Lower • +2s / -5s';
+    } else if (mode === 'challenge') {
+      scopeVal.textContent = 'Set Questions Multiplayer • 6-Digit Code';
     } else {
       const earliest = getEarliestSeasonLabel(gameState.activeSeasons);
       const squadCount = gameState.activeTeams.length === 4 ? 'All Squads' : `${gameState.activeTeams.length} Squads`;
@@ -570,14 +592,16 @@ function updateHomeUI() {
 
   const startBtn = document.querySelector('.home-start-btn') || document.querySelector('#homeScreen .primary-btn') || document.getElementById('pressToStartBtn');
   if (startBtn) {
-    if (uiMode === 'daily') startBtn.textContent = 'Start Daily Quiz';
-    else if (uiMode === 'guess') startBtn.textContent = "Play Today's Player";
-    else if (uiMode === 'other') {
-      const sub = gameState.otherSubMode;
-      startBtn.textContent = sub === 'blitz' ? 'Start 30s Blitz' : (sub === 'challenge' ? 'Open Challenge' : 'Press to Start');
-    } else {
-      startBtn.textContent = 'Press to Start';
-    }
+    if (mode === 'daily') startBtn.textContent = 'Start Daily Quiz';
+    else if (mode === 'guess') startBtn.textContent = "Play Today's Player";
+    else if (mode === 'grid') {
+      const sum = (typeof getTodayGridAttemptSummary === 'function')
+        ? getTodayGridAttemptSummary(gameState.dailyCategory || 'mixed')
+        : { done: false };
+      startBtn.textContent = sum.done ? "View Today's Grid" : "Play Today's Grid";
+    } else if (mode === 'blitz') startBtn.textContent = 'Start 30s Blitz';
+    else if (mode === 'challenge') startBtn.textContent = 'Open Man Up';
+    else startBtn.textContent = 'Press to Start';
   }
 }
 
@@ -597,20 +621,21 @@ function updateSettingsVisibility() {
 }
 
 function startGame() {
-  if (gameState.gameMode === 'other') {
-    const sub = gameState.otherSubMode || 'blitz';
-    if (sub === 'blitz') {
-      const modal = document.getElementById('settingsModal');
-      if (modal) modal.style.display = 'none';
-      startBlitzMode();
-      return;
-    }
-    if (sub === 'challenge') {
-      openChallengeModal();
-      return;
-    }
-    // Classic Endless
-    gameState.gameMode = 'endless';
+  if (gameState.gameMode === 'blitz') {
+    const modal = document.getElementById('settingsModal');
+    if (modal) modal.style.display = 'none';
+    startBlitzMode();
+    return;
+  }
+  if (gameState.gameMode === 'challenge') {
+    openChallengeModal();
+    return;
+  }
+  if (gameState.gameMode === 'grid') {
+    const modal = document.getElementById('settingsModal');
+    if (modal) modal.style.display = 'none';
+    if (typeof startGridMode === 'function') startGridMode(null, false);
+    return;
   }
   if (gameState.gameMode === 'guess') {
     const modal = document.getElementById('settingsModal');
@@ -657,8 +682,10 @@ function returnToHome() {
   if (guessScreen) guessScreen.style.display = 'none';
   const blitzScreen = document.getElementById('blitzScreen');
   if (blitzScreen) blitzScreen.style.display = 'none';
-  if (gameState.gameMode === 'challenge' || gameState.gameMode === 'endless') {
-    gameState.gameMode = 'other';
+  const gridScreen = document.getElementById('gridScreen');
+  if (gridScreen) gridScreen.style.display = 'none';
+  if (gameState.gameMode === 'endless') {
+    gameState.gameMode = 'milestones';
   }
   document.getElementById('homeScreen').style.display = 'flex';
   updateTopRecordUI();
@@ -5779,6 +5806,8 @@ function startChallengeSprint(code6) {
   document.getElementById('homeScreen').style.display = 'none';
   const blitzScreen = document.getElementById('blitzScreen');
   if (blitzScreen) blitzScreen.style.display = 'none';
+  const gridScreen = document.getElementById('gridScreen');
+  if (gridScreen) gridScreen.style.display = 'none';
   document.getElementById('gameplayContainer').style.display = 'block';
   const actionControlBar = document.getElementById('actionControlBar');
   if (actionControlBar) actionControlBar.style.display = 'flex';

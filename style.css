@@ -4224,8 +4224,32 @@ body.graphics-accessibility .corner-data-btn {
    LAYOUT: LAPTOP vs PHONE (Settings > Layout; body.layout-desktop / body.layout-mobile)
    ========================================================================== */
 
-.home-config-options.two-by-two {
+.home-config-options.two-by-two,
+.home-config-options.two-col {
   grid-template-columns: 1fr 1fr;
+}
+
+.home-group-tab {
+  text-align: center;
+  align-items: center;
+}
+
+#homeModesRow .option-content,
+#homeDailyGamesRow .option-content,
+#homeDailyCategoryRow .option-content {
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+}
+
+.grid-mode-badge {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.8;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  padding: 2px 6px;
 }
 
 /* Answer boxes need a visible edge so they read as buttons (the themes make them borderless). */
@@ -4334,32 +4358,34 @@ body.layout-desktop .interaction-arena:not(.revealed) .group-box:hover {
   }
 
   .home-hero {
-    gap: 8px !important;
+    gap: 5px !important;
   }
 
   .home-config-card {
-    gap: 8px !important;
-  }
-
-  #homeDifficultyRow,
-  #homeDailyCategoryRow,
-  #homeOtherModeRow {
-    min-height: 70px;
-  }
-
-  .home-config-options.two-by-two {
-    grid-template-columns: 1fr 1fr !important;
     gap: 5px !important;
+  }
+
+  #homeModesRow,
+  #homeDailyGamesRow,
+  #homeDifficultyRow,
+  #homeDailyCategoryRow {
+    min-height: 54px;
+  }
+
+  .home-config-options.two-by-two,
+  .home-config-options.two-col {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 4px !important;
   }
 
   .home-config-options.three-col {
     grid-template-columns: repeat(3, 1fr) !important;
-    gap: 5px !important;
+    gap: 4px !important;
   }
 
   .home-config-option .option-content {
-    padding: 6px 5px !important;
-    min-height: 50px !important;
+    padding: 4px 4px !important;
+    min-height: 42px !important;
   }
 
   .app-footer {
@@ -5673,4 +5699,392 @@ body.layout-mobile .lb-controls-row {
 
 body.layout-mobile .lb-controls-row #lbSeasonSelect {
   grid-column: span 2;
+}
+
+
+/* ==========================================================================
+   3x3 CLUB GEOGRID (IMMACULATE GRID STYLE)
+   ========================================================================== */
+
+.grid-screen {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0 8px;
+}
+
+.grid-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  flex-shrink: 0;
+}
+
+.grid-hud-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.grid-title {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 400;
+}
+
+.grid-scope-pills {
+  display: flex;
+  gap: 4px;
+}
+
+.grid-scope-pill {
+  background: transparent;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.grid-scope-pill.active {
+  border: 1.5px solid currentColor;
+  opacity: 1;
+  font-weight: 600;
+}
+
+.grid-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.grid-sub-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  opacity: 0.9;
+  flex-shrink: 0;
+}
+
+.grid-mistakes {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  font-size: 0.76rem;
+}
+
+.grid-mistake-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50% !important;
+  border: 1.5px solid currentColor;
+  display: inline-block;
+}
+
+.grid-mistake-dot.active {
+  background: currentColor;
+}
+
+.grid-mistake-dot.used {
+  opacity: 0.25;
+}
+
+.grid-play-area {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* 4x4 Matrix: 1st col = row headers, 1st row = col headers, 3x3 = playable cells */
+.geogrid-matrix {
+  display: grid;
+  grid-template-columns: 0.92fr repeat(3, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+
+.geogrid-corner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.geogrid-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px 4px;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.2;
+  word-break: break-word;
+}
+
+.geogrid-row-header {
+  justify-content: flex-end;
+  text-align: right;
+  padding-right: 6px;
+}
+
+.geogrid-cell {
+  min-height: 82px;
+  padding: 8px 6px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+  font-family: var(--font-serif);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+  word-break: break-word;
+}
+
+.geogrid-cell.empty:hover {
+  border: 1.5px solid currentColor;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+
+.geogrid-plus {
+  font-size: 1.3rem;
+  opacity: 0.35;
+  line-height: 1;
+}
+
+.geogrid-cell.filled {
+  border: 2px solid currentColor;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.geogrid-cell.missed {
+  border: 1px dashed color-mix(in srgb, currentColor 45%, transparent);
+  opacity: 0.85;
+}
+
+.geogrid-cell.inspectable:hover {
+  border-color: currentColor;
+  opacity: 1;
+}
+
+.geogrid-player-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.geogrid-missed-label {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.geogrid-cell-hint {
+  font-family: var(--font-sans);
+  font-size: 0.64rem;
+  opacity: 0.75;
+}
+
+.grid-bottom-bar {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.grid-feedback-msg {
+  min-height: 1.25em;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.grid-controls-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.grid-small-btn {
+  padding: 10px 14px;
+  font-size: 0.82rem;
+}
+
+.grid-primary-btn {
+  flex: 1;
+  padding: 10px 14px;
+  font-size: 0.88rem;
+}
+
+/* Search & Answers Popup Overlays (fixed — zero page scroll/jump) */
+.grid-popup-modal {
+  max-width: 440px;
+  width: 94vw;
+  height: min(460px, 74dvh);
+  max-height: 78dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.grid-popup-sub {
+  font-size: 0.74rem;
+  opacity: 0.8;
+  margin-top: 2px;
+}
+
+.grid-popup-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  padding-top: 10px;
+}
+
+.grid-search-input {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.grid-suggestions-list,
+.grid-answers-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.grid-suggest-item {
+  width: 100%;
+  text-align: left;
+  padding: 10px 10px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  font-family: var(--font-serif);
+  font-size: 0.94rem;
+  cursor: pointer;
+}
+
+.grid-suggest-item:hover {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.grid-suggest-empty {
+  text-align: center;
+  padding: 16px;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.grid-answer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+}
+
+.grid-answer-row.yours {
+  border: 1.5px solid currentColor;
+  font-weight: 600;
+}
+
+.grid-answer-tag {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+@media (max-width: 600px) {
+  .grid-screen {
+    gap: 5px;
+    padding: 2px 0 4px;
+    overflow: hidden;
+  }
+
+  .grid-title {
+    font-size: 0.96rem;
+  }
+
+  .grid-sub-bar {
+    font-size: 0.66rem;
+  }
+
+  .geogrid-matrix {
+    grid-template-columns: 0.88fr repeat(3, 1fr);
+    gap: 4px;
+  }
+
+  .geogrid-corner {
+    font-size: 0.84rem;
+  }
+
+  .geogrid-header {
+    font-size: 0.62rem;
+    padding: 4px 2px;
+    line-height: 1.15;
+  }
+
+  .geogrid-row-header {
+    padding-right: 4px;
+  }
+
+  .geogrid-cell {
+    min-height: 68px;
+    padding: 5px 3px;
+  }
+
+  .geogrid-player-name {
+    font-size: 0.74rem;
+  }
+
+  .geogrid-cell-hint {
+    font-size: 0.56rem;
+  }
+
+  .grid-feedback-msg {
+    font-size: 0.74rem;
+  }
+
+  .grid-small-btn,
+  .grid-primary-btn {
+    padding: 8px 10px;
+    font-size: 0.8rem;
+    min-height: 40px;
+  }
 }
