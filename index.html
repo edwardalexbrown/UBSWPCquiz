@@ -534,21 +534,17 @@
             </div>
           </div>
 
-          <!-- QUESTION SCOPE (EXPANDABLE, CLOSED BY DEFAULT) -->
+          <!-- QUESTION TYPES (ALWAYS VISIBLE) -->
           <div class="modal-section" id="qtypesSection">
-            <div class="section-head" onclick="toggleQtypesExpand()" style="cursor: pointer;">
+            <div class="section-head">
               <h3>Question Types</h3>
               <div class="head-actions">
-                <button type="button" class="action-link" id="qtypesToggleBtn" onclick="event.stopPropagation(); toggleQtypesExpand();">Expand</button>
-              </div>
-            </div>
-
-            <!-- Expandable Content (Closed by default) -->
-            <div id="qtypesExpandableArea" class="qtypes-expandable-area" style="display: none;">
-              <div class="qtypes-sub-actions" style="display: flex; justify-content: flex-end; gap: 12px; margin-bottom: 6px;">
                 <button type="button" class="action-link" onclick="toggleAll('qtype', true)">Select All</button>
                 <button type="button" class="action-link" onclick="toggleAll('qtype', false)">Clear</button>
               </div>
+            </div>
+
+            <div id="qtypesExpandableArea" class="qtypes-expandable-area">
               <div class="checkbox-stack">
                 <label class="clean-check">
                   <input type="checkbox" name="qtype" value="head_to_head" checked onchange="applyFiltersLive()">
@@ -1076,7 +1072,7 @@
 
   <script src="data.js?v=20261211b"></script>
   <script src="match_stats.js?v=20261211b"></script>
-  <script src="app.js?v=20261211b"></script>
+  <script src="app.js?v=20261211c"></script>
   <script src="guess.js?v=20261211b"></script>
 </body>
 </html>

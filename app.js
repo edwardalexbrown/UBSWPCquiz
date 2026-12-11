@@ -683,11 +683,6 @@ function toggleSettingsModal() {
 
   const isHidden = (modal.style.display === 'none' || modal.style.display === '');
   if (isHidden) {
-    // Closed by default when opened
-    const qtypesArea = document.getElementById('qtypesExpandableArea');
-    const qtypesBtn = document.getElementById('qtypesToggleBtn');
-    if (qtypesArea) qtypesArea.style.display = 'none';
-    if (qtypesBtn) qtypesBtn.textContent = 'Expand';
     modal.style.display = 'flex';
   } else {
     modal.style.display = 'none';
