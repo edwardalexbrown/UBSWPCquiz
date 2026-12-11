@@ -7141,3 +7141,30 @@ body.theme-maroon .order-move-btn:hover {
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
 }
+
+
+/* Centre Blitz end-of-round score screen and keep Play Again / Main Menu borderless */
+.blitz-summary {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  margin: auto 0;
+  padding: 16px 10px;
+}
+
+#blitzSummaryArea button,
+body.theme-maroon #blitzSummaryArea button,
+body.dark-mode #blitzSummaryArea button {
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
