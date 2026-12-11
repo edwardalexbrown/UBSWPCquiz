@@ -4260,6 +4260,26 @@ body.graphics-accessibility .corner-data-btn {
   text-align: center;
   align-items: center;
   justify-content: center;
+  height: 44px;
+  min-height: 44px;
+  padding: 6px 8px;
+}
+
+#homeModesRow .option-name,
+#homeDailyGamesRow .option-name,
+#homeDifficultyRow .option-name,
+#homeDailyCategoryRow .option-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.home-meta-strip .meta-val {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .grid-mode-badge {
