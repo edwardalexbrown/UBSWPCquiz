@@ -743,7 +743,7 @@ function renderGridScreen() {
 
   const modeBadge = geoGridState.isPractice
     ? 'Practice'
-    : `Daily · ${formatGridDateShort(geoGridState.dateStr)}`;
+    : formatGridDateShort(geoGridState.dateStr);
 
   let boardHtml = `<div class="geogrid-corner">${solvedCount}/9</div>`;
   for (let c = 0; c < 3; c++) {
