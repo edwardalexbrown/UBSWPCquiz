@@ -6905,3 +6905,20 @@ body.theme-maroon .main-action-btn.next-mode {
 .main-action-btn:hover:not(:disabled) {
   opacity: 0.68;
 }
+
+
+/* Remove all border boxes around text on Series Concluded / Summary screen */
+.summary-panel,
+.summary-content,
+.daily-results-card,
+.daily-share-box,
+#summaryPanel button,
+body.dark-mode .summary-panel,
+body.theme-maroon .summary-panel,
+body.theme-maroon .daily-results-card,
+body.theme-maroon .daily-share-box {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
