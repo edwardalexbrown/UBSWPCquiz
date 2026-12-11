@@ -6484,7 +6484,8 @@ body.layout-mobile .lb-controls-row #lbSeasonSelect {
   }
 
   .prompt-title {
-    font-size: 1.7rem;
+    font-size: 2.05rem;
+    line-height: 1.2;
   }
 
   .option-box,
@@ -7301,8 +7302,8 @@ body.dark-mode .grid-controls-row button:hover {
   }
 
   .prompt-title {
-    font-size: 1.16rem !important;
-    line-height: 1.24 !important;
+    font-size: 1.45rem !important;
+    line-height: 1.2 !important;
   }
 
   .prompt-detail {
