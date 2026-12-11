@@ -5100,19 +5100,27 @@ body.layout-mobile .main-action-btn {
   gap: 8px;
 }
 
-.settings-tool-btn {
+.settings-tool-btn,
+body.theme-maroon .settings-tool-btn,
+body.dark-mode .settings-tool-btn {
   padding: 8px 10px;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   text-align: center;
   min-height: 36px;
   border: none !important;
+  outline: none !important;
   background: transparent !important;
   box-shadow: none !important;
+  color: inherit;
+  cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
 }
 
-.settings-tool-btn:hover {
+.settings-tool-btn:hover,
+body.theme-maroon .settings-tool-btn:hover,
+body.dark-mode .settings-tool-btn:hover {
   border: none !important;
   background: transparent !important;
   opacity: 0.65;
