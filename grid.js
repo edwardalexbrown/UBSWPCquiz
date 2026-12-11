@@ -569,10 +569,15 @@ function setGridGender(gender) {
 
 function closeGridOverlays() {
   geoGridState.activeCell = null;
+  const inputEl = document.getElementById('gridSearchInput');
+  if (inputEl) inputEl.blur();
   const searchOv = document.getElementById('gridSearchOverlay');
   if (searchOv) searchOv.style.display = 'none';
   const ansOv = document.getElementById('gridAnswersOverlay');
   if (ansOv) ansOv.style.display = 'none';
+  if (typeof window !== 'undefined' && window.scrollTo) {
+    window.scrollTo(0, 0);
+  }
 }
 
 function handleGridCellClick(r, c) {

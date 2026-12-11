@@ -5698,10 +5698,13 @@ body.graphics-accessibility .stats-select option {
   }
 
   .stats-search-input,
-  .stats-select {
-    font-size: 0.84rem;
-    padding: 8px 8px;
-    min-height: 38px;
+  .stats-select,
+  .grid-search-input,
+  input[type="text"],
+  input[type="search"] {
+    font-size: 16px !important;
+    padding: 8px 10px;
+    min-height: 40px;
   }
 
   .lookup-stat-card {
