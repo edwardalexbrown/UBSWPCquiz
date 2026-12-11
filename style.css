@@ -7579,3 +7579,17 @@ body.dark-mode .grid-controls-row button:hover {
     line-height: 1.28 !important;
   }
 }
+
+
+/* Endless HUD: remove Streak counter & use consistent thin outline for current question box */
+#milestoneTrackSection .streak-block {
+  display: none !important;
+}
+
+.track-box.current,
+body.dark-mode .track-box.current,
+body.theme-maroon .track-box.current {
+  border: 1.5px solid currentColor !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
