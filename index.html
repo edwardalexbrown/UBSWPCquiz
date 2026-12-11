@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>UBSWPC Mastermind</title>
-  <link rel="stylesheet" href="style.css?v=20261211bn">
+  <link rel="stylesheet" href="style.css?v=20261211bo">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,200;0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -255,6 +255,8 @@
             </div>
           </div>
 
+          <div class="home-row-divider"></div>
+
           <!-- ROW 2A: CLASSIC MODES (3-col, no heading, no captions) -->
           <div class="home-config-row" id="homeModesRow">
             <div class="home-config-options three-col">
@@ -303,13 +305,10 @@
             </div>
           </div>
 
-          <div class="home-config-divider" id="homeDifficultyDivider"></div>
+          <div class="home-row-divider"></div>
 
-          <!-- ROW 3A: DIFFICULTY (for Endless) -->
+          <!-- ROW 3A: DIFFICULTY (for Classic modes) -->
           <div class="home-config-row" id="homeDifficultyRow">
-            <div class="home-config-header">
-              <span class="home-config-title">Difficulty</span>
-            </div>
             <div class="home-config-options three-col">
               <label class="home-config-option">
                 <input type="radio" name="difficulty" value="easy" checked onchange="applyFiltersLive(false)">
@@ -334,9 +333,6 @@
 
           <!-- ROW 3B: CATEGORY (for all 3 Daily Games, matches Difficulty row pixel-for-pixel) -->
           <div class="home-config-row" id="homeDailyCategoryRow" style="display: none;">
-            <div class="home-config-header">
-              <span class="home-config-title">Category</span>
-            </div>
             <div class="home-config-options three-col">
               <label class="home-config-option">
                 <input type="radio" name="dailyCategory" value="mixed" checked onchange="setDailyCategory(this.value)">

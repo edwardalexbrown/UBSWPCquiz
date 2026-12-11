@@ -7678,3 +7678,33 @@ body.dark-mode .sorting-instruction-hint {
   color: rgba(255, 255, 255, 0.72) !important;
   opacity: 1 !important;
 }
+
+/* Main menu: minimalist horizontal dividers separating the 3 rows evenly */
+.home-row-divider {
+  width: 100%;
+  height: 1px;
+  background: color-mix(in srgb, currentColor 28%, transparent);
+  flex-shrink: 0;
+  margin: 2px 0;
+}
+
+.home-config-card > .home-config-row:first-child,
+#homeModesRow,
+#homeDailyGamesRow,
+#homeDifficultyRow,
+#homeDailyCategoryRow {
+  margin: 0 !important;
+  min-height: 46px !important;
+  justify-content: center;
+}
+
+@media (max-width: 600px) {
+  .home-config-card {
+    gap: 12px !important;
+  }
+
+  .home-row-divider {
+    width: 88%;
+    margin: 0 auto;
+  }
+}
