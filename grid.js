@@ -303,7 +303,7 @@ function buildGeoGridCategories(profiles, genderFilter) {
   // 7 & 11 (extra). Career goals
   addCat('goals_10', 'goals', '10+ Goals', '10+ career BUCS goals', p => p.goals >= 10);
   addCat('goals_25', 'goals', '25+ Goals', '25+ career BUCS goals', p => p.goals >= 25);
-  addCat('goals_1_9', 'goals', '1–9 Career Goals', 'Scored 1 to 9 career BUCS goals', p => p.goals >= 1 && p.goals <= 9);
+  addCat('goals_under_10', 'goals', 'Less than 10 Goals', 'Less than 10 career BUCS goals', p => p.goals < 10);
   addCat('goals_0', 'goals', '0 BUCS Goals', '5+ apps, 0 recorded goals', p => p.apps >= 5 && p.goals === 0);
 
   // 8. Single-season goals
@@ -393,7 +393,7 @@ function buildGeoGridCategories(profiles, genderFilter) {
   addCat('init_sur_ag', 'initials', 'Surname: A–G', 'Surname starts with A–G', p => /^[A-G]/i.test(getSurname(p.name)), true);
   addCat('init_sur_hm', 'initials', 'Surname: H–M', 'Surname starts with H–M', p => /^[H-M]/i.test(getSurname(p.name)), true);
   addCat('init_sur_nz', 'initials', 'Surname: N–Z', 'Surname starts with N–Z', p => /^[N-Z]/i.test(getSurname(p.name)), true);
-  addCat('name_short_first', 'initials', 'First Name ≤ 4 Letters', 'First name has 4 or fewer letters', p => getFirstName(p.name).replace(/[^a-z]/gi, '').length <= 4, true);
+  addCat('name_short_first', 'initials', 'First Name 4 or Fewer Letters', 'First name has 4 or fewer letters', p => getFirstName(p.name).replace(/[^a-z]/gi, '').length <= 4, true);
   addCat('name_long_sur', 'initials', 'Surname 8+ Letters', 'Surname has 8 or more letters', p => getSurname(p.name).replace(/[^a-z]/gi, '').length >= 8, true);
 
   return cats;
