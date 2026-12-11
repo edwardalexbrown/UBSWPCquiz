@@ -654,7 +654,7 @@ function startGame() {
     const homeError = document.getElementById('homeSelectionError');
     if (homeError) homeError.style.display = 'none';
     document.getElementById('homeScreen').style.display = 'none';
-    document.getElementById('gameplayContainer').style.display = 'block';
+    document.getElementById('gameplayContainer').style.display = 'flex';
     startDailyQuiz();
     updateSettingsVisibility();
     return;
@@ -671,7 +671,7 @@ function startGame() {
   if (modal) modal.style.display = 'none';
 
   document.getElementById('homeScreen').style.display = 'none';
-  document.getElementById('gameplayContainer').style.display = 'block';
+  document.getElementById('gameplayContainer').style.display = 'flex';
   restartGame();
   updateSettingsVisibility();
 }
@@ -4865,7 +4865,7 @@ function showDailyResults() {
   }
 
   if (summary) summary.style.display = 'block';
-  document.getElementById('gameplayContainer').style.display = 'block';
+  document.getElementById('gameplayContainer').style.display = 'flex';
   document.getElementById('homeScreen').style.display = 'none';
 }
 
@@ -5855,7 +5855,7 @@ function startChallengeSprint(code6) {
   if (blitzScreen) blitzScreen.style.display = 'none';
   const gridScreen = document.getElementById('gridScreen');
   if (gridScreen) gridScreen.style.display = 'none';
-  document.getElementById('gameplayContainer').style.display = 'block';
+  document.getElementById('gameplayContainer').style.display = 'flex';
   const actionControlBar = document.getElementById('actionControlBar');
   if (actionControlBar) actionControlBar.style.display = 'flex';
   document.getElementById('hudStreak').textContent = '0 pts';

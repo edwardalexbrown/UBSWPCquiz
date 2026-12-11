@@ -7198,3 +7198,382 @@ body.dark-mode .grid-controls-row button:hover {
   background: transparent !important;
   box-shadow: none !important;
 }
+
+
+/* ==========================================================================
+   OPTION ALIGNMENT FIX & FULL-SCREEN QUESTION LAYOUT (ALL QUESTION TYPES)
+   ========================================================================== */
+
+/* Always flex gameplayContainer when visible so .interaction-arena fills the screen */
+#gameplayContainer:not([style*="display: none"]) {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* Hide scrollbar on milestone stepper track */
+.milestone-track-container {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+.milestone-track-container::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* Prevent invisible reveal text of varying line lengths from shifting option alignment */
+.interaction-arena:not(.revealed) .box-stat-reveal,
+.interaction-arena:not(.revealed) .group-total-row,
+.interaction-arena:not(.revealed) .group-stat-reveal {
+  display: none !important;
+}
+
+.interaction-arena.revealed .box-stat-reveal {
+  display: block !important;
+  opacity: 1 !important;
+  transform: none !important;
+  border-top: none !important;
+  padding-top: 4px !important;
+  margin-top: 6px !important;
+}
+
+.interaction-arena.revealed .group-total-row {
+  display: block !important;
+}
+
+.interaction-arena.revealed .group-stat-reveal {
+  display: inline !important;
+}
+
+/* Uniformly aligned options across Comparison, Quad Choice, Stat Sheet, Mystery Scorer */
+.comparison-columns,
+.quad-options-grid,
+.missing-starter-options-grid {
+  align-items: stretch !important;
+}
+
+.comparison-columns .option-box {
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+/* Top-align 2x2 option boxes so 1-line and 2-line player names always start on the exact same baseline */
+.quad-options-grid .option-box,
+.missing-starter-options-grid .option-box,
+.interaction-arena.revealed .quad-options-grid .option-box,
+.interaction-arena.revealed .missing-starter-options-grid .option-box {
+  align-items: center !important;
+  justify-content: flex-start !important;
+  text-align: center !important;
+}
+
+/* Equal-height Score Builder slots regardless of filled/empty hint wrapping */
+.score-slots-grid {
+  align-items: stretch !important;
+}
+
+.team-score-slot {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  min-height: 92px !important;
+}
+
+@media (max-width: 600px) {
+  /* Comfortable horizontal inset so no question content ever reaches the screen edge */
+  .gameplay-area,
+  #gameplayContainer,
+  .blitz-screen {
+    padding: 0 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  .guess-screen {
+    padding: 0 8px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Balanced prompt typography & spacing */
+  .prompt-section {
+    padding: 8px 2px 4px !important;
+    min-height: 46px !important;
+  }
+
+  .prompt-title {
+    font-size: 1.16rem !important;
+    line-height: 1.24 !important;
+  }
+
+  .prompt-detail {
+    font-size: 0.78rem !important;
+    margin-top: 4px !important;
+  }
+
+  /* Fill full vertical space between prompt and bottom action bar */
+  .interaction-arena {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-evenly !important;
+    gap: 10px !important;
+    padding: 4px 0 !important;
+  }
+
+  /* 1. Comparison (Head-to-Head 2-column) */
+  .comparison-columns {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 16px !important;
+    width: 100%;
+  }
+
+  .comparison-columns .option-box {
+    min-height: 140px !important;
+    padding: 18px 10px !important;
+  }
+
+  .comparison-columns .box-title {
+    font-size: 1.16rem !important;
+    line-height: 1.22 !important;
+  }
+
+  .comparison-columns .box-meta {
+    font-size: 0.78rem !important;
+    margin-top: 6px !important;
+  }
+
+  /* 2. Standalone Quad Choice (2x2) */
+  .quad-options-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 20px 14px !important;
+    width: 100%;
+  }
+
+  .quad-options-grid .option-box {
+    min-height: 82px !important;
+    padding: 14px 8px !important;
+  }
+
+  .quad-options-grid .box-title {
+    font-size: 1.02rem !important;
+    line-height: 1.22 !important;
+  }
+
+  .reveal-figure {
+    font-size: 0.88rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .reveal-label {
+    font-size: 0.6rem !important;
+    margin-top: 2px !important;
+  }
+
+  /* 3. Missing Starter / Mystery Scorer (Scoresheet + 2x2 options) */
+  .missing-starter-table-card {
+    width: 100%;
+    margin: 0 !important;
+    padding: 2px 0 !important;
+  }
+
+  .scoresheet-table-wrap {
+    max-height: 27dvh !important;
+    overflow-y: auto;
+  }
+
+  .scoresheet-table th,
+  .scoresheet-table td {
+    padding: 4px 8px !important;
+    font-size: 0.84rem !important;
+  }
+
+  .missing-starter-table-card + .missing-starter-options-grid {
+    gap: 10px 12px !important;
+    margin-top: 2px !important;
+  }
+
+  .missing-starter-table-card + .missing-starter-options-grid .option-box {
+    min-height: 54px !important;
+    padding: 8px 6px !important;
+  }
+
+  .missing-starter-table-card + .missing-starter-options-grid .box-title {
+    font-size: 0.96rem !important;
+  }
+
+  .missing-starter-table-card + .missing-starter-options-grid .reveal-figure {
+    font-size: 0.78rem !important;
+  }
+
+  .missing-starter-table-card + .missing-starter-options-grid .reveal-label {
+    display: none !important;
+  }
+
+  /* 4. Stat Sheet Guess (2x2 Blind Stat Card + 2x2 options — zero horizontal clipping) */
+  .blind-stat-card {
+    width: 100%;
+    padding: 8px 4px !important;
+    margin: 0 !important;
+  }
+
+  .blind-stat-card .stat-card-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 12px 12px !important;
+  }
+
+  .blind-stat-card .cell-val {
+    font-size: 1.25rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .blind-stat-card .cell-lbl {
+    font-size: 0.7rem !important;
+  }
+
+  .blind-stat-card + .quad-options-grid {
+    gap: 12px 12px !important;
+  }
+
+  .blind-stat-card + .quad-options-grid .option-box {
+    min-height: 60px !important;
+    padding: 10px 6px !important;
+  }
+
+  .blind-stat-card + .quad-options-grid .reveal-label {
+    display: none !important;
+  }
+
+  /* 5. Dynamic Duos / Group Combined */
+  .group-comparison-columns {
+    grid-template-columns: 1fr !important;
+    gap: 30px !important;
+    width: 100%;
+  }
+
+  .group-box {
+    padding: 18px 12px !important;
+  }
+
+  .group-player-row {
+    font-size: 1.1rem !important;
+  }
+
+  /* 6. Ordering / Rank the Players */
+  .clean-order-stack {
+    gap: 12px !important;
+    width: 100%;
+  }
+
+  .order-box {
+    min-height: 58px !important;
+    padding: 10px 10px !important;
+  }
+
+  .order-name {
+    font-size: 0.98rem !important;
+  }
+
+  .order-team {
+    font-size: 0.74rem !important;
+  }
+
+  .order-move-btn {
+    min-width: 36px !important;
+    height: 36px !important;
+    font-size: 0.84rem !important;
+  }
+
+  /* 7. Squad Sorting / 1s or 2s (single horizontal row per player so all rows fit without clipping) */
+  .sort-rows {
+    gap: 8px !important;
+    width: 100%;
+  }
+
+  .sort-row {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 8px 2px !important;
+  }
+
+  .sort-row-name {
+    font-size: 0.94rem !important;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sort-choice {
+    min-height: 34px !important;
+    padding: 5px 10px !important;
+    font-size: 0.78rem !important;
+  }
+
+  /* 8. Precision Slider */
+  .slider-container {
+    width: 100%;
+    padding: 18px 6px !important;
+  }
+
+  .slider-val-readout {
+    font-size: 3rem !important;
+  }
+
+  /* 9. Score Builder */
+  .score-builder-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 24px !important;
+    padding: 8px 0;
+  }
+
+  .score-numbers-pool {
+    gap: 14px !important;
+    justify-content: center;
+  }
+
+  .score-slots-grid {
+    gap: 12px !important;
+  }
+
+  /* 10. Blitz */
+  .blitz-play-area {
+    gap: 18px !important;
+    padding: 0 2px;
+  }
+
+  .blitz-cards {
+    gap: 16px !important;
+  }
+
+  .blitz-card-btn {
+    min-height: 140px !important;
+    padding: 18px 10px !important;
+  }
+
+  .blitz-card-label {
+    font-size: 1.16rem !important;
+  }
+
+  /* Unclipped bottom feedback & action bar */
+  .action-control-bar {
+    height: auto !important;
+    min-height: 86px !important;
+    padding: 4px 0 6px !important;
+  }
+
+  .feedback-inline {
+    max-height: none !important;
+    overflow: visible !important;
+    align-items: flex-start !important;
+    padding: 3px 2px !important;
+    line-height: 1.28 !important;
+  }
+
+  .feedback-text {
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    overflow: visible !important;
+    line-height: 1.28 !important;
+  }
+}
