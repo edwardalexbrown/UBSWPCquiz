@@ -515,9 +515,9 @@ function updateHomeUI() {
 
   const isDailyMode = (uiMode === 'daily' || uiMode === 'guess');
   const isOtherMode = (uiMode === 'other');
-  if (diffRow) diffRow.style.display = (!isDailyMode && !isOtherMode) ? 'block' : 'none';
-  if (catRow) catRow.style.display = isDailyMode ? 'block' : 'none';
-  if (otherRow) otherRow.style.display = isOtherMode ? 'block' : 'none';
+  if (diffRow) diffRow.style.display = (!isDailyMode && !isOtherMode) ? 'flex' : 'none';
+  if (catRow) catRow.style.display = isDailyMode ? 'flex' : 'none';
+  if (otherRow) otherRow.style.display = isOtherMode ? 'flex' : 'none';
   if (diffDiv) diffDiv.style.display = 'block';
 
   const recordVal = document.getElementById('homeRecordVal');
