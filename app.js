@@ -5703,17 +5703,45 @@ function closeLeaderboard() {
   if (modal) modal.style.display = 'none';
 }
 
+function getSelectedLeaderboardSeasons() {
+  const pills = document.querySelectorAll('#lbSeasonPills .ch-season-pill.active');
+  const picked = [];
+  pills.forEach(p => {
+    const s = p.dataset.season;
+    if (s) picked.push(s);
+  });
+  return picked.length > 0 ? picked : [...ALL_SEASONS];
+}
+
+function toggleLeaderboardSeasonPill(btn) {
+  if (!btn) return;
+  const activePills = document.querySelectorAll('#lbSeasonPills .ch-season-pill.active');
+  if (btn.classList.contains('active') && activePills.length <= 1) return; // keep at least 1 season selected
+  btn.classList.toggle('active');
+  renderLeaderboard();
+}
+
+function selectLeaderboardSeasons(mode) {
+  const pills = document.querySelectorAll('#lbSeasonPills .ch-season-pill');
+  pills.forEach(p => {
+    const s = p.dataset.season || '';
+    p.classList.toggle('active', mode === 'all' ? true : !isNonBucsSeason(s));
+  });
+  renderLeaderboard();
+}
+
 function renderLeaderboard() {
   const listEl = document.getElementById('leaderboardList');
   const noteEl = document.getElementById('lbMetaNote');
   const statEl = document.getElementById('lbStatSelect');
   const teamEl = document.getElementById('lbTeamSelect');
-  const seasonEl = document.getElementById('lbSeasonSelect');
   if (!listEl) return;
 
   const stat = statEl ? statEl.value : 'goals';
   const teamScope = teamEl ? teamEl.value : 'all';
-  const seasonScope = seasonEl ? seasonEl.value : 'all';
+  const selectedSeasons = getSelectedLeaderboardSeasons();
+  const seasonScope = selectedSeasons.length === ALL_SEASONS.length ? 'all' : selectedSeasons;
+  const lookupSeason = selectedSeasons.length === 1 ? selectedSeasons[0] : 'all';
 
   let players = computeDirectoryStats(seasonScope, teamScope);
 
@@ -5771,7 +5799,7 @@ function renderLeaderboard() {
       prevVal = val;
     }
     return `
-      <button type="button" class="stats-list-row" onclick="openPlayerLookup('${escHtml(p.name).replace(/'/g, "\\'")}', '${escHtml(seasonScope)}')">
+      <button type="button" class="stats-list-row" onclick="openPlayerLookup('${escHtml(p.name).replace(/'/g, "\\'")}', '${escHtml(lookupSeason)}')">
         <div class="stats-row-left">
           <span class="stats-rank">#${currentRank}</span>
           <div class="stats-name-wrap">

@@ -5152,7 +5152,7 @@ body.dark-mode .settings-tool-btn:hover {
 }
 
 .lb-controls-row {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr 1fr;
 }
 
 .stats-search-input,
@@ -7151,16 +7151,43 @@ body.theme-maroon .order-move-btn:hover {
 }
 
 #challengeModal .ch-season-pill,
-#challengeModal .ch-season-pill.active {
+#challengeModal .ch-season-pill.active,
+#leaderboardModal .ch-season-pill,
+#leaderboardModal .ch-season-pill.active {
   border: none !important;
   background: transparent !important;
   box-shadow: none !important;
 }
 
-#challengeModal .ch-season-pill.active {
+#challengeModal .ch-season-pill.active,
+#leaderboardModal .ch-season-pill.active {
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
+}
+
+.lb-seasons-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lb-season-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lb-season-pills {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+#leaderboardModal .ch-season-pill {
+  min-height: 28px;
+  padding: 4px 2px;
+  font-size: 0.75rem;
 }
 
 
