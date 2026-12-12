@@ -183,7 +183,7 @@ function renderGuessScreen() {
         <button class="ghost-btn" onclick="closeGuessGame()">Main Menu</button>
       </div>
       <p class="guess-help">Guess a Bristol BUCS player. Green is a match, yellow is close, and ▲▼ show whether the answer is higher or later.
-        *Goals count matches where BUCS Play has scorers (most teams from 2023/24).</p>
+        *Goals count matches with recorded scorers (Men's 1s from 2021/22, Men's 2s from 2022/23, most others from 2023/24).</p>
       ${st.done ? '' : `
       <div class="guess-input-wrap">
         <input type="text" id="guessInput" class="guess-input" placeholder="Type a player's name" autocomplete="off" aria-label="Player name">

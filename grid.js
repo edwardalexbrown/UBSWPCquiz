@@ -303,8 +303,8 @@ function buildGeoGridCategories(profiles, genderFilter) {
   // 7 & 11 (extra). Career goals
   addCat('goals_10', 'goals', '10+ Goals', '10+ career BUCS goals', p => p.goals >= 10);
   addCat('goals_25', 'goals', '25+ Goals', '25+ career BUCS goals', p => p.goals >= 25);
-  addCat('goals_under_10', 'goals', 'Less than 10 Goals', 'Less than 10 career BUCS goals', p => p.goals < 10);
-  addCat('goals_0', 'goals', '0 BUCS Goals', '5+ apps, 0 recorded goals', p => p.apps >= 5 && p.goals === 0);
+  addCat('goals_under_10', 'goals', 'Less than 10 Goals', 'Under 10 recorded BUCS goals (1+ scorer games)', p => p.goalApps >= 1 && p.goals < 10);
+  addCat('goals_0', 'goals', '0 BUCS Goals', '5+ scorer-recorded games, 0 goals', p => p.goalApps >= 5 && p.goals === 0);
 
   // 8. Single-season goals
   addCat('sgoals_10', 'season_goals', '10+ in a Season', '10+ goals in one season', p => p.maxSeasonGoals >= 10);

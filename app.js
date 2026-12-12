@@ -948,7 +948,10 @@ function seasonRangeLabel(seasons) {
 }
 
 function activeGoalSeasons() {
-  return gameState.activeSeasons.filter(s => GOAL_SEASONS.includes(s));
+  return gameState.activeSeasons.filter(s => {
+    const d = SEASONS_DATA[seasonKeyMap[s]];
+    return d && d.teams.some(t => t.scorersRecorded && squadMatchesActive(t.name));
+  });
 }
 
 // "Open 1s & 2s" / "Women's 1s" etc. for the squads currently in play for one gender.
@@ -1225,6 +1228,47 @@ function buildDataset(selectedSeasons, selectedTeams) {
     return squadMatchesActive(teamName, selectedTeams);
   }
 
+  const canonicalSquads = ['Open 1', 'Open 2', 'Female 1', 'Female 2'];
+  const selectedSquadSet = new Set(
+    (selectedTeams || [])
+      .map(t => (canonicalSquads.includes(t) ? t : (SQUAD_DATA_KEY[standardizeSquad(t)] || t)))
+      .filter(t => canonicalSquads.includes(t))
+  );
+  const shortSeasonSet = new Set(
+    (selectedSeasons || []).map(s => (seasonKeyMap[s] || String(s).replace('/', '-')).slice(2))
+  );
+
+  // Build exact per-squad W-D-L per player (and per season) from MATCH_STATS.matches
+  const wdlTotalMap = new Map();
+  const wdlSeasonMap = new Map();
+  const hasMatchStats = typeof MATCH_STATS !== 'undefined' && Array.isArray(MATCH_STATS.matches);
+  if (hasMatchStats) {
+    MATCH_STATS.matches.forEach(m => {
+      if (!shortSeasonSet.has(m.season)) return;
+      if (!selectedSquadSet.has(m.squad)) return;
+      if (!Array.isArray(m.roster)) return;
+      const fullSeason = seasonFromShort(m.season);
+      m.roster.forEach(rp => {
+        if (!rp || !rp.name) return;
+        const pKey = rp.name.toLowerCase();
+        let tot = wdlTotalMap.get(pKey);
+        if (!tot) {
+          tot = { wins: 0, draws: 0, losses: 0 };
+          wdlTotalMap.set(pKey, tot);
+        }
+        const sKey = `${pKey}|${fullSeason}`;
+        let sRec = wdlSeasonMap.get(sKey);
+        if (!sRec) {
+          sRec = { wins: 0, draws: 0, losses: 0 };
+          wdlSeasonMap.set(sKey, sRec);
+        }
+        if (m.result === 'W') { tot.wins += 1; sRec.wins += 1; }
+        else if (m.result === 'D') { tot.draws += 1; sRec.draws += 1; }
+        else if (m.result === 'L') { tot.losses += 1; sRec.losses += 1; }
+      });
+    });
+  }
+
   const playerMap = new Map();
   const teamList = [];
 
@@ -1248,10 +1292,15 @@ function buildDataset(selectedSeasons, selectedTeams) {
       const keys = matchingSquads.map(sq => SQUAD_DATA_KEY[sq]);
       const sum = (obj, fallback) => (obj ? keys.reduce((a, k) => a + (obj[k] || 0), 0) : fallback);
       const apps = sum(p.squadAppearances, p.appearances);
+      if (apps <= 0) return;
       const goals = sum(p.squadGoals, p.goals);
       const goalApps = sum(p.squadGoalApps, p.goalApps != null ? p.goalApps : p.appearances);
 
       const key = p.name.toLowerCase();
+      const sWdl = hasMatchStats
+        ? (wdlSeasonMap.get(`${key}|${sName}`) || { wins: 0, draws: 0, losses: 0 })
+        : { wins: p.wins || 0, draws: p.draws || 0, losses: p.losses || 0 };
+
       let ex = playerMap.get(key);
       if (!ex) {
         ex = { name: p.name, gender: stdGender, seasons: [], teams: [], appearances: 0, goals: 0, goalApps: 0,
@@ -1263,23 +1312,45 @@ function buildDataset(selectedSeasons, selectedTeams) {
       ex.appearances += apps;
       ex.goals += goals;
       ex.goalApps += goalApps;
-      ex.wins += p.wins;
-      ex.draws += p.draws;
-      ex.losses += p.losses;
-      Object.entries(p.squadGoals || {}).forEach(([sq, v]) => { ex.squadGoals[sq] = (ex.squadGoals[sq] || 0) + v; });
-      Object.entries(p.squadAppearances || {}).forEach(([sq, v]) => { ex.squadAppearances[sq] = (ex.squadAppearances[sq] || 0) + v; });
+      if (!hasMatchStats) {
+        ex.wins += sWdl.wins;
+        ex.draws += sWdl.draws;
+        ex.losses += sWdl.losses;
+      }
+
+      const seasonSqGoals = {};
+      const seasonSqApps = {};
+      keys.forEach(sq => {
+        if (p.squadGoals && p.squadGoals[sq] !== undefined) {
+          ex.squadGoals[sq] = (ex.squadGoals[sq] || 0) + p.squadGoals[sq];
+          seasonSqGoals[sq] = p.squadGoals[sq];
+        }
+        if (p.squadAppearances && p.squadAppearances[sq] !== undefined) {
+          ex.squadAppearances[sq] = (ex.squadAppearances[sq] || 0) + p.squadAppearances[sq];
+          seasonSqApps[sq] = p.squadAppearances[sq];
+        }
+      });
+
       ex.perSeason[sName] = {
-        appearances: apps, goals: goals, goalApps: goalApps, wins: p.wins, draws: p.draws, losses: p.losses,
-        teams: matchingSquads, squadGoals: { ...(p.squadGoals || {}) }, squadAppearances: { ...(p.squadAppearances || {}) }
+        appearances: apps, goals: goals, goalApps: goalApps, wins: sWdl.wins, draws: sWdl.draws, losses: sWdl.losses,
+        teams: matchingSquads, squadGoals: seasonSqGoals, squadAppearances: seasonSqApps
       };
     });
   });
 
-  const playerList = Array.from(playerMap.values()).map(p => ({
-    ...p,
-    goalsPerAppearance: p.goalApps > 0 ? parseFloat((p.goals / p.goalApps).toFixed(3)) : 0,
-    winRatio: p.appearances > 0 ? parseFloat((p.wins / p.appearances).toFixed(3)) : 0
-  }));
+  const playerList = Array.from(playerMap.values()).map(p => {
+    const totWdl = hasMatchStats
+      ? (wdlTotalMap.get(p.name.toLowerCase()) || { wins: 0, draws: 0, losses: 0 })
+      : { wins: p.wins, draws: p.draws, losses: p.losses };
+    return {
+      ...p,
+      wins: totWdl.wins,
+      draws: totWdl.draws,
+      losses: totWdl.losses,
+      goalsPerAppearance: p.goalApps > 0 ? parseFloat((p.goals / p.goalApps).toFixed(3)) : 0,
+      winRatio: p.appearances > 0 ? parseFloat((totWdl.wins / p.appearances).toFixed(3)) : 0
+    };
+  });
 
   return { playerList, teamList };
 }
@@ -1387,6 +1458,8 @@ function generateSquadSeasonTopScorerQuestion(rng, isDaily = false, category = '
       const sKey = seasonKeyMap[seasonName] || seasonName;
       const sData = SEASONS_DATA[sKey];
       if (!sData || !sData.players) continue;
+      const squadMeta = (sData.teams || []).find(t => t.squad === squadKey);
+      if (!squadMeta || !squadMeta.scorersRecorded) continue;
 
       // Extract players who played for this squad in this season, or have squad-specific breakdown
       const eligible = sData.players.filter(p => {
@@ -1528,6 +1601,8 @@ function generateSquadSeasonHighestGpgQuestion(rng, isDaily = false, category = 
       const sKey = seasonKeyMap[seasonName] || seasonName;
       const sData = SEASONS_DATA[sKey];
       if (!sData || !sData.players) continue;
+      const squadMeta = (sData.teams || []).find(t => t.squad === squadKey);
+      if (!squadMeta || !squadMeta.scorersRecorded) continue;
 
       // Extract players who played for this squad in this season, requiring >= 2 apps and >= 1 goal
       const eligible = sData.players.filter(p => {
@@ -1728,7 +1803,11 @@ function generateCenturyMilestoneRaceQuestion(players, rng, isDaily = false, cat
       }
       return true;
     }
-    // Normal game mode: player must exist in the active players pool (respects squad and gender filters)
+    // Normal game mode: player, squad, and milestone season must match active filters
+    if (gameState.activeSeasons && gameState.activeSeasons.length > 0 && !gameState.activeSeasons.includes(seasonFromShort(m.season))) {
+      return false;
+    }
+    if (m.bristolTeam && !squadMatchesActive(m.bristolTeam)) return false;
     if (players && players.length > 0) {
       const inPool = players.some(p => p.name.toLowerCase() === mName);
       if (!inPool) return false;
@@ -1744,6 +1823,7 @@ function generateCenturyMilestoneRaceQuestion(players, rng, isDaily = false, cat
       const p1 = shuffled[i];
       const p2 = shuffled[j];
       if (p1.apps === p2.apps) continue;
+      if (p1.gender && p2.gender && p1.gender !== p2.gender) continue;
 
       const sig = `m${target}_${[p1.player, p2.player].sort().join('_')}`;
       if (!isDaily && gameState.recentQuestionSignatures.includes(sig)) continue;
@@ -1758,7 +1838,7 @@ function generateCenturyMilestoneRaceQuestion(players, rng, isDaily = false, cat
         type: 'head_to_head',
         category: 'Milestone Race',
         prompt: `Who reached ${target} career BUCS goals in fewer match appearances?`,
-        context: `BUCS games since 2023/24`,
+        context: `Career BUCS games with recorded scorers`,
         options: [
           {
             title: toTitleCase(p1.player),
@@ -2081,15 +2161,20 @@ function generateOrderingQuestion(players, rng, isDaily = false) {
   const genders = ['Open', 'Female'].filter(g => pool.filter(p => p.gender === g).length >= count);
   if (genders.length === 0) return null;
   const gender = genders[Math.floor(rng() * genders.length)];
-  // Easy: values well spread out; hard: close together.
-  const minGap = lvl === 'easy' ? 4 : (lvl === 'medium' ? 2 : 1);
-  const selected = [];
-  for (const p of seededShuffle(pool.filter(p => p.gender === gender), rng)) {
-    const v = stat.val(p);
-    if (selected.every(s => Math.abs(s.val - v) >= minGap)) {
-      selected.push({ id: p.name.replace(/[^A-Za-z0-9]+/g, '_'), name: p.name, teams: p.teams.map(squadShort).join(', '), val: v, displayVal: stat.fmt(v) });
-      if (selected.length === count) break;
+  // Easy: prefer well-spread values, stepping down gracefully on compact single-season pools.
+  const gapSteps = lvl === 'easy' ? [4, 2, 1] : (lvl === 'medium' ? [2, 1] : [1]);
+  const genderPool = pool.filter(p => p.gender === gender);
+  let selected = [];
+  for (const minGap of gapSteps) {
+    selected = [];
+    for (const p of seededShuffle(genderPool, rng)) {
+      const v = stat.val(p);
+      if (selected.every(s => Math.abs(s.val - v) >= minGap)) {
+        selected.push({ id: p.name.replace(/[^A-Za-z0-9]+/g, '_'), name: p.name, teams: p.teams.map(squadShort).join(', '), val: v, displayVal: stat.fmt(v) });
+        if (selected.length === count) break;
+      }
     }
+    if (selected.length === count) break;
   }
   if (selected.length < count) return null;
   const sortedDesc = [...selected].sort((a, b) => b.val - a.val);
@@ -2277,7 +2362,8 @@ function generateStatSheetGuessQuestion(players, rng) {
   const distractors = lvl === 'hard' ? byCloseness.slice(0, 3)
     : (lvl === 'medium' ? seededShuffle(byCloseness.slice(0, 8), rng).slice(0, 3) : seededShuffle(same, rng).slice(0, 3));
   const options = seededShuffle([target, ...distractors], rng);
-  const seasons = [...target.seasons].sort();
+  const goalSeasons = Object.keys(target.perSeason || {}).filter(s => target.perSeason[s].goalApps > 0).sort();
+  const seasons = goalSeasons.length > 0 ? goalSeasons : [...target.seasons].sort();
   return {
     signature: `ssg_${target.name}`,
     type: 'stat_sheet_guess',
@@ -2287,14 +2373,14 @@ function generateStatSheetGuessQuestion(players, rng) {
     statCard: {
       kicker: 'BUCS record',
       goals: target.goals,
-      appearances: target.appearances,
+      appearances: target.goalApps,
       gpg: target.goalsPerAppearance.toFixed(2),
       seasons: seasons.length > 1 ? `${seasons[0]} to ${seasons[seasons.length - 1]}` : seasons[0],
       teams: target.teams.map(squadShort).join(', ')
     },
-    options: options.map(p => ({ title: p.name, val: p.goals, displayVal: `${p.goals} goals · ${p.appearances} apps` })),
+    options: options.map(p => ({ title: p.name, val: p.goals, displayVal: `${p.goals} goals · ${p.goalApps} games` })),
     correctIndex: options.indexOf(target),
-    explanation: `${target.name}: ${target.goals} goals in ${target.appearances} appearances (${target.teams.map(squadShort).join(', ')}).`
+    explanation: `${target.name}: ${target.goals} goals in ${target.goalApps} recorded games (${target.teams.map(squadShort).join(', ')}).`
   };
 }
 
@@ -2447,13 +2533,9 @@ function generateSquadSortingQuestion(players, rng, isDaily = false, category = 
     const canDoOpen = hasOpen1 && hasOpen2;
     const canDoFem = hasFem1 && hasFem2;
 
+    if (!canDoOpen && !canDoFem) return null;
     if (canDoOpen && canDoFem) useOpen = rng() < 0.5;
-    else if (canDoFem) useOpen = false;
-    else if (!canDoOpen) {
-      const openCount = players.filter(p => p.gender === 'Open').length;
-      const femCount = players.filter(p => p.gender === 'Female').length;
-      useOpen = openCount >= femCount;
-    }
+    else useOpen = canDoOpen;
   }
 
   const squadA = useOpen ? "Bristol Open 1st Team" : "Bristol Women's 1st Team";
@@ -2557,7 +2639,7 @@ function generatePrecisionSliderQuestion(players) {
     if (!p.perSeason) return;
     Object.keys(p.perSeason).forEach(s => {
       const sp = p.perSeason[s];
-      if (sp.goals >= 3 && sp.appearances >= 2) {
+      if (sp.goals >= 3 && sp.goalApps >= 2) {
         candidates.push({ player: p, season: s, stats: sp });
       }
     });
@@ -2580,14 +2662,14 @@ function generatePrecisionSliderQuestion(players) {
     type: 'precision_slider',
     category: 'Single Campaign Goal Estimate',
     prompt: `Estimate ${toTitleCase(player.name)}'s goals in ${season}`,
-    context: `${teamSquad} • ${stats.appearances} apps (team played ${teamGames}) • ±1 accepted`,
+    context: `${teamSquad} • ${stats.goalApps} games (team played ${teamGames}) • ±1 accepted`,
     player: player,
     season: season,
     actual: stats.goals,
     teamGames: teamGames,
     maxVal: maxVal,
     defaultVal: defaultVal,
-    explanation: `${toTitleCase(player.name)} scored exactly ${stats.goals} goals in ${stats.appearances} caps during the ${season} campaign (team played ${teamGames} games that season).`
+    explanation: `${toTitleCase(player.name)} scored exactly ${stats.goals} goals in ${stats.goalApps} recorded games during the ${season} campaign (team played ${teamGames} games that season).`
   };
 }
 
@@ -2603,6 +2685,13 @@ function generateScoreBuilderQuestion(rng, isDaily = false, category = 'mixed') 
         sourceMatches = sourceMatches.filter(m => (m.bristolTeam.toLowerCase().includes('open') || m.bristolTeam.toLowerCase().includes("men's")) && !m.bristolTeam.toLowerCase().includes("women"));
       } else if (category === 'womens') {
         sourceMatches = sourceMatches.filter(m => m.bristolTeam.toLowerCase().includes('women') || m.bristolTeam.toLowerCase().includes('female'));
+      }
+    } else {
+      if (gameState.activeTeams && gameState.activeTeams.length > 0) {
+        sourceMatches = sourceMatches.filter(m => squadMatchesActive(m.bristolTeam));
+      }
+      if (gameState.activeSeasons && gameState.activeSeasons.length > 0) {
+        sourceMatches = sourceMatches.filter(m => gameState.activeSeasons.includes(seasonFromShort(m.season)));
       }
     }
     candidates = sourceMatches
@@ -2622,26 +2711,7 @@ function generateScoreBuilderQuestion(rng, isDaily = false, category = 'mixed') 
       });
   }
 
-  if (candidates.length === 0) {
-    const fallbackList = [
-      { id: "sb_o1_cardiff_2026", team: "Bristol Open 1st Team", date: "07 Oct 2026", opp: "Cardiff Open 1st Team", venue: "Away", bristolScore: 19, oppScore: 9, result: "Win" },
-      { id: "sb_o1_bath_2026", team: "Bristol Open 1st Team", date: "28 Oct 2026", opp: "Bath Open 1st Team", venue: "Away", bristolScore: 8, oppScore: 6, result: "Win" },
-      { id: "sb_o2_aber_2025", team: "Bristol Open 2nd Team", date: "18 Oct 2025", opp: "Aberystwyth Open 1st Team", venue: "Home", bristolScore: 18, oppScore: 8, result: "Win" },
-      { id: "sb_o1_oxford_2026", team: "Bristol Open 1st Team", date: "21 Oct 2026", opp: "Oxford Open 1st Team", venue: "Home", bristolScore: 14, oppScore: 8, result: "Win" },
-      { id: "sb_w1_cardiff_2023", team: "Bristol Women's 1st Team", date: "22 Nov 2023", opp: "Cardiff Women's 1st Team", venue: "Home", bristolScore: 29, oppScore: 12, result: "Win" },
-      { id: "sb_f1_exeter_2025", team: "Bristol Women's 1st Team", date: "22 Oct 2025", opp: "Exeter Women's 1st Team", venue: "Home", bristolScore: 22, oppScore: 7, result: "Win" },
-      { id: "sb_f2_swansea_2026", team: "Bristol Women's 2nd Team", date: "07 Feb 2026", opp: "Swansea Women's 1st Team", venue: "Home", bristolScore: 13, oppScore: 14, result: "Loss" },
-      { id: "sb_f1_cardiff_2026", team: "Bristol Women's 1st Team", date: "21 Oct 2026", opp: "Cardiff Women's 1st Team", venue: "Away", bristolScore: 9, oppScore: 13, result: "Loss" },
-      { id: "sb_o1_cardiffmet_2025", team: "Bristol Open 1st Team", date: "08 Oct 2025", opp: "Cardiff Met Open 1st Team", venue: "Home", bristolScore: 17, oppScore: 6, result: "Win" }
-    ];
-    if (isDaily && category === 'mens') {
-      candidates = fallbackList.filter(f => f.team.includes('Open'));
-    } else if (isDaily && category === 'womens') {
-      candidates = fallbackList.filter(f => f.team.includes("Women's"));
-    } else {
-      candidates = fallbackList;
-    }
-  }
+  if (candidates.length === 0) return null;
 
   const available = isDaily ? candidates : candidates.filter(m => !gameState.recentQuestionSignatures.includes(m.id));
   const pool = available.length > 0 ? available : candidates;
@@ -2705,23 +2775,11 @@ function generateMissingStarterQuestion(rng, isDaily = false, category = 'mixed'
       candidateMatches = candidateMatches.filter(m => squadMatchesActive(m.bristolTeam));
     }
     if (gameState.activeSeasons && gameState.activeSeasons.length > 0) {
-      const seasonFiltered = candidateMatches.filter(m => {
+      candidateMatches = candidateMatches.filter(m => {
         const fullSeason = seasonMap[m.season] || m.season;
         return gameState.activeSeasons.includes(fullSeason);
       });
-      if (seasonFiltered.length > 0) {
-        candidateMatches = seasonFiltered;
-      }
     }
-  }
-
-  // Safety fallback if active squad filter was overly restrictive
-  if (candidateMatches.length === 0 && !isDaily && gameState.activeTeams && gameState.activeTeams.length > 0) {
-    candidateMatches = MATCH_STATS.matches.filter(m => {
-      if (!m.roster || !Array.isArray(m.roster)) return false;
-      const scorers = m.roster.filter(p => p && p.goals >= 1);
-      return m.scorersRecorded && scorers.length >= 2 && squadMatchesActive(m.bristolTeam);
-    });
   }
 
   if (candidateMatches.length === 0) return null;
@@ -2890,16 +2948,15 @@ function generateDualCitizenQuestion(players, rng, isDaily = false, category = '
   if (!rng) rng = Math.random;
   if (!players || players.length < 4) return null;
 
-  const isFemale = (isDaily && category === 'womens') || (!isDaily && gameState.activeTeams.some(t => t.startsWith('Female') || t.startsWith("Women")));
-  const isOpen = (isDaily && category === 'mens') || (!isDaily && gameState.activeTeams.some(t => t.startsWith('Open') || t.startsWith("Men")));
-
   let targetGender = 'Open';
   if (isDaily) {
-    targetGender = category === 'womens' ? 'Female' : 'Open';
+    targetGender = category === 'womens' ? 'Female' : (category === 'mens' ? 'Open' : (rng() < 0.5 ? 'Open' : 'Female'));
   } else {
-    if (isFemale && !isOpen) targetGender = 'Female';
-    else if (isOpen && !isFemale) targetGender = 'Open';
-    else targetGender = rng() < 0.5 ? 'Open' : 'Female';
+    const canDoOpen = squadMatchesActive('Open 1') && squadMatchesActive('Open 2');
+    const canDoFem = squadMatchesActive("Women's 1") && squadMatchesActive("Women's 2");
+    if (!canDoOpen && !canDoFem) return null;
+    if (canDoOpen && canDoFem) targetGender = rng() < 0.5 ? 'Open' : 'Female';
+    else targetGender = canDoOpen ? 'Open' : 'Female';
   }
 
   const team1Key = targetGender === 'Female' ? "Women's 1" : "Open 1";
