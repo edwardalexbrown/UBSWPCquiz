@@ -125,6 +125,68 @@
     },
     {
       "season": "23-24",
+      "team": "1st",
+      "fixtureId": "Fixtures/xz62iajq5vw",
+      "date": "2024-02-21",
+      "opponent": "Edinburgh Men's 1",
+      "source": "Hand-entered Bristol scorers (BUCS Play has the Bristol team sheet but no Bristol scorers)",
+      "players": [
+        {
+          "name": "Ahmed Zaghw",
+          "goals": 0
+        },
+        {
+          "name": "Ben Barnish",
+          "goals": 0
+        },
+        {
+          "name": "Ben Naish",
+          "goals": 3
+        },
+        {
+          "name": "Charlie Shay",
+          "goals": 0
+        },
+        {
+          "name": "Conell Sareen",
+          "goals": 0
+        },
+        {
+          "name": "Conor Egan",
+          "goals": 0
+        },
+        {
+          "name": "Edward Handley",
+          "goals": 0
+        },
+        {
+          "name": "Edward Pauling",
+          "goals": 1
+        },
+        {
+          "name": "Harry Collins",
+          "goals": 0
+        },
+        {
+          "name": "James Allan",
+          "goals": 0
+        },
+        {
+          "name": "Lloyd Stein",
+          "goals": 2
+        },
+        {
+          "name": "Max Rowley Sanchez",
+          "goals": 1
+        },
+        {
+          "name": "Sasha Lamb",
+          "goals": 0
+        }
+      ]
+    },
+    {
+      "season": "23-24",
       "team": "2nd",
       "fixtureId": "Fixtures/kvimvwsqb9eho",
       "date": "2023-12-06",
