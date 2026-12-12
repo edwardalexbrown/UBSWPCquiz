@@ -623,13 +623,17 @@ function updateSettingsVisibility() {
   const sBtn = document.getElementById('settingsToggleBtn');
   const homeScreen = document.getElementById('homeScreen');
   const summaryPanel = document.getElementById('summaryPanel');
+  const settingsModal = document.getElementById('settingsModal');
 
   const isHome = homeScreen && homeScreen.style.display !== 'none';
   const isSummary = summaryPanel && summaryPanel.style.display !== 'none';
 
   const isDailyActive = (gameState.gameMode === 'daily' || gameState.gameMode === 'guess' || gameState.gameMode === 'grid');
+  if (settingsModal) {
+    settingsModal.classList.toggle('daily-settings-mode', isDailyActive);
+  }
   if (sBtn) {
-    const show = !isDailyActive && (isHome || isSummary);
+    const show = isHome || isSummary;
     sBtn.style.display = 'inline-flex';
     sBtn.style.visibility = show ? 'visible' : 'hidden';
     sBtn.style.pointerEvents = show ? 'auto' : 'none';
@@ -738,6 +742,8 @@ function toggleSettingsModal() {
 
   const isHidden = (modal.style.display === 'none' || modal.style.display === '');
   if (isHidden) {
+    const isDailyActive = (gameState.gameMode === 'daily' || gameState.gameMode === 'guess' || gameState.gameMode === 'grid');
+    modal.classList.toggle('daily-settings-mode', isDailyActive);
     modal.style.display = 'flex';
   } else {
     modal.style.display = 'none';

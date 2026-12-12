@@ -8307,3 +8307,10 @@ body.dark-mode .challenge-qscore.incorrect {
   }
 }
 
+/* Daily tab Settings modal: hide Classic-only filters (Seasons, Squads, Question Types) */
+#settingsModal.daily-settings-mode .classic-only-setting,
+#settingsModal.daily-settings-mode #settingsSelectionError {
+  display: none !important;
+}
+
+
