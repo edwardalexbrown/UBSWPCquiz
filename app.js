@@ -391,6 +391,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadHighScores();
   updateTopRecordUI();
   updateHomeUI();
+  loadPersistedSettings();
   applyFiltersLive(false); // prepare dataset without auto-starting question
   updateSettingsVisibility();
 });
@@ -928,6 +929,7 @@ function applyFiltersLive(autoLoad = true) {
   const subtag = document.getElementById('hudConjunction');
   if (subtag) subtag.textContent = `Since ${earliest} • ${squadLabel}`;
 
+  savePersistedSettings({ seasons, teams, difficulty, qtypes, statlineShowTeams: gameState.statlineShowTeams });
   updateHomeUI();
 
   if (autoLoad && document.getElementById('gameplayContainer').style.display !== 'none') {
@@ -936,6 +938,72 @@ function applyFiltersLive(autoLoad = true) {
     }
   }
   return true;
+}
+
+const SETTINGS_STORAGE_KEY = 'bristol_quiz_settings_v1';
+
+function savePersistedSettings(payload) {
+  try {
+    safeStorageSet(SETTINGS_STORAGE_KEY, JSON.stringify(payload));
+  } catch (e) {}
+}
+
+function loadPersistedSettings() {
+  try {
+    const raw = safeStorageGet(SETTINGS_STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== 'object') return;
+
+    if (typeof saved.difficulty === 'string') {
+      const radio = document.querySelector(`input[name="difficulty"][value="${saved.difficulty}"]`);
+      if (radio) radio.checked = true;
+    }
+    if (Array.isArray(saved.seasons) && saved.seasons.length > 0) {
+      const set = new Set(saved.seasons);
+      document.querySelectorAll('input[name="season"]').forEach(cb => {
+        cb.checked = set.has(cb.value);
+      });
+    }
+    if (Array.isArray(saved.teams) && saved.teams.length > 0) {
+      const set = new Set(saved.teams);
+      document.querySelectorAll('input[name="team"]').forEach(cb => {
+        cb.checked = set.has(cb.value);
+      });
+    }
+    if (Array.isArray(saved.qtypes) && saved.qtypes.length > 0) {
+      const set = new Set(saved.qtypes);
+      document.querySelectorAll('input[name="qtype"]').forEach(cb => {
+        cb.checked = set.has(cb.value);
+      });
+    }
+    if (typeof saved.statlineShowTeams === 'boolean') {
+      const showTeamsEl = document.getElementById('statlineShowTeams');
+      if (showTeamsEl) showTeamsEl.checked = saved.statlineShowTeams;
+    }
+  } catch (e) {}
+}
+
+function resetSettingsToDefaults() {
+  try { localStorage.removeItem(SETTINGS_STORAGE_KEY); } catch (e) {}
+
+  const easyRadio = document.querySelector('input[name="difficulty"][value="easy"]');
+  if (easyRadio) easyRadio.checked = true;
+
+  document.querySelectorAll('input[name="season"]').forEach(cb => {
+    cb.checked = !isNonBucsSeason(cb.value);
+  });
+  document.querySelectorAll('input[name="team"]').forEach(cb => {
+    cb.checked = true;
+  });
+  document.querySelectorAll('input[name="qtype"]').forEach(cb => {
+    const isHard = cb.value === 'precision_slider' || cb.value === 'score_builder' || !!cb.closest('.expert-topics-card');
+    cb.checked = !isHard;
+  });
+  const showTeamsEl = document.getElementById('statlineShowTeams');
+  if (showTeamsEl) showTeamsEl.checked = true;
+
+  applyFiltersLive(false);
 }
 
 function standardizeSquad(teamName) {
@@ -5702,8 +5770,8 @@ function renderLeaderboard() {
 
 // ==========================================================================
 // CHALLENGE A TEAMMATE (6-DIGIT VERBAL CODE • 5 / 7 / 10-QUESTION SPRINT)
-// 7 team presets × 31 non-empty season bitmasks (5 seasons) × 3 difficulties × 3 lengths = 1,953 combos
-// floor(1,000,000 / 1,953) = 512 unique seeds per (team, custom seasons, difficulty, question count)
+// 7 team presets × 127 non-empty season bitmasks (7 seasons) × 3 difficulties × 3 lengths = 8,001 combos
+// floor(1,000,000 / 8,001) = 124 unique seeds per (team, custom seasons, difficulty, question count)
 // ==========================================================================
 
 const CHALLENGE_TEAM_PRESETS = [
@@ -5721,7 +5789,9 @@ const CHALLENGE_SEASONS_BITS = [
   { bit: 2, full: '2025/26', short: '25/26' },
   { bit: 4, full: '2024/25', short: '24/25' },
   { bit: 8, full: '2023/24', short: '23/24' },
-  { bit: 16, full: '2022/23', short: '22/23' }
+  { bit: 16, full: '2022/23', short: '22/23' },
+  { bit: 32, full: '2021/22', short: '21/22' },
+  { bit: 64, full: 'EUSA 2023', short: 'EUSA 23' }
 ];
 
 const CHALLENGE_DIFF_PRESETS = [
@@ -5733,11 +5803,11 @@ const CHALLENGE_DIFF_PRESETS = [
 const CHALLENGE_COUNT_PRESETS = [5, 7, 10];
 const CHALLENGE_DEFAULT_COUNT_IDX = 2; // 10 questions
 
-const CHALLENGE_SEASON_COMBOS = 31; // bitmasks 1..31
+const CHALLENGE_SEASON_COMBOS = (1 << CHALLENGE_SEASONS_BITS.length) - 1; // 127 (bitmasks 1..127)
 const CHALLENGE_DIFF_COUNT = CHALLENGE_DIFF_PRESETS.length; // 3
 const CHALLENGE_LENGTH_COUNT = CHALLENGE_COUNT_PRESETS.length; // 3
-const CHALLENGE_COMBO_COUNT = CHALLENGE_TEAM_PRESETS.length * CHALLENGE_SEASON_COMBOS * CHALLENGE_DIFF_COUNT * CHALLENGE_LENGTH_COUNT; // 1953
-const CHALLENGE_MAX_SEED = Math.floor(1000000 / CHALLENGE_COMBO_COUNT); // 512
+const CHALLENGE_COMBO_COUNT = CHALLENGE_TEAM_PRESETS.length * CHALLENGE_SEASON_COMBOS * CHALLENGE_DIFF_COUNT * CHALLENGE_LENGTH_COUNT; // 8,001
+const CHALLENGE_MAX_SEED = Math.floor(1000000 / CHALLENGE_COMBO_COUNT); // 124
 let currentChallengeSeed = Math.floor(Math.random() * CHALLENGE_MAX_SEED);
 
 function getChallengePersonalBest() {
@@ -5748,7 +5818,7 @@ function getSelectedChallengeSeasonMask() {
   const pills = document.querySelectorAll('#chSeasonPills .ch-season-pill.active');
   let mask = 0;
   pills.forEach(p => { mask |= parseInt(p.dataset.bit || '0', 10); });
-  return mask > 0 ? mask : 31;
+  return mask > 0 ? mask : 63; // default all 6 BUCS seasons
 }
 
 function getSelectedChallengeCountIdx() {
@@ -5782,7 +5852,9 @@ function decodeSeasonMask(mask) {
   const picked = CHALLENGE_SEASONS_BITS.filter(s => (mask & s.bit) !== 0);
   const seasons = picked.map(s => s.full);
   let label = 'All Seasons';
-  if (picked.length < CHALLENGE_SEASONS_BITS.length) {
+  if (mask === 63) {
+    label = 'All BUCS Seasons';
+  } else if (picked.length < CHALLENGE_SEASONS_BITS.length) {
     label = picked.map(s => s.short).join(', ');
   }
   return { seasons, label };
@@ -5811,7 +5883,7 @@ function decodeChallengeCode(raw) {
   const sIdx = rem2 % CHALLENGE_SEASON_COMBOS;
   const teamIdx = Math.floor(rem2 / CHALLENGE_SEASON_COMBOS);
   const seasonMask = sIdx + 1;
-  if (!CHALLENGE_TEAM_PRESETS[teamIdx] || !CHALLENGE_DIFF_PRESETS[diffIdx] || !CHALLENGE_COUNT_PRESETS[countIdx] || seasonMask < 1 || seasonMask > 31) {
+  if (!CHALLENGE_TEAM_PRESETS[teamIdx] || !CHALLENGE_DIFF_PRESETS[diffIdx] || !CHALLENGE_COUNT_PRESETS[countIdx] || seasonMask < 1 || seasonMask > CHALLENGE_SEASON_COMBOS) {
     return null;
   }
   return {

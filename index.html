@@ -690,8 +690,9 @@
           </div>
         </div>
 
-        <div class="modal-footer">
-          <button class="ghost-btn full-btn" onclick="toggleSettingsModal()">Done</button>
+        <div class="modal-footer" style="display: flex; gap: 10px;">
+          <button type="button" class="ghost-btn classic-only-setting" style="flex: 1;" onclick="resetSettingsToDefaults()">Reset Defaults</button>
+          <button type="button" class="ghost-btn full-btn" style="flex: 1;" onclick="toggleSettingsModal()">Done</button>
         </div>
       </div>
     </div>
@@ -879,6 +880,8 @@
                 <button type="button" class="ch-season-pill active" data-bit="4" onclick="toggleChallengeSeasonPill(this)">24/25</button>
                 <button type="button" class="ch-season-pill active" data-bit="8" onclick="toggleChallengeSeasonPill(this)">23/24</button>
                 <button type="button" class="ch-season-pill active" data-bit="16" onclick="toggleChallengeSeasonPill(this)">22/23</button>
+                <button type="button" class="ch-season-pill active" data-bit="32" onclick="toggleChallengeSeasonPill(this)">21/22</button>
+                <button type="button" class="ch-season-pill" data-bit="64" onclick="toggleChallengeSeasonPill(this)">EUSA 23</button>
               </div>
             </div>
 
@@ -1088,7 +1091,7 @@
 
   <script src="data.js?v=20261212c"></script>
   <script src="match_stats.js?v=20261212c"></script>
-  <script src="app.js?v=20261212g"></script>
+  <script src="app.js?v=20261212h"></script>
   <script src="guess.js?v=20261212b"></script>
   <script src="grid.js?v=20261212e"></script>
 </body>
