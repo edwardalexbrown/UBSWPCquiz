@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#6d1a34">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>UBSWPC Mastermind</title>
-  <link rel="stylesheet" href="style.css?v=20261212e">
+  <link rel="stylesheet" href="style.css?v=20261212f">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,200;0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -849,18 +849,12 @@
         </div>
 
         <div class="modal-body stats-modal-body">
-          <div class="challenge-block">
-            <div class="challenge-block-title">Join with 6-Digit Code</div>
-            <div class="challenge-join-row">
-              <input type="text" id="challengeJoinInput" class="stats-search-input challenge-code-input" placeholder="e.g. 482-915" inputmode="numeric" maxlength="7" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();joinChallengeByCode();}">
-              <button type="button" class="outline-btn challenge-go-btn" onclick="joinChallengeByCode()">Play</button>
-            </div>
-            <div id="challengeJoinError" class="stats-meta-note challenge-error" style="display: none;"></div>
+          <div class="challenge-tabs" id="challengeTabs" role="tablist">
+            <button type="button" class="challenge-tab active" data-tab="host" onclick="switchChallengeTab('host')" role="tab" aria-selected="true">Host</button>
+            <button type="button" class="challenge-tab" data-tab="join" onclick="switchChallengeTab('join')" role="tab" aria-selected="false">Join</button>
           </div>
 
-          <div class="challenge-divider"></div>
-
-          <div class="challenge-block">
+          <div class="challenge-block" id="challengeHostPanel">
             <div class="stats-controls-row challenge-select-row">
               <select id="chTeamSelect" class="stats-select" aria-label="Team" onchange="refreshGeneratedChallengeCode()">
                 <option value="0">All Squads</option>
@@ -914,6 +908,15 @@
             </div>
 
             <button type="button" class="outline-btn full-btn" onclick="startCreatedChallenge()">Start Man Up</button>
+          </div>
+
+          <div class="challenge-block" id="challengeJoinPanel" style="display: none;">
+            <div class="challenge-block-title">Join with 6-Digit Code</div>
+            <div class="challenge-join-row">
+              <input type="text" id="challengeJoinInput" class="stats-search-input challenge-code-input" placeholder="e.g. 482-915" inputmode="numeric" maxlength="7" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();joinChallengeByCode();}">
+              <button type="button" class="outline-btn challenge-go-btn" onclick="joinChallengeByCode()">Play</button>
+            </div>
+            <div id="challengeJoinError" class="stats-meta-note challenge-error" style="display: none;"></div>
           </div>
         </div>
 
@@ -1100,7 +1103,7 @@
 
   <script src="data.js?v=20261212d"></script>
   <script src="match_stats.js?v=20261212d"></script>
-  <script src="app.js?v=20261212k"></script>
+  <script src="app.js?v=20261212l"></script>
   <script src="guess.js?v=20261212b"></script>
   <script src="grid.js?v=20261212e"></script>
 </body>

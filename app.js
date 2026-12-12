@@ -5946,6 +5946,23 @@ function decodeChallengeCode(raw) {
   };
 }
 
+function switchChallengeTab(tab) {
+  const isJoin = tab === 'join';
+  const hostPanel = document.getElementById('challengeHostPanel');
+  const joinPanel = document.getElementById('challengeJoinPanel');
+  if (hostPanel) hostPanel.style.display = isJoin ? 'none' : 'flex';
+  if (joinPanel) joinPanel.style.display = isJoin ? 'flex' : 'none';
+  document.querySelectorAll('#challengeTabs .challenge-tab').forEach(btn => {
+    const active = btn.dataset.tab === (isJoin ? 'join' : 'host');
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  if (isJoin) {
+    const joinInput = document.getElementById('challengeJoinInput');
+    if (joinInput) setTimeout(() => joinInput.focus(), 40);
+  }
+}
+
 function openChallengeModal(prefillCode = null) {
   const settings = document.getElementById('settingsModal');
   if (settings) settings.style.display = 'none';
@@ -5962,6 +5979,7 @@ function openChallengeModal(prefillCode = null) {
   }
   rerollChallengeCode();
   modal.style.display = 'flex';
+  switchChallengeTab(prefillCode ? 'join' : 'host');
 }
 
 function closeChallengeModal() {
