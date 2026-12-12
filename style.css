@@ -7937,3 +7937,22 @@ a,
     margin: 2px auto !important;
   }
 }
+
+/* Grid bottom action buttons: evenly spaced and centred on one row */
+.grid-controls-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 28px !important;
+  width: 100% !important;
+  flex-wrap: nowrap !important;
+}
+
+.grid-controls-row .grid-primary-btn,
+.grid-controls-row .grid-small-btn {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  white-space: nowrap !important;
+  padding: 8px 6px !important;
+}
