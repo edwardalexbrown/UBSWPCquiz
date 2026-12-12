@@ -7312,7 +7312,7 @@ body.dark-mode .grid-controls-row button:hover {
   }
 
   /* Fill full vertical space between prompt and bottom action bar */
-  .interaction-arena {
+  .interaction-arena:not([style*="display: none"]) {
     flex: 1 1 auto !important;
     min-height: 0 !important;
     display: flex !important;
@@ -7320,6 +7320,10 @@ body.dark-mode .grid-controls-row button:hover {
     justify-content: space-evenly !important;
     gap: 10px !important;
     padding: 4px 0 !important;
+  }
+
+  #interactionArena[style*="display: none"] {
+    display: none !important;
   }
 
   /* 1. Comparison (Head-to-Head 2-column) */
