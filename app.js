@@ -2642,7 +2642,7 @@ function getPlayerSeasonSquadAppearances(p, sKey, seasonName, stdSquad) {
   // 3. Fallback: check actual match rosters in MATCH_STATS for this specific team and season
   if (typeof MATCH_STATS !== 'undefined' && MATCH_STATS.matches) {
     let matchCount = 0;
-    const seasonCode = (mSeason) => (typeof seasonMap !== 'undefined' && seasonMap[mSeason]) ? seasonMap[mSeason] : mSeason;
+    const seasonCode = (mSeason) => seasonFromShort(mSeason);
     MATCH_STATS.matches.forEach(m => {
       if (standardizeSquad(m.bristolTeam) === stdSquad && seasonCode(m.season) === seasonName) {
         if (m.roster && m.roster.some(r => (r.name || '').toLowerCase() === pName)) {
@@ -2930,7 +2930,7 @@ function generateMissingStarterQuestion(rng, isDaily = false, category = 'mixed'
 
   function tryBuildQuestion(m, checkRecentSig = true) {
     const stdSquad = standardizeSquad(m.bristolTeam);
-    const seasonName = seasonMap[m.season] || m.season;
+    const seasonName = seasonFromShort(m.season);
     const sKey = (typeof seasonKeyMap !== 'undefined' && seasonKeyMap[seasonName]) ? seasonKeyMap[seasonName] : seasonName;
 
     // Build the pool of players who played at least one game for this team that season
@@ -4869,7 +4869,7 @@ function restartGame() {
 function generateDailyQuestionsForDate(dateStr, category = 'mixed') {
   const saved = { seasons: gameState.activeSeasons, teams: gameState.activeTeams, players: gameState.filteredPlayers, filteredTeams: gameState.filteredTeams, sigs: gameState.recentQuestionSignatures };
   const squads = category === 'mens' ? ['Open 1', 'Open 2'] : (category === 'womens' ? ['Female 1', 'Female 2'] : ['Open 1', 'Open 2', 'Female 1', 'Female 2']);
-  gameState.activeSeasons = [...ALL_SEASONS];
+  gameState.activeSeasons = ALL_SEASONS.filter(s => !isNonBucsSeason(s));
   gameState.activeTeams = squads;
   const dataset = buildDataset(gameState.activeSeasons, squads);
   gameState.filteredPlayers = dataset.playerList;
