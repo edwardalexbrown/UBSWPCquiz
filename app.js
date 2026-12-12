@@ -156,19 +156,32 @@ function setNightMode(enableDark, save = true) {
   setColorTheme(enableDark ? 'dark' : 'light', save);
 }
 
+function syncSafariThemeColor(effectiveTheme) {
+  const bg = effectiveTheme === 'dark' ? '#0d1117' : (effectiveTheme === 'maroon' ? '#6d1a34' : '#ffffff');
+  document.documentElement.style.backgroundColor = bg;
+  document.body.style.backgroundColor = bg;
+  document.documentElement.style.colorScheme = effectiveTheme === 'light' ? 'light' : 'dark';
+  // Replace <meta name="theme-color"> so iOS Safari repaints the bottom address bar immediately
+  document.querySelectorAll('meta[name="theme-color"]').forEach(el => el.remove());
+  const meta = document.createElement('meta');
+  meta.name = 'theme-color';
+  meta.content = bg;
+  document.head.appendChild(meta);
+}
+
 function setColorTheme(theme, save = true) {
   const validTheme = (theme === 'dark') ? 'dark' : ((theme === 'maroon') ? 'maroon' : 'light');
   gameState.theme = validTheme;
   gameState.nightMode = (validTheme === 'dark');
 
   document.body.classList.remove('dark-mode', 'theme-maroon');
-  if (gameState.graphicsStyle !== 'accessibility') {
-    if (validTheme === 'dark') {
-      document.body.classList.add('dark-mode');
-    } else if (validTheme === 'maroon') {
-      document.body.classList.add('theme-maroon');
-    }
+  const effectiveTheme = (gameState.graphicsStyle === 'accessibility') ? 'light' : validTheme;
+  if (effectiveTheme === 'dark') {
+    document.body.classList.add('dark-mode');
+  } else if (effectiveTheme === 'maroon') {
+    document.body.classList.add('theme-maroon');
   }
+  syncSafariThemeColor(effectiveTheme);
 
   const moonIcon = document.getElementById('nightModeIconMoon');
   const sunIcon = document.getElementById('nightModeIconSun');
