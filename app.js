@@ -593,7 +593,9 @@ function updateHomeUI() {
       const catName = cat === 'mens' ? "Men's Squads" : (cat === 'womens' ? "Women's Squads" : "All Squads (Mixed)");
       scopeVal.textContent = `Daily Quiz • ${catName}`;
     } else if (mode === 'blitz') {
-      scopeVal.textContent = 'Blitz • +2s / -5s';
+      const seasonScopeLabel = formatBlitzSeasonScope(gameState.activeSeasons);
+      const squadScopeLabel = formatSquadScopeSummary(gameState.activeTeams);
+      scopeVal.textContent = `Blitz • ${seasonScopeLabel} • ${squadScopeLabel}`;
     } else if (mode === 'challenge') {
       scopeVal.textContent = 'Set Questions Multiplayer • 6-Digit Code';
     } else {
@@ -641,6 +643,12 @@ function updateSettingsVisibility() {
 
 function startGame() {
   if (gameState.gameMode === 'blitz') {
+    const isValid = applyFiltersLive(false);
+    if (!isValid) {
+      const homeError = document.getElementById('homeSelectionError');
+      if (homeError) homeError.style.display = 'block';
+      return;
+    }
     const modal = document.getElementById('settingsModal');
     if (modal) modal.style.display = 'none';
     startBlitzMode();
@@ -4943,24 +4951,42 @@ function formatSquadShortList(squads) {
 }
 
 // Build player stats for any (seasonScope, teamScope) combination.
-// seasonScope: 'all' or '2025/26' etc.
+// seasonScope: 'all', '2025/26', or an array of seasons (e.g. ['2025/26', '2024/25'])
 // teamScope: 'all' | 'open' | 'female' | 'Open 1' | 'Open 2' | 'Female 1' | 'Female 2'
+//            or an array of canonical squad names (e.g. ['Open 1', 'Open 2'])
 function computeDirectoryStats(seasonScope = 'all', teamScope = 'all') {
   if (typeof SEASONS_DATA === 'undefined') return [];
 
-  const targetSeasonKeys = seasonScope === 'all'
-    ? Object.keys(SEASONS_DATA)
-    : [seasonScope.replace('/', '-')].filter(k => SEASONS_DATA[k]);
+  const canonicalSquads = ['Open 1', 'Open 2', 'Female 1', 'Female 2'];
 
-  const isSingleSquad = ['Open 1', 'Open 2', 'Female 1', 'Female 2'].includes(teamScope);
+  const targetSeasonKeys = Array.isArray(seasonScope)
+    ? [...new Set(seasonScope.map(s => String(s).replace('/', '-')).filter(k => SEASONS_DATA[k]))]
+    : (seasonScope === 'all'
+      ? Object.keys(SEASONS_DATA)
+      : [String(seasonScope).replace('/', '-')].filter(k => SEASONS_DATA[k]));
+  if (targetSeasonKeys.length === 0) return [];
 
-  // Build exact per-squad W-D-L from MATCH_STATS.matches when filtering to a single squad
+  let selectedSquads = null;
+  if (Array.isArray(teamScope)) {
+    selectedSquads = [...new Set(
+      teamScope
+        .map(t => (canonicalSquads.includes(t) ? t : (SQUAD_DATA_KEY[standardizeSquad(t)] || t)))
+        .filter(t => canonicalSquads.includes(t))
+    )];
+    if (selectedSquads.length === 0) return [];
+  } else if (canonicalSquads.includes(teamScope)) {
+    selectedSquads = [teamScope];
+  }
+  const useSquadFilter = Array.isArray(selectedSquads);
+  const selectedSquadSet = useSquadFilter ? new Set(selectedSquads) : null;
+
+  // Build exact per-squad W-D-L from MATCH_STATS.matches when filtering to specific squad(s)
   const squadWdlMap = new Map();
-  if (isSingleSquad && typeof MATCH_STATS !== 'undefined' && Array.isArray(MATCH_STATS.matches)) {
+  if (useSquadFilter && typeof MATCH_STATS !== 'undefined' && Array.isArray(MATCH_STATS.matches)) {
     const shortSeasonSet = new Set(targetSeasonKeys.map(k => k.slice(2))); // '2025-26' -> '25-26'
     MATCH_STATS.matches.forEach(m => {
       if (!shortSeasonSet.has(m.season)) return;
-      if (m.squad !== teamScope) return;
+      if (!selectedSquadSet.has(m.squad)) return;
       if (!Array.isArray(m.roster)) return;
       m.roster.forEach(rp => {
         if (!rp || !rp.name) return;
@@ -4984,8 +5010,10 @@ function computeDirectoryStats(seasonScope = 'all', teamScope = 'all') {
 
     seasonObj.players.forEach(p => {
       const gender = (p.gender === 'Female' || p.gender === 'Women') ? 'Female' : 'Open';
-      if (teamScope === 'open' && gender !== 'Open') return;
-      if (teamScope === 'female' && gender !== 'Female') return;
+      if (!useSquadFilter) {
+        if (teamScope === 'open' && gender !== 'Open') return;
+        if (teamScope === 'female' && gender !== 'Female') return;
+      }
 
       let apps = 0;
       let goals = 0;
@@ -4995,12 +5023,17 @@ function computeDirectoryStats(seasonScope = 'all', teamScope = 'all') {
       let losses = 0;
       let matchedSquads = [];
 
-      if (isSingleSquad) {
-        apps = (p.squadAppearances && p.squadAppearances[teamScope]) ? p.squadAppearances[teamScope] : 0;
+      if (useSquadFilter) {
+        selectedSquads.forEach(sq => {
+          const sqApps = (p.squadAppearances && p.squadAppearances[sq]) ? p.squadAppearances[sq] : 0;
+          if (sqApps > 0) {
+            apps += sqApps;
+            goals += (p.squadGoals && p.squadGoals[sq]) ? p.squadGoals[sq] : 0;
+            goalApps += (p.squadGoalApps && p.squadGoalApps[sq]) ? p.squadGoalApps[sq] : 0;
+            matchedSquads.push(sq);
+          }
+        });
         if (apps <= 0) return;
-        goals = (p.squadGoals && p.squadGoals[teamScope]) ? p.squadGoals[teamScope] : 0;
-        goalApps = (p.squadGoalApps && p.squadGoalApps[teamScope]) ? p.squadGoalApps[teamScope] : 0;
-        matchedSquads = [teamScope];
       } else {
         apps = p.appearances || 0;
         if (apps <= 0) return;
@@ -5010,7 +5043,7 @@ function computeDirectoryStats(seasonScope = 'all', teamScope = 'all') {
         draws = p.draws || 0;
         losses = p.losses || 0;
         if (p.squadAppearances) {
-          ['Open 1', 'Open 2', 'Female 1', 'Female 2'].forEach(sq => {
+          canonicalSquads.forEach(sq => {
             if (p.squadAppearances[sq] > 0) matchedSquads.push(sq);
           });
         }
@@ -5038,7 +5071,7 @@ function computeDirectoryStats(seasonScope = 'all', teamScope = 'all') {
       entry.apps += apps;
       entry.goals += goals;
       entry.goalApps += goalApps;
-      if (!isSingleSquad) {
+      if (!useSquadFilter) {
         entry.wins += wins;
         entry.draws += draws;
         entry.losses += losses;
@@ -5047,7 +5080,7 @@ function computeDirectoryStats(seasonScope = 'all', teamScope = 'all') {
   });
 
   return Array.from(map.values()).map(p => {
-    if (isSingleSquad) {
+    if (useSquadFilter) {
       const wdl = squadWdlMap.get(p.name.toLowerCase()) || { wins: 0, draws: 0, losses: 0 };
       p.wins = wdl.wins;
       p.draws = wdl.draws;
@@ -5979,16 +6012,61 @@ const BLITZ_MAX_TIME = 30.0;
 const BLITZ_BONUS_SEC = 2.0;
 const BLITZ_PENALTY_SEC = 5.0;
 const BLITZ_STATS = [
-  { key: 'goals', label: 'Who has more Career Goals?', eligible: p => p.goalApps > 0, val: p => p.goals, fmt: p => `${p.goals}` },
+  { key: 'goals', label: 'Who has more Career Goals?', filteredLabel: 'Who has more Goals?', isGoalStat: true, eligible: p => p.goalApps > 0, val: p => p.goals, fmt: p => `${p.goals}` },
   { key: 'apps', label: 'Who has more Games Played?', eligible: p => p.apps > 0, val: p => p.apps, fmt: p => `${p.apps}` },
-  { key: 'wins', label: 'Who has more Career Wins?', eligible: p => p.apps > 0, val: p => p.wins, fmt: p => `${p.wins}` },
-  { key: 'gpg', label: 'Who has a higher Goals / Game?', eligible: p => p.goalApps >= STATS_MIN_RATE_APPS, val: p => parseFloat(p.gpg.toFixed(2)), fmt: p => p.gpg.toFixed(2) },
+  { key: 'wins', label: 'Who has more Career Wins?', filteredLabel: 'Who has more Wins?', eligible: p => p.apps > 0, val: p => p.wins, fmt: p => `${p.wins}` },
+  { key: 'gpg', label: 'Who has a higher Goals / Game?', isGoalStat: true, eligible: p => p.goalApps >= STATS_MIN_RATE_APPS, val: p => parseFloat(p.gpg.toFixed(2)), fmt: p => p.gpg.toFixed(2) },
   { key: 'winPct', label: 'Who has a higher Win %?', eligible: p => p.apps >= STATS_MIN_RATE_APPS, val: p => Math.round(p.winPct), fmt: p => `${Math.round(p.winPct)}%` }
 ];
 
 let blitzState = null;
 let blitzTimerId = null;
 let blitzLocked = false;
+
+function formatBlitzSeasonScope(seasons) {
+  const sorted = [...new Set(Array.isArray(seasons) ? seasons : [])].sort();
+  if (sorted.length === 0) return 'All-Time';
+  const allSorted = [...ALL_SEASONS].sort();
+  if (allSorted.length > 0 && sorted.length === allSorted.length && allSorted.every(s => sorted.includes(s))) {
+    return 'All-Time';
+  }
+  if (sorted.length === 1) return sorted[0];
+  const idxs = sorted.map(s => allSorted.indexOf(s));
+  const isContiguous = idxs.every(i => i >= 0) && (idxs[idxs.length - 1] - idxs[0] + 1 === sorted.length);
+  if (isContiguous) return `${sorted[0]}–${sorted[sorted.length - 1]}`;
+  return sorted.join(', ');
+}
+
+function formatSquadScopeSummary(teams) {
+  const list = [...new Set(Array.isArray(teams) ? teams : [])];
+  if (list.length === 0 || list.length === 4) return 'All Squads';
+  const hasO1 = list.includes('Open 1');
+  const hasO2 = list.includes('Open 2');
+  const hasF1 = list.includes('Female 1');
+  const hasF2 = list.includes('Female 2');
+  if (list.length === 2 && hasO1 && hasO2) return 'Open 1s & 2s';
+  if (list.length === 2 && hasF1 && hasF2) return "Women's 1s & 2s";
+  if (list.length <= 2) return formatSquadShortList(list);
+  return `${list.length} Squads`;
+}
+
+function getBlitzSquadLabel(gender, activeTeams) {
+  const mine = (Array.isArray(activeTeams) ? activeTeams : [])
+    .filter(t => gender === 'Female' ? t.startsWith('Female') : t.startsWith('Open'));
+  if (mine.length === 1) return SQUAD_LABEL[mine[0]] || mine[0];
+  return gender === 'Female' ? "Women's 1s & 2s" : 'Open 1s & 2s';
+}
+
+function getBlitzEffectiveSeasons(gender, activeSeasons, activeTeams, isGoalStat) {
+  if (!isGoalStat) return activeSeasons;
+  const recorded = activeSeasons.filter(s => {
+    const d = SEASONS_DATA[seasonKeyMap[s]];
+    return d && d.teams.some(t =>
+      t.gender === gender && t.scorersRecorded && squadMatchesActive(t.name, activeTeams)
+    );
+  });
+  return recorded.length > 0 ? recorded : activeSeasons;
+}
 
 function getBlitzPersonalBest() {
   return parseInt(localStorage.getItem('bristol_pb_blitz') || '0', 10) || 0;
@@ -6003,12 +6081,27 @@ function stopBlitzTimer() {
 
 function startBlitzMode() {
   stopBlitzTimer();
-  const allPlayers = computeDirectoryStats('all', 'all');
-  if (allPlayers.length < 4) return;
+  const activeSeasons = (Array.isArray(gameState.activeSeasons) && gameState.activeSeasons.length > 0)
+    ? [...gameState.activeSeasons]
+    : [...ALL_SEASONS];
+  const activeTeams = (Array.isArray(gameState.activeTeams) && gameState.activeTeams.length > 0)
+    ? [...gameState.activeTeams]
+    : ['Open 1', 'Open 2', 'Female 1', 'Female 2'];
+
+  const allowedGenders = [];
+  if (activeTeams.some(t => t.startsWith('Open'))) allowedGenders.push('Open');
+  if (activeTeams.some(t => t.startsWith('Female'))) allowedGenders.push('Female');
+  if (allowedGenders.length === 0) return;
+
+  const allPlayers = computeDirectoryStats(activeSeasons, activeTeams);
+  if (allPlayers.length < 2) return;
 
   blitzLocked = false;
   blitzState = {
     allPlayers,
+    activeSeasons,
+    activeTeams,
+    allowedGenders,
     timeLeft: BLITZ_MAX_TIME,
     score: 0,
     attempted: 0,
@@ -6067,13 +6160,13 @@ function flashBlitzDelta(text, isPlus) {
 function nextBlitzRound() {
   if (!blitzState) return;
   const statsShuffled = [...BLITZ_STATS].sort(() => Math.random() - 0.5);
-  const genders = ['Open', 'Female'].sort(() => Math.random() - 0.5);
+  const genders = [...blitzState.allowedGenders].sort(() => Math.random() - 0.5);
 
   let chosenStat = null, pA = null, pB = null;
   for (const st of statsShuffled) {
     for (const g of genders) {
       const pool = blitzState.allPlayers.filter(p => p.gender === g && st.eligible(p));
-      if (pool.length < 4) continue;
+      if (pool.length < 2) continue;
       const diff = gameState.difficulty || 'easy';
       const wantEasy = (diff === 'easy') || (diff === 'increasing' && blitzState.score < 5);
       const wantHard = (diff === 'hard') || (diff === 'increasing' && blitzState.score >= 10);
@@ -6086,7 +6179,7 @@ function nextBlitzRound() {
         const vB = st.val(b);
         if (vA === vB) continue;
         const pairKey = `${st.key}|${[a.name, b.name].sort().join('|')}`;
-        if (blitzState.recentPairs.includes(pairKey)) continue;
+        if (tries < 40 && blitzState.recentPairs.includes(pairKey)) continue;
 
         if (tries < 32) {
           const hi = Math.max(vA, vB);
@@ -6123,9 +6216,14 @@ function nextBlitzRound() {
   blitzState.playerA = pA;
   blitzState.playerB = pB;
 
-  const gLabel = pA.gender === 'Female' ? "Women's" : 'Open';
-  document.getElementById('blitzStatBanner').textContent = chosenStat.label;
-  document.getElementById('blitzScopeSub').textContent = `${gLabel} · All-Time${(chosenStat.key === 'gpg' || chosenStat.key === 'winPct') ? ` (min. ${STATS_MIN_RATE_APPS} games)` : ''}`;
+  const allSeasonsSelected = ALL_SEASONS.length > 0 && ALL_SEASONS.every(s => blitzState.activeSeasons.includes(s));
+  const effectiveSeasons = getBlitzEffectiveSeasons(pA.gender, blitzState.activeSeasons, blitzState.activeTeams, Boolean(chosenStat.isGoalStat));
+  const bannerText = (!allSeasonsSelected && chosenStat.filteredLabel) ? chosenStat.filteredLabel : chosenStat.label;
+  const squadText = getBlitzSquadLabel(pA.gender, blitzState.activeTeams);
+  const seasonText = formatBlitzSeasonScope(effectiveSeasons);
+
+  document.getElementById('blitzStatBanner').textContent = bannerText;
+  document.getElementById('blitzScopeSub').textContent = `${squadText} · ${seasonText}${(chosenStat.key === 'gpg' || chosenStat.key === 'winPct') ? ` (min. ${STATS_MIN_RATE_APPS} games)` : ''}`;
   document.getElementById('blitzNameA').textContent = pA.name;
   document.getElementById('blitzSubA').textContent = formatSquadShortList(pA.squads);
   document.getElementById('blitzValA').textContent = '';
