@@ -7956,3 +7956,30 @@ a,
   white-space: nowrap !important;
   padding: 8px 6px !important;
 }
+
+/* Mobile Endless summary: centre the message in the screen while keeping Begin New Series & Main Menu lower */
+@media (max-width: 600px) {
+  #summaryPanel:not([style*="display: none"]) {
+    height: 100% !important;
+    padding: 0 !important;
+  }
+
+  #summaryPanel .summary-content {
+    height: 100% !important;
+    min-height: 100% !important;
+    justify-content: flex-start !important;
+  }
+
+  #summaryPanel .summary-content:has(#summaryBreakdown[style*="display: none"]) #summaryTitle {
+    margin-top: auto !important;
+  }
+
+  #summaryPanel .summary-content:has(#summaryBreakdown[style*="display: none"]) #finalPbDisplay {
+    margin-bottom: auto !important;
+  }
+
+  #summaryPanel .summary-content:has(#summaryBreakdown[style*="display: none"]) .summary-buttons {
+    margin-top: 0 !important;
+    margin-bottom: 12dvh !important;
+  }
+}
