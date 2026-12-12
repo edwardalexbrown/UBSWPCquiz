@@ -7959,28 +7959,44 @@ a,
 
 /* Mobile Endless summary: centre the message in the screen while keeping Begin New Series & Main Menu lower */
 @media (max-width: 600px) {
-  #summaryPanel:not([style*="display: none"]) {
-    height: 100% !important;
+  #summaryPanel.endless-summary:not([style*="display: none"]) {
+    flex: 1 1 0% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
     padding: 0 !important;
   }
 
-  #summaryPanel .summary-content {
-    height: 100% !important;
-    min-height: 100% !important;
-    justify-content: flex-start !important;
+  #summaryPanel.endless-summary .summary-content {
+    flex: 1 1 0% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    padding-bottom: 14dvh !important;
   }
 
-  #summaryPanel .summary-content:has(#summaryBreakdown[style*="display: none"]) #summaryTitle {
-    margin-top: auto !important;
+  #summaryPanel.endless-summary .summary-message-group {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    text-align: center !important;
+    gap: 6px;
   }
 
-  #summaryPanel .summary-content:has(#summaryBreakdown[style*="display: none"]) #finalPbDisplay {
-    margin-bottom: auto !important;
-  }
-
-  #summaryPanel .summary-content:has(#summaryBreakdown[style*="display: none"]) .summary-buttons {
-    margin-top: 0 !important;
-    margin-bottom: 12dvh !important;
+  #summaryPanel.endless-summary .summary-buttons {
+    flex-shrink: 0 !important;
+    margin: 0 !important;
   }
 }
 

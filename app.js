@@ -4593,6 +4593,7 @@ function showSummary() {
   }
   if (breakdownEl) breakdownEl.style.display = 'none';
 
+  summary.classList.add('endless-summary');
   summary.style.display = 'flex';
 
   const titleEl = document.getElementById('summaryTitle') || document.querySelector('#summaryPanel .summary-kicker');
@@ -4890,7 +4891,10 @@ function showDailyResults() {
     `;
   }
 
-  if (summary) summary.style.display = 'block';
+  if (summary) {
+    summary.classList.remove('endless-summary');
+    summary.style.display = 'block';
+  }
   document.getElementById('gameplayContainer').style.display = 'flex';
   document.getElementById('homeScreen').style.display = 'none';
   updateSettingsVisibility();
@@ -5958,7 +5962,10 @@ function showChallengeResults() {
     `;
   }
 
-  if (summary) summary.style.display = 'block';
+  if (summary) {
+    summary.classList.remove('endless-summary');
+    summary.style.display = 'block';
+  }
   updateSettingsVisibility();
 }
 
