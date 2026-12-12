@@ -600,6 +600,7 @@ function updateHomeUI() {
   if (startBtn) {
     startBtn.textContent = 'Press to Start';
   }
+  updateSettingsVisibility();
 }
 
 // NAVIGATION: HOME <-> GAMEPLAY
@@ -613,7 +614,7 @@ function updateSettingsVisibility() {
 
   const isDailyActive = (gameState.gameMode === 'daily' || gameState.gameMode === 'guess' || gameState.gameMode === 'grid');
   if (sBtn) {
-    const show = isHome || (isSummary && !isDailyActive);
+    const show = !isDailyActive && (isHome || isSummary);
     sBtn.style.display = 'inline-flex';
     sBtn.style.visibility = show ? 'visible' : 'hidden';
     sBtn.style.pointerEvents = show ? 'auto' : 'none';
@@ -4879,6 +4880,7 @@ function showDailyResults() {
   if (summary) summary.style.display = 'block';
   document.getElementById('gameplayContainer').style.display = 'flex';
   document.getElementById('homeScreen').style.display = 'none';
+  updateSettingsVisibility();
 }
 
 function copyDailyResults() {
