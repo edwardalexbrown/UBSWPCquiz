@@ -838,7 +838,7 @@ body.dark-mode.flash-incorrect {
 }
 
 .masthead-divider {
-  height: 2px;
+  height: 1px !important;
   background: var(--black);
   width: 100%;
 }
