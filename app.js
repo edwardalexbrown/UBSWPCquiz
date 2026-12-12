@@ -3,7 +3,7 @@
 
 let gameState = {
   gameMode: 'milestones', // 'milestones', 'endless', or 'daily'
-  activeSeasons: ['2026/27', '2025/26', '2024/25', '2023/24', '2022/23'],
+  activeSeasons: ['2026/27', '2025/26', '2024/25', '2023/24', '2022/23', '2021/22'],
   layoutMode: 'auto',      // 'auto', 'desktop' or 'mobile' (Settings > Layout)
   isMobileLayout: false,
   levelOverride: null,     // fixed difficulty while the daily quiz is generated

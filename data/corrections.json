@@ -3,11 +3,14 @@
   "_about_captains": "captains replaces the BUCS Play team-page captains for those men's team-seasons (from the club's merged data). notCaptains are removed from every team's captains: Tom Barnard is listed on BUCS Play only so he can enter results.",
   "aliases": {
     "michael sydenham": "mikey sydenham",
-    "samuel nabli": "hannibal nabli"
+    "samuel nabli": "hannibal nabli",
+    "conell sareen": "connell sareen"
   },
   "displayNames": [
     "Mikey Sydenham",
-    "Hannibal Nabli"
+    "Hannibal Nabli",
+    "Connell Sareen",
+    "Max Denton-Smith"
   ],
   "captains": {
     "21-22|1st": [
@@ -1713,6 +1716,614 @@
           "name": "William Barnard",
           "goals": 0,
           "majors": 0
+        }
+      ]
+    },
+    {
+      "season": "21-22",
+      "team": "1st",
+      "fixtureId": "Fixtures/1263428-C",
+      "date": "2021-10-16",
+      "opponent": "Oxford Men's 1",
+      "source": "2021/22 Men's 1st team club stats sheet (Player-Stats.xlsx; goals only, friendlies excluded)",
+      "players": [
+        {
+          "name": "Ali Jasem",
+          "goals": 3
+        },
+        {
+          "name": "Andrei Delikatny",
+          "goals": 3
+        },
+        {
+          "name": "Callum Fawkes",
+          "goals": 0
+        },
+        {
+          "name": "Cam Sydenham",
+          "goals": 0
+        },
+        {
+          "name": "Chun Yin Marcus Ng",
+          "goals": 0
+        },
+        {
+          "name": "Connell Sareen",
+          "goals": 0
+        },
+        {
+          "name": "Hannibal Nabli",
+          "goals": 1
+        },
+        {
+          "name": "James Allan",
+          "goals": 3
+        },
+        {
+          "name": "Joseph Hanrahan",
+          "goals": 1
+        },
+        {
+          "name": "Jude Tinkler-Davies",
+          "goals": 5
+        },
+        {
+          "name": "Simon Halstead",
+          "goals": 0
+        }
+      ]
+    },
+    {
+      "season": "21-22",
+      "team": "1st",
+      "fixtureId": "Fixtures/1263434-C",
+      "date": "2021-10-30",
+      "opponent": "Exeter Men's 1",
+      "source": "2021/22 Men's 1st team club stats sheet (Player-Stats.xlsx; goals only, friendlies excluded)",
+      "players": [
+        {
+          "name": "Ali Jasem",
+          "goals": 3
+        },
+        {
+          "name": "Andrei Delikatny",
+          "goals": 7
+        },
+        {
+          "name": "Callum Fawkes",
+          "goals": 0
+        },
+        {
+          "name": "Cam Sydenham",
+          "goals": 1
+        },
+        {
+          "name": "Chun Yin Marcus Ng",
+          "goals": 0
+        },
+        {
+          "name": "Hannibal Nabli",
+          "goals": 2
+        },
+        {
+          "name": "James Allan",
+          "goals": 5
+        },
+        {
+          "name": "James Williams",
+          "goals": 1
+        },
+        {
+          "name": "Joseph Hanrahan",
+          "goals": 0
+        },
+        {
+          "name": "Jude Tinkler-Davies",
+          "goals": 3
+        },
+        {
+          "name": "Luca Ateleanu",
+          "goals": 1
+        },
+        {
+          "name": "Patrick Keaveney",
+          "goals": 2
+        },
+        {
+          "name": "Simon Halstead",
+          "goals": 0
+        }
+      ]
+    },
+    {
+      "season": "21-22",
+      "team": "1st",
+      "fixtureId": "Fixtures/1263423-C",
+      "date": "2021-11-05",
+      "opponent": "Cardiff Men's 1",
+      "source": "2021/22 Men's 1st team club stats sheet (Player-Stats.xlsx; goals only, friendlies excluded)",
+      "players": [
+        {
+          "name": "Ali Jasem",
+          "goals": 5
+        },
+        {
+          "name": "Andrei Delikatny",
+          "goals": 3
+        },
+        {
+          "name": "Ben Naish",
+          "goals": 2
+        },
+        {
+          "name": "Callum Fawkes",
+          "goals": 0
+        },
+        {
+          "name": "Cam Sydenham",
+          "goals": 0
+        },
+        {
+          "name": "Hannibal Nabli",
+          "goals": 1
+        },
+        {
+          "name": "James Allan",
+          "goals": 3
+        },
+        {
+          "name": "James Williams",
+          "goals": 0
+        },
+        {
+          "name": "Joseph Hanrahan",
+          "goals": 1
+        },
+        {
+          "name": "Jude Tinkler-Davies",
+          "goals": 4
+        },
+        {
+          "name": "Luca Ateleanu",
+          "goals": 2
+        },
+        {
+          "name": "Patrick Keaveney",
+          "goals": 0
+        },
+        {
+          "name": "Simon Halstead",
+          "goals": 0
+        }
+      ]
+    },
+    {
+      "season": "21-22",
+      "team": "1st",
+      "fixtureId": "Fixtures/1263435-C",
+      "date": "2021-11-06",
+      "opponent": "Bath Men's 1",
+      "source": "2021/22 Men's 1st team club stats sheet (Player-Stats.xlsx; goals only, friendlies excluded)",
+      "players": [
+        {
+          "name": "Ali Jasem",
+          "goals": 2
+        },
+        {
+          "name": "Andrei Delikatny",
+          "goals": 8
+        },
+        {
+          "name": "Ben Naish",
+          "goals": 5
+        },
+        {
+          "name": "Callum Fawkes",
+          "goals": 0
+        },
+        {
+          "name": "Cam Sydenham",
+          "goals": 0
+        },
+        {
+          "name": "Hannibal Nabli",
+          "goals": 2
+        },
+        {
+          "name": "James Allan",
+          "goals": 4
+        },
+        {
+          "name": "James Williams",
+          "goals": 1
+        },
+        {
+          "name": "Joseph Hanrahan",
+          "goals": 0
+        },
+        {
+          "name": "Jude Tinkler-Davies",
+          "goals": 3
+        },
+        {
+          "name": "Luca Ateleanu",
+          "goals": 0
+        },
+        {
+          "name": "Patrick Keaveney",
+          "goals": 2
+        },
+        {
+          "name": "Simon Halstead",
+          "goals": 0
+        }
+      ]
+    },
+    {
+      "season": "21-22",
+      "team": "1st",
+      "fixtureId": "Fixtures/1263438-C",
+      "date": "2021-11-13",
+      "opponent": "Cardiff Men's 1",
+      "source": "2021/22 Men's 1st team club stats sheet (Player-Stats.xlsx; goals only, friendlies excluded)",
+      "players": [
+        {
+          "name": "Ali Jasem",
+          "goals": 5
+        },
+        {
+          "name": "Andrei Delikatny",
+          "goals": 4
+        },
+        {
+          "name": "Callum Fawkes",
+          "goals": 0
+        },
+        {
+          "name": "Cam Sydenham",
+          "goals": 2
+        },
+        {
+          "name": "Chun Yin Marcus Ng",
+          "goals": 0
+        },
+        {
+          "name": "Hannibal Nabli",
+          "goals": 0
+        },
+        {
+          "name": "James Williams",
+          "goals": 2
+        },
+        {
+          "name": "Joseph Hanrahan",
+          "goals": 0
+        },
+        {
+          "name": "Jude Tinkler-Davies",
+          "goals": 2
+        },
+        {
+          "name": "Luca Ateleanu",
+          "goals": 1
+        },
+        {
+          "name": "Martin Stefanov",
+          "goals": 1
+        },
+        {
+          "name": "Patrick Keaveney",
+          "goals": 1
+        },
+        {
+          "name": "Simon Halstead",
+          "goals": 0
+        }
+      ]
+    },
+    {
+      "season": "21-22",
+      "team": "1st",
+      "fixtureId": "Fixtures/1263443-C",
+      "date": "2021-11-17",
+      "opponent": "Oxford Men's 1",
+      "source": "2021/22 Men's 1st team club stats sheet (Player-Stats.xlsx; goals only, friendlies excluded)",
+      "players": [
+        {
+          "name": "Ali Jasem",
+          "goals": 4
+        },
+        {
+          "name": "Andrei Delikatny",
+          "goals": 1
+        },
+        {
+          "name": "Ben Naish",
+          "goals": 0
+        },
+        {
+          "name": "Botond Marosi",
+          "goals": 1
+        },
+        {
+          "name": "Callum Fawkes",
+          "goals": 0
+        },
+        {
+          "name": "Cam Sydenham",
+          "goals": 0
+        },
+        {
+          "name": "Hannibal Nabli",
+          "goals": 0
+        },
+        {
+          "name": "James Allan",
+          "goals": 1
+        },
+        {
+          "name": "Joseph Hanrahan",
+          "goals": 1
+        },
+        {
+          "name": "Jude Tinkler-Davies",
+          "goals": 1
+        },
+        {
+          "name": "Luca Ateleanu",
+          "goals": 0
+        },
+        {
+          "name": "Patrick Keaveney",
+          "goals": 0
+        },
+        {
+          "name": "Simon Halstead",
+          "goals": 0
+        }
+      ]
+    },
+    {
+      "season": "21-22",
+      "team": "1st",
+      "fixtureId": "Fixtures/1263444-C",
+      "date": "2021-11-27",
+      "opponent": "Imperial Men's 1",
+      "source": "2021/22 Men's 1st team club stats sheet (Player-Stats.xlsx; goals only, friendlies excluded)",
+      "players": [
+        {
+          "name": "Ali Jasem",
+          "goals": 5
+        },
+        {
+          "name": "Andrei Delikatny",
+          "goals": 4
+        },
+        {
+          "name": "Chun Yin Marcus Ng",
+          "goals": 0
+        },
+        {
+          "name": "Connell Sareen",
+          "goals": 0
+        },
+        {
+          "name": "Hannibal Nabli",
+          "goals": 3
+        },
+        {
+          "name": "James Allan",
+          "goals": 2
+        },
+        {
+          "name": "Joseph Hanrahan",
+          "goals": 1
+        },
+        {
+          "name": "Jude Tinkler-Davies",
+          "goals": 6
+        },
+        {
+          "name": "Luca Ateleanu",
+          "goals": 2
+        },
+        {
+          "name": "Martin Stefanov",
+          "goals": 1
+        },
+        {
+          "name": "Max Denton-Smith",
+          "goals": 4
+        },
+        {
+          "name": "Patrick Keaveney",
+          "goals": 1
+        },
+        {
+          "name": "Simon Halstead",
+          "goals": 0
+        }
+      ]
+    },
+    {
+      "season": "21-22",
+      "team": "1st",
+      "fixtureId": "Fixtures/1263449-C",
+      "date": "2021-12-04",
+      "opponent": "Exeter Men's 1",
+      "source": "2021/22 Men's 1st team club stats sheet (Player-Stats.xlsx; goals only, friendlies excluded)",
+      "players": [
+        {
+          "name": "Andrei Delikatny",
+          "goals": 4
+        },
+        {
+          "name": "Callum Fawkes",
+          "goals": 3
+        },
+        {
+          "name": "Chun Yin Marcus Ng",
+          "goals": 0
+        },
+        {
+          "name": "Hannibal Nabli",
+          "goals": 2
+        },
+        {
+          "name": "James Allan",
+          "goals": 4
+        },
+        {
+          "name": "James Williams",
+          "goals": 4
+        },
+        {
+          "name": "Joseph Hanrahan",
+          "goals": 0
+        },
+        {
+          "name": "Jude Tinkler-Davies",
+          "goals": 3
+        },
+        {
+          "name": "Luca Ateleanu",
+          "goals": 2
+        },
+        {
+          "name": "Martin Stefanov",
+          "goals": 3
+        },
+        {
+          "name": "Max Denton-Smith",
+          "goals": 1
+        },
+        {
+          "name": "Patrick Keaveney",
+          "goals": 2
+        },
+        {
+          "name": "Simon Halstead",
+          "goals": 0
+        }
+      ]
+    },
+    {
+      "season": "21-22",
+      "team": "1st",
+      "fixtureId": "Fixtures/1263450-C",
+      "date": "2022-01-26",
+      "opponent": "Bath Men's 1",
+      "source": "2021/22 Men's 1st team club stats sheet (Player-Stats.xlsx; goals only, friendlies excluded)",
+      "players": [
+        {
+          "name": "Ali Jasem",
+          "goals": 1
+        },
+        {
+          "name": "Andrei Delikatny",
+          "goals": 2
+        },
+        {
+          "name": "Ben Naish",
+          "goals": 6
+        },
+        {
+          "name": "Callum Fawkes",
+          "goals": 0
+        },
+        {
+          "name": "Cole Ivie",
+          "goals": 0
+        },
+        {
+          "name": "Hannibal Nabli",
+          "goals": 1
+        },
+        {
+          "name": "Harry Collins",
+          "goals": 0
+        },
+        {
+          "name": "James Allan",
+          "goals": 3
+        },
+        {
+          "name": "Joseph Hanrahan",
+          "goals": 0
+        },
+        {
+          "name": "Jude Tinkler-Davies",
+          "goals": 2
+        },
+        {
+          "name": "Martin Stefanov",
+          "goals": 0
+        },
+        {
+          "name": "Patrick Keaveney",
+          "goals": 1
+        },
+        {
+          "name": "Simon Halstead",
+          "goals": 0
+        }
+      ]
+    },
+    {
+      "season": "21-22",
+      "team": "1st",
+      "fixtureId": "Fixtures/6xxocxmmuzk7",
+      "date": "2022-03-02",
+      "opponent": "Manchester Met Men's 1",
+      "source": "2021/22 Men's 1st team club stats sheet (Player-Stats.xlsx; goals only, friendlies excluded)",
+      "players": [
+        {
+          "name": "Ali Jasem",
+          "goals": 0
+        },
+        {
+          "name": "Andrei Delikatny",
+          "goals": 2
+        },
+        {
+          "name": "Ben Naish",
+          "goals": 1
+        },
+        {
+          "name": "Callum Fawkes",
+          "goals": 0
+        },
+        {
+          "name": "Cam Sydenham",
+          "goals": 0
+        },
+        {
+          "name": "Connell Sareen",
+          "goals": 0
+        },
+        {
+          "name": "Harry Collins",
+          "goals": 0
+        },
+        {
+          "name": "James Allan",
+          "goals": 1
+        },
+        {
+          "name": "Joseph Hanrahan",
+          "goals": 1
+        },
+        {
+          "name": "Jude Tinkler-Davies",
+          "goals": 1
+        },
+        {
+          "name": "Patrick Keaveney",
+          "goals": 0
+        },
+        {
+          "name": "Simon Halstead",
+          "goals": 0
         }
       ]
     }
