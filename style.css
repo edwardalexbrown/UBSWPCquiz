@@ -7796,6 +7796,54 @@ body.dark-mode #challengeModal .modal-footer button:hover {
   text-decoration: none !important;
 }
 
+/* Compact Man Up modal so it fits on a single mobile screen without scrolling */
+#challengeModal .challenge-modal {
+  max-height: 94dvh;
+}
+#challengeModal .modal-header {
+  padding: 12px 18px;
+}
+#challengeModal .modal-body {
+  padding: 8px 18px;
+  gap: 8px;
+}
+#challengeModal .challenge-block {
+  gap: 6px;
+}
+#challengeModal .challenge-divider {
+  margin: 0;
+}
+#challengeModal .challenge-seasons-wrap {
+  gap: 4px;
+}
+#challengeModal .challenge-season-pills {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+#challengeModal .ch-season-pill {
+  min-height: 28px;
+  padding: 4px 2px;
+  font-size: 0.75rem;
+}
+#challengeModal .ch-count-pill {
+  min-height: 26px;
+  padding: 3px 4px;
+}
+#challengeModal .challenge-code-display {
+  padding: 8px 10px;
+  gap: 4px;
+}
+#challengeModal .challenge-code-digits {
+  font-size: 1.5rem;
+}
+#challengeModal .outline-btn.full-btn {
+  padding: 9px 14px;
+  margin-top: 2px;
+}
+#challengeModal .modal-footer {
+  padding: 8px 18px 12px;
+}
+
 /* Tighter horizontal spacing for Difficulty & Category rows (leaving Modes spacing unchanged) */
 #homeDifficultyRow .home-config-options,
 #homeDailyCategoryRow .home-config-options {
