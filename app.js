@@ -4688,8 +4688,8 @@ function restartGame() {
   if (gameState.gameMode === 'challenge' && gameState.dailyState && gameState.dailyState.challengeRawCode) {
     const prev = decodeChallengeCode(gameState.dailyState.challengeRawCode);
     if (prev) {
-      const freshSeed = pickFreshChallengeSeed(prev.teamIdx, prev.seasonMask, prev.diffIdx);
-      const { code6 } = encodeChallengeCode(prev.teamIdx, prev.seasonMask, prev.diffIdx, freshSeed);
+      const freshSeed = pickFreshChallengeSeed(prev.teamIdx, prev.seasonMask, prev.diffIdx, prev.countIdx);
+      const { code6 } = encodeChallengeCode(prev.teamIdx, prev.seasonMask, prev.diffIdx, prev.countIdx, freshSeed);
       startChallengeSprint(code6);
       return;
     }
@@ -5640,9 +5640,9 @@ function renderLeaderboard() {
 }
 
 // ==========================================================================
-// CHALLENGE A TEAMMATE (6-DIGIT VERBAL CODE • 10-QUESTION SPRINT)
-// 7 team presets × 31 non-empty season bitmasks (5 seasons) × 3 difficulties = 651 combos
-// floor(1,000,000 / 651) = 1,536 unique seeds per (team, custom seasons, difficulty)
+// CHALLENGE A TEAMMATE (6-DIGIT VERBAL CODE • 5 / 7 / 10-QUESTION SPRINT)
+// 7 team presets × 31 non-empty season bitmasks (5 seasons) × 3 difficulties × 3 lengths = 1,953 combos
+// floor(1,000,000 / 1,953) = 512 unique seeds per (team, custom seasons, difficulty, question count)
 // ==========================================================================
 
 const CHALLENGE_TEAM_PRESETS = [
@@ -5669,9 +5669,14 @@ const CHALLENGE_DIFF_PRESETS = [
   { label: 'Increasing', key: 'increasing' }
 ];
 
+const CHALLENGE_COUNT_PRESETS = [5, 7, 10];
+const CHALLENGE_DEFAULT_COUNT_IDX = 2; // 10 questions
+
 const CHALLENGE_SEASON_COMBOS = 31; // bitmasks 1..31
-const CHALLENGE_COMBO_COUNT = CHALLENGE_TEAM_PRESETS.length * CHALLENGE_SEASON_COMBOS * CHALLENGE_DIFF_PRESETS.length; // 651
-const CHALLENGE_MAX_SEED = Math.floor(1000000 / CHALLENGE_COMBO_COUNT); // 1536
+const CHALLENGE_DIFF_COUNT = CHALLENGE_DIFF_PRESETS.length; // 3
+const CHALLENGE_LENGTH_COUNT = CHALLENGE_COUNT_PRESETS.length; // 3
+const CHALLENGE_COMBO_COUNT = CHALLENGE_TEAM_PRESETS.length * CHALLENGE_SEASON_COMBOS * CHALLENGE_DIFF_COUNT * CHALLENGE_LENGTH_COUNT; // 1953
+const CHALLENGE_MAX_SEED = Math.floor(1000000 / CHALLENGE_COMBO_COUNT); // 512
 let currentChallengeSeed = Math.floor(Math.random() * CHALLENGE_MAX_SEED);
 
 function getChallengePersonalBest() {
@@ -5683,6 +5688,20 @@ function getSelectedChallengeSeasonMask() {
   let mask = 0;
   pills.forEach(p => { mask |= parseInt(p.dataset.bit || '0', 10); });
   return mask > 0 ? mask : 31;
+}
+
+function getSelectedChallengeCountIdx() {
+  const active = document.querySelector('#chCountPills .ch-count-pill.active');
+  const idx = active ? parseInt(active.dataset.countIdx || String(CHALLENGE_DEFAULT_COUNT_IDX), 10) : CHALLENGE_DEFAULT_COUNT_IDX;
+  return (idx >= 0 && idx < CHALLENGE_LENGTH_COUNT) ? idx : CHALLENGE_DEFAULT_COUNT_IDX;
+}
+
+function selectChallengeCount(idx) {
+  if (idx < 0 || idx >= CHALLENGE_LENGTH_COUNT) return;
+  document.querySelectorAll('#chCountPills .ch-count-pill').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.dataset.countIdx || '-1', 10) === idx);
+  });
+  refreshGeneratedChallengeCode();
 }
 
 function toggleChallengeSeasonPill(btn) {
@@ -5708,9 +5727,10 @@ function decodeSeasonMask(mask) {
   return { seasons, label };
 }
 
-function encodeChallengeCode(teamIdx, seasonMask, diffIdx, seed) {
-  const sIdx = Math.max(0, Math.min(30, seasonMask - 1));
-  const combo = (teamIdx * (CHALLENGE_SEASON_COMBOS * 3)) + (sIdx * 3) + diffIdx;
+function encodeChallengeCode(teamIdx, seasonMask, diffIdx, countIdx, seed) {
+  const sIdx = Math.max(0, Math.min(CHALLENGE_SEASON_COMBOS - 1, seasonMask - 1));
+  const cIdx = (countIdx >= 0 && countIdx < CHALLENGE_LENGTH_COUNT) ? countIdx : CHALLENGE_DEFAULT_COUNT_IDX;
+  const combo = (((teamIdx * CHALLENGE_SEASON_COMBOS + sIdx) * CHALLENGE_DIFF_COUNT + diffIdx) * CHALLENGE_LENGTH_COUNT) + cIdx;
   const num = (seed % CHALLENGE_MAX_SEED) * CHALLENGE_COMBO_COUNT + combo;
   const code6 = String(num).padStart(6, '0');
   return { code6, formatted: `${code6.slice(0, 3)}-${code6.slice(3)}` };
@@ -5723,11 +5743,14 @@ function decodeChallengeCode(raw) {
   if (isNaN(num) || num < 0 || num >= CHALLENGE_MAX_SEED * CHALLENGE_COMBO_COUNT) return null;
   const combo = num % CHALLENGE_COMBO_COUNT;
   const seed = Math.floor(num / CHALLENGE_COMBO_COUNT);
-  const diffIdx = combo % 3;
-  const sIdx = Math.floor(combo / 3) % CHALLENGE_SEASON_COMBOS;
-  const teamIdx = Math.floor(combo / (CHALLENGE_SEASON_COMBOS * 3));
+  const countIdx = combo % CHALLENGE_LENGTH_COUNT;
+  const rem1 = Math.floor(combo / CHALLENGE_LENGTH_COUNT);
+  const diffIdx = rem1 % CHALLENGE_DIFF_COUNT;
+  const rem2 = Math.floor(rem1 / CHALLENGE_DIFF_COUNT);
+  const sIdx = rem2 % CHALLENGE_SEASON_COMBOS;
+  const teamIdx = Math.floor(rem2 / CHALLENGE_SEASON_COMBOS);
   const seasonMask = sIdx + 1;
-  if (!CHALLENGE_TEAM_PRESETS[teamIdx] || !CHALLENGE_DIFF_PRESETS[diffIdx] || seasonMask < 1 || seasonMask > 31) {
+  if (!CHALLENGE_TEAM_PRESETS[teamIdx] || !CHALLENGE_DIFF_PRESETS[diffIdx] || !CHALLENGE_COUNT_PRESETS[countIdx] || seasonMask < 1 || seasonMask > 31) {
     return null;
   }
   return {
@@ -5736,6 +5759,8 @@ function decodeChallengeCode(raw) {
     teamIdx,
     seasonMask,
     diffIdx,
+    countIdx,
+    count: CHALLENGE_COUNT_PRESETS[countIdx],
     seed,
     team: CHALLENGE_TEAM_PRESETS[teamIdx],
     season: decodeSeasonMask(seasonMask),
@@ -5778,11 +5803,11 @@ function recordRecentChallengeCode(code6) {
   } catch (e) {}
 }
 
-function pickFreshChallengeSeed(teamIdx, seasonMask, diffIdx) {
+function pickFreshChallengeSeed(teamIdx, seasonMask, diffIdx, countIdx = CHALLENGE_DEFAULT_COUNT_IDX) {
   const recent = new Set(getRecentChallengeCodes());
   for (let i = 0; i < 40; i++) {
     const candidate = Math.floor(Math.random() * CHALLENGE_MAX_SEED);
-    const { code6 } = encodeChallengeCode(teamIdx, seasonMask, diffIdx, candidate);
+    const { code6 } = encodeChallengeCode(teamIdx, seasonMask, diffIdx, countIdx, candidate);
     if (!recent.has(code6)) return candidate;
   }
   return Math.floor(Math.random() * CHALLENGE_MAX_SEED);
@@ -5792,7 +5817,8 @@ function rerollChallengeCode() {
   const tIdx = parseInt((document.getElementById('chTeamSelect') || {}).value || '0', 10);
   const seasonMask = getSelectedChallengeSeasonMask();
   const dIdx = parseInt((document.getElementById('chDiffSelect') || {}).value || '2', 10);
-  currentChallengeSeed = pickFreshChallengeSeed(tIdx, seasonMask, dIdx);
+  const cIdx = getSelectedChallengeCountIdx();
+  currentChallengeSeed = pickFreshChallengeSeed(tIdx, seasonMask, dIdx, cIdx);
   refreshGeneratedChallengeCode();
 }
 
@@ -5800,7 +5826,8 @@ function refreshGeneratedChallengeCode() {
   const tIdx = parseInt((document.getElementById('chTeamSelect') || {}).value || '0', 10);
   const seasonMask = getSelectedChallengeSeasonMask();
   const dIdx = parseInt((document.getElementById('chDiffSelect') || {}).value || '2', 10);
-  const { formatted } = encodeChallengeCode(tIdx, seasonMask, dIdx, currentChallengeSeed);
+  const cIdx = getSelectedChallengeCountIdx();
+  const { formatted } = encodeChallengeCode(tIdx, seasonMask, dIdx, cIdx, currentChallengeSeed);
   const el = document.getElementById('generatedChallengeCode');
   if (el) el.textContent = formatted;
 }
@@ -5881,24 +5908,27 @@ function generateChallengeQuestions(decoded) {
   const players = gameState.filteredPlayers;
   const cat = decoded.team.cat;
 
+  // All generators run with gameState.activeSeasons / activeTeams overridden from the 6-digit code
+  // and recentQuestionSignatures cleared, so the output is 100% deterministic and strictly honours
+  // the code's selected squads & seasons regardless of either player's personal Settings.
   const make = (t, rng) => ({
     total_caps_comparison: () => generateTotalCapsQuestion(players, rng, true),
     higher_peak_season: () => generateHigherPeakSeasonQuestion(players, rng, true),
-    over_under_season_goals: () => generateOverUnderSeasonGoalsQuestion(players, rng, true, cat),
-    squad_season_top_scorer: () => generateSquadSeasonTopScorerQuestion(rng, true, cat),
-    squad_sorting: () => generateSquadSortingQuestion(players, rng, true, cat),
-    dual_citizen: () => generateDualCitizenQuestion(players, rng, true, cat),
+    over_under_season_goals: () => generateOverUnderSeasonGoalsQuestion(players, rng, false, cat),
+    squad_season_top_scorer: () => generateSquadSeasonTopScorerQuestion(rng, false, cat),
+    squad_sorting: () => generateSquadSortingQuestion(players, rng, false, cat),
+    dual_citizen: () => generateDualCitizenQuestion(players, rng, false, cat),
     game_top_scorer: () => generateGameTopScorerQuestion(rng, true, cat),
     single_game_peak: () => generateSingleGamePeakQuestion(rng, true, cat),
-    missing_starter: () => generateMissingStarterQuestion(rng, true, cat),
+    missing_starter: () => generateMissingStarterQuestion(rng, false, cat),
     efficiency_benchmark: () => generateEfficiencyBenchmarkQuestion(players, rng, true),
     ordering: () => generateOrderingQuestion(players, rng, true),
     group_combined: () => generateGroupCombinedQuestion(players, rng),
     dynamic_duos: () => generateDynamicDuosQuestion(rng),
-    squad_season_highest_gpg: () => generateSquadSeasonHighestGpgQuestion(rng, true, cat),
+    squad_season_highest_gpg: () => generateSquadSeasonHighestGpgQuestion(rng, false, cat),
     stat_sheet_guess: () => generateStatSheetGuessQuestion(players, rng),
     head_to_head: () => generateHeadToHeadQuestion(players, rng, true),
-    over_under_game_goals: () => generateOverUnderGameGoalsQuestion(rng, true, cat)
+    over_under_game_goals: () => generateOverUnderGameGoalsQuestion(rng, false, cat)
   }[t] || (() => null))();
 
   const pools = [
@@ -5914,18 +5944,22 @@ function generateChallengeQuestions(decoded) {
     ['stat_sheet_guess', 'ordering', 'head_to_head']
   ];
 
+  const totalQ = decoded.count || 10;
+  const easyEnd = totalQ === 5 ? 2 : (totalQ === 7 ? 2 : 3);
+  const medEnd = totalQ === 5 ? 3 : (totalQ === 7 ? 5 : 7);
+
   const out = [];
   const usedSigs = new Set();
   try {
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < totalQ; i++) {
       let lvl = decoded.diff.key;
       if (lvl === 'increasing') {
-        lvl = i < 3 ? 'easy' : (i < 7 ? 'medium' : 'hard');
+        lvl = i < easyEnd ? 'easy' : (i < medEnd ? 'medium' : 'hard');
       }
       gameState.levelOverride = lvl;
       const rng = createSeededRNG(getDailySeed(`challenge_${decoded.code6}_q${i}`));
       let q = null;
-      const tryTypes = [...seededShuffle(pools[i], rng), 'head_to_head', 'total_caps_comparison', 'ordering', 'stat_sheet_guess'];
+      const tryTypes = [...seededShuffle(pools[i % pools.length], rng), 'head_to_head', 'total_caps_comparison', 'ordering', 'stat_sheet_guess'];
       for (const t of tryTypes) {
         const cand = make(t, rng);
         if (cand && (!cand.signature || !usedSigs.has(cand.signature))) {
