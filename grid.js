@@ -565,7 +565,7 @@ function setGridGender(gender) {
   if (typeof gameState !== 'undefined') {
     const cat = gender === 'Open' ? 'mens' : (gender === 'Female' ? 'womens' : 'mixed');
     gameState.dailyCategory = cat;
-    try { localStorage.setItem('bristol_daily_cat', cat); } catch (e) {}
+    try { localStorage.setItem('bristol_daily_category', cat); } catch (e) {}
   }
   startGridMode(gender, geoGridState.isPractice);
 }
@@ -636,14 +636,31 @@ function renderGridSuggestions(query) {
     return;
   }
 
+  const escapeAttr = (s) => String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
   listEl.innerHTML = matches.map(p => {
-    const escaped = p.name.replace(/'/g, "\\'");
+    const safe = escapeAttr(p.name);
     return `
-      <button type="button" class="grid-suggest-item" onclick="submitGridPlayerGuess('${escaped}')">
-        <span class="grid-suggest-name">${p.name}</span>
+      <button type="button" class="grid-suggest-item" data-player="${safe}">
+        <span class="grid-suggest-name">${safe}</span>
       </button>
     `;
   }).join('');
+
+  listEl.querySelectorAll('.grid-suggest-item').forEach(btn => {
+    btn.onclick = () => submitGridPlayerGuess(btn.dataset.player);
+  });
+}
+
+function submitTopGridSuggestion() {
+  const first = document.querySelector('#gridSuggestionsList .grid-suggest-item');
+  if (first && first.dataset.player) {
+    submitGridPlayerGuess(first.dataset.player);
+  }
 }
 
 function submitGridPlayerGuess(playerName) {

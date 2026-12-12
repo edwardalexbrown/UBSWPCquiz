@@ -835,7 +835,7 @@
           <div class="challenge-block">
             <div class="challenge-block-title">Join with 6-Digit Code</div>
             <div class="challenge-join-row">
-              <input type="text" id="challengeJoinInput" class="stats-search-input challenge-code-input" placeholder="e.g. 482-915" inputmode="numeric" maxlength="7" autocomplete="off">
+              <input type="text" id="challengeJoinInput" class="stats-search-input challenge-code-input" placeholder="e.g. 482-915" inputmode="numeric" maxlength="7" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();joinChallengeByCode();}">
               <button type="button" class="outline-btn challenge-go-btn" onclick="joinChallengeByCode()">Play</button>
             </div>
             <div id="challengeJoinError" class="stats-meta-note challenge-error" style="display: none;"></div>
@@ -966,7 +966,7 @@
           <button class="modal-close-btn" onclick="closeGridOverlays()" aria-label="Close">✕</button>
         </div>
         <div class="modal-body grid-popup-body">
-          <input type="text" id="gridSearchInput" class="stats-search-input grid-search-input" placeholder="Type a player's name..." autocomplete="off" oninput="renderGridSuggestions(this.value)">
+          <input type="text" id="gridSearchInput" class="stats-search-input grid-search-input" placeholder="Type a player's name..." autocomplete="off" oninput="renderGridSuggestions(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();submitTopGridSuggestion();}">
           <div id="gridSuggestionsList" class="grid-suggestions-list"></div>
         </div>
       </div>
@@ -1081,8 +1081,8 @@
 
   <script src="data.js?v=20261212b"></script>
   <script src="match_stats.js?v=20261212b"></script>
-  <script src="app.js?v=20261212e"></script>
-  <script src="guess.js?v=20261212a"></script>
-  <script src="grid.js?v=20261212a"></script>
+  <script src="app.js?v=20261212f"></script>
+  <script src="guess.js?v=20261212b"></script>
+  <script src="grid.js?v=20261212b"></script>
 </body>
 </html>

@@ -101,6 +101,10 @@ function startGuessGame(practice) {
                  won: saved ? saved.won : false, practice: !!practice };
   document.getElementById('homeScreen').style.display = 'none';
   document.getElementById('gameplayContainer').style.display = 'none';
+  const blitzScreen = document.getElementById('blitzScreen');
+  if (blitzScreen) blitzScreen.style.display = 'none';
+  const gridScreen = document.getElementById('gridScreen');
+  if (gridScreen) gridScreen.style.display = 'none';
   document.getElementById('guessScreen').style.display = 'block';
   updateSettingsVisibility();
   renderGuessScreen();
@@ -241,12 +245,18 @@ function guessShareText() {
 function copyGuessResult() {
   const text = guessShareText();
   const btn = document.getElementById('guessCopyBtn');
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => {
-      if (btn) btn.textContent = 'Copied';
-      setTimeout(() => { if (btn) btn.textContent = 'Copy result'; }, 2000);
-    });
-  } else if (btn) {
-    btn.textContent = 'Select the text above to copy it';
+  const onCopied = () => {
+    if (btn) btn.textContent = 'Copied';
+    setTimeout(() => { if (btn) btn.textContent = 'Copy result'; }, 2000);
+  };
+  const onFailed = () => {
+    if (btn) btn.textContent = 'Select the text above to copy it';
+  };
+  if (typeof copyTextToClipboard === 'function') {
+    copyTextToClipboard(text, onCopied, onFailed);
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(onCopied).catch(onFailed);
+  } else {
+    onFailed();
   }
 }
