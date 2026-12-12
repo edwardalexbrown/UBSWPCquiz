@@ -58,7 +58,7 @@ function makeGridRng(seedStr) {
 }
 
 function getGridDailyStorageKey(dateStr, genderFilter) {
-  return `ubswpc_grid_daily_${dateStr}_${genderFilter}`;
+  return `ubswpc_grid_daily_v2_${dateStr}_${genderFilter}`;
 }
 
 function loadDailyGridProgress(dateStr, genderFilter) {
@@ -351,10 +351,11 @@ function buildGeoGridCategories(profiles, genderFilter) {
     if (cnt >= 10) addCat(`beat_${opp}`, 'opp_beat', `Beat ${opp}`, `Won a match vs ${opp}`, p => p.beatVs.has(opp));
   });
 
-  // 14. Teammate of a club stalwart
-  profiles.slice(0, 5).forEach(star => {
+  // 14. Teammate / Never played with a club stalwart
+  profiles.slice(0, 8).forEach(star => {
     if (star.apps >= 15) {
       addCat(`tm_${star.name}`, 'teammate', `Played w/ ${star.name}`, `Teammate of ${star.name}`, p => p.teammates.has(star.name));
+      addCat(`no_tm_${star.name}`, 'teammate', `Never Played w/ ${star.name}`, `Never played a match with ${star.name}`, p => !p.teammates.has(star.name));
     }
   });
 
@@ -449,26 +450,62 @@ function hasCompleteDistinctSolution(validMap) {
   return dfs(0);
 }
 
+const GRID_FAMILY_STAT_TYPE = {
+  squad: 'squad_comp',
+  cup: 'squad_comp',
+  eusa: 'squad_comp',
+  season: 'timeline',
+  debut: 'timeline',
+  longevity: 'timeline',
+  consecutive: 'timeline',
+  goals: 'scoring',
+  season_goals: 'scoring',
+  feat: 'scoring',
+  gpg: 'scoring',
+  multi_scorer: 'scoring',
+  debut_scorer: 'scoring',
+  uni_spread: 'scoring',
+  top_scorer: 'scoring',
+  away: 'scoring',
+  apps: 'volume',
+  wins: 'volume',
+  season_wins: 'volume',
+  season_apps: 'volume',
+  opp_played: 'opponent',
+  opp_scored: 'opponent',
+  opp_beat: 'opponent',
+  welsh: 'opponent',
+  teammate: 'social_name',
+  initials: 'social_name'
+};
+
 function generateGeoGrid(genderFilter, rng) {
   const profiles = buildGeoGridProfiles(genderFilter);
   const profileOrder = new Map(profiles.map((p, idx) => [p.name, idx]));
   const cats = buildGeoGridCategories(profiles, genderFilter);
 
-  for (let attempt = 0; attempt < 400; attempt++) {
+  for (let attempt = 0; attempt < 500; attempt++) {
     const shuffled = geoShuffle(cats, rng);
     const picked = [];
     const usedFamilies = new Set();
+    const statTypeCounts = {};
+    // First 350 attempts strictly pick 1 category from each of the 6 stat types for maximum variety
+    const maxPerStatType = attempt < 350 ? 1 : 2;
 
     for (const c of shuffled) {
       if (usedFamilies.has(c.family)) continue;
+      const st = GRID_FAMILY_STAT_TYPE[c.family] || c.family;
+      if ((statTypeCounts[st] || 0) >= maxPerStatType) continue;
       picked.push(c);
       usedFamilies.add(c.family);
+      statTypeCounts[st] = (statTypeCounts[st] || 0) + 1;
       if (picked.length === 6) break;
     }
     if (picked.length < 6) continue;
 
-    const rows = picked.slice(0, 3);
-    const cols = picked.slice(3, 6);
+    const arranged = geoShuffle(picked, rng);
+    const rows = arranged.slice(0, 3);
+    const cols = arranged.slice(3, 6);
 
     let valid = true;
     const validMap = [[], [], []];
@@ -507,7 +544,7 @@ function startGridMode(genderOverride, practice = false) {
   }
 
   const dateStr = getGridTodayDateStr();
-  const rng = practice ? Math.random : makeGridRng(`UBSWPC_GRID_V1_${dateStr}_${gender}`);
+  const rng = practice ? Math.random : makeGridRng(`UBSWPC_GRID_V2_${dateStr}_${gender}`);
   const generated = generateGeoGrid(gender, rng);
   if (!generated) return;
 
