@@ -7768,3 +7768,37 @@ body.dark-mode #challengeModal .modal-footer button:hover {
   box-shadow: none !important;
   text-decoration: none !important;
 }
+
+/* Tighter horizontal spacing for Difficulty & Category rows (leaving Modes spacing unchanged) */
+#homeDifficultyRow .home-config-options,
+#homeDailyCategoryRow .home-config-options {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 40px !important;
+  width: 100% !important;
+}
+
+#homeDifficultyRow .home-config-option,
+#homeDailyCategoryRow .home-config-option {
+  flex: 0 0 auto !important;
+  width: auto !important;
+}
+
+#homeDifficultyRow .option-content,
+#homeDailyCategoryRow .option-content {
+  padding: 6px 6px !important;
+}
+
+@media (max-width: 600px) {
+  #homeDifficultyRow .home-config-options,
+  #homeDailyCategoryRow .home-config-options {
+    gap: 24px !important;
+  }
+
+  #homeDifficultyRow .option-content,
+  #homeDailyCategoryRow .option-content {
+    padding: 6px 4px !important;
+  }
+}
