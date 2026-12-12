@@ -3454,7 +3454,10 @@ function loadQuestion() {
     headline.className = 'feedback-badge';
   }
   if (text) text.textContent = '';
-  if (summary) summary.style.display = 'none';
+  if (summary) {
+    summary.classList.remove('endless-summary', 'challenge-summary');
+    summary.style.display = 'none';
+  }
   if (actionControlBar) actionControlBar.style.display = 'flex'; // Ensure action bar is visible
   updateSettingsVisibility();
 
@@ -4658,6 +4661,7 @@ function showSummary() {
   }
   if (breakdownEl) breakdownEl.style.display = 'none';
 
+  summary.classList.remove('challenge-summary');
   summary.classList.add('endless-summary');
   summary.style.display = 'flex';
 
@@ -4957,7 +4961,7 @@ function showDailyResults() {
   }
 
   if (summary) {
-    summary.classList.remove('endless-summary');
+    summary.classList.remove('endless-summary', 'challenge-summary');
     summary.style.display = 'block';
   }
   document.getElementById('gameplayContainer').style.display = 'flex';
@@ -4969,11 +4973,13 @@ function copyDailyResults() {
   const shareTextEl = document.getElementById('dailyShareText');
   if (!shareTextEl) return;
   const text = shareTextEl.textContent;
+  const btn = document.getElementById('copyDailyBtn');
+  const origLabel = btn ? (btn.dataset.origLabel || btn.textContent) : 'Copy Results';
+  if (btn && !btn.dataset.origLabel) btn.dataset.origLabel = origLabel;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {
-      const btn = document.getElementById('copyDailyBtn');
-      if (btn) btn.textContent = 'Copied to Clipboard!';
-      setTimeout(() => { if (btn) btn.textContent = 'Copy Results'; }, 2000);
+      if (btn) btn.textContent = 'Copied!';
+      setTimeout(() => { if (btn) btn.textContent = origLabel; }, 2000);
     });
   } else {
     alert("Results ready to copy:\n\n" + text);
@@ -5995,8 +6001,18 @@ function showChallengeResults() {
   const actionControlBar = document.getElementById('actionControlBar');
   const arena = document.getElementById('interactionArena');
   const summary = document.getElementById('summaryPanel');
+  const promptSection = document.querySelector('#gameplayContainer .prompt-section');
+  const milestoneSection = document.getElementById('milestoneTrackSection');
+  const dailyStrip = document.getElementById('dailyTimerStrip');
+
   if (actionControlBar) actionControlBar.style.display = 'none';
-  if (arena) arena.innerHTML = '';
+  if (promptSection) promptSection.style.display = 'none';
+  if (milestoneSection) milestoneSection.style.display = 'none';
+  if (dailyStrip) dailyStrip.style.display = 'none';
+  if (arena) {
+    arena.innerHTML = '';
+    arena.style.display = 'none';
+  }
 
   const dState = gameState.dailyState;
   const totalQ = dState.totalQuestions || 10;
@@ -6007,7 +6023,6 @@ function showChallengeResults() {
   const timeMin = Math.floor(totalTimeSec / 60);
   const timeSec = Math.round(totalTimeSec % 60);
   const timeFormatted = timeMin > 0 ? `${timeMin}m ${timeSec}s` : `${timeSec}s`;
-  const emojiRecap = dState.results.map(r => r.isCorrect ? '🟩' : '🟥').join('');
 
   const prevBest = getChallengePersonalBest();
   if (totalScore > prevBest) {
@@ -6017,44 +6032,44 @@ function showChallengeResults() {
   updateHomeUI();
 
   const titleEl = document.getElementById('summaryTitle') || document.querySelector('#summaryPanel .summary-kicker');
-  if (titleEl) titleEl.textContent = `Man Up #${dState.challengeCode} Complete!`;
+  if (titleEl) titleEl.textContent = `Man Up · ${dState.challengeCode}`;
 
   const restartBtn = document.querySelector('#summaryPanel .summary-buttons button.outline-btn');
-  if (restartBtn) restartBtn.textContent = 'New Code (Same Settings)';
+  if (restartBtn) restartBtn.textContent = 'New Code';
 
-  document.getElementById('finalStreakDisplay').textContent = `Score: ${totalScore} / ${maxPts} pts`;
-  document.getElementById('finalPbDisplay').textContent = `${dState.challengeMeta} • ${correctCount}/${totalQ} correct • Time: ${timeFormatted}`;
+  document.getElementById('finalStreakDisplay').textContent = `${totalScore} / ${maxPts} pts`;
+  document.getElementById('finalPbDisplay').textContent = `${correctCount}/${totalQ} correct · ${timeFormatted} · ${dState.challengeMeta}`;
 
   const baseUrl = window.location.origin + window.location.pathname;
   const shareUrl = `${baseUrl}?c=${dState.challengeRawCode}`;
-  const shareText = `UBSWPC Mastermind Man Up #${dState.challengeCode}\n${dState.challengeMeta}\nScore: ${totalScore}/${maxPts} (${correctCount}/${totalQ}) • ${timeFormatted}\n${emojiRecap}\nBeat my score: ${shareUrl}`;
+  const recapLine = dState.results.map((r, i) => `Q${i + 1}: ${r.isCorrect ? `+${r.pts}` : '0'}`).join(' | ');
+  const shareText = `UBSWPC Mastermind Man Up #${dState.challengeCode}\n${dState.challengeMeta}\nScore: ${totalScore}/${maxPts} (${correctCount}/${totalQ}) • ${timeFormatted}\n${recapLine}\nBeat my score: ${shareUrl}`;
 
   const breakdownEl = document.getElementById('summaryBreakdown');
   if (breakdownEl) {
-    breakdownEl.style.display = 'block';
+    breakdownEl.style.display = 'flex';
     const rowsHtml = dState.results.map((r, i) => `
-      <div class="daily-breakdown-row">
-        <span class="breakdown-qnum">Q${i + 1}</span>
-        <span class="breakdown-qtext" title="${escHtml(r.prompt)}">${escHtml(r.prompt || `Question ${i + 1}`)}</span>
-        <span class="breakdown-qscore ${r.isCorrect ? 'correct' : 'incorrect'}">
-          ${r.isCorrect ? `🟩 +${r.pts}` : `🟥 0`}
-          <span class="breakdown-qtime">(${r.elapsed ? r.elapsed.toFixed(1) : '0.0'}s)</span>
-        </span>
+      <div class="challenge-breakdown-row">
+        <span class="challenge-qnum">Q${i + 1}</span>
+        <span class="challenge-qtext" title="${escHtml(r.prompt)}">${escHtml(r.prompt || `Question ${i + 1}`)}</span>
+        <span class="challenge-qscore ${r.isCorrect ? 'correct' : 'incorrect'}">${r.isCorrect ? `+${r.pts}` : '0'}</span>
+        <span class="challenge-qtime">${r.elapsed ? r.elapsed.toFixed(1) : '0.0'}s</span>
       </div>
     `).join('');
 
     breakdownEl.innerHTML = `
-      <div class="daily-results-card">
-        <div class="daily-breakdown-list">${rowsHtml}</div>
-        <div class="daily-share-box" id="dailyShareText">${escHtml(shareText).replace(/\n/g, '<br>')}</div>
-        <button class="primary-btn full-btn" onclick="copyDailyResults()" id="copyDailyBtn" style="margin-top: 10px;">Copy Result &amp; Code</button>
-      </div>
+      <div class="challenge-results-list">${rowsHtml}</div>
+      <div id="dailyShareText" style="display: none;"></div>
+      <button type="button" class="challenge-copy-btn" onclick="copyDailyResults()" id="copyDailyBtn">Copy Result &amp; Code</button>
     `;
+    const shareEl = document.getElementById('dailyShareText');
+    if (shareEl) shareEl.textContent = shareText;
   }
 
   if (summary) {
     summary.classList.remove('endless-summary');
-    summary.style.display = 'block';
+    summary.classList.add('challenge-summary');
+    summary.style.display = 'flex';
   }
   updateSettingsVisibility();
 }
