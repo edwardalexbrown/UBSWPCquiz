@@ -37,6 +37,10 @@ function guessAnswerPool(cat) {
 
 // One fixed shuffled order per category, walked one step per day, so nobody repeats until everyone has had a turn.
 function dailyGuessAnswer(dateStr, cat) {
+  if (cat === 'mens' && dateStr === '2026-12-12') {
+    const override = careersFor('mens').find(p => p.name === 'Harry McDevitt');
+    if (override) return override;
+  }
   const pool = [...guessAnswerPool(cat)].sort((a, b) => a.name.localeCompare(b.name));
   if (!pool.length) return null;
   const order = seededShuffle(pool, createSeededRNG(getDailySeed('guess-order-' + cat)));
