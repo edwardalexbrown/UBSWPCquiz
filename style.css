@@ -7807,3 +7807,60 @@ body.dark-mode #challengeModal .modal-footer button:hover {
     padding: 6px 4px !important;
   }
 }
+
+/* Eliminate mobile tap highlight flash & dark hover/active background boxes on touch devices */
+*,
+button,
+label,
+a,
+[onclick] {
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+@media (hover: none), (max-width: 600px) {
+  button:hover,
+  button:active,
+  button:focus,
+  .ghost-btn:hover,
+  .ghost-btn:active,
+  .outline-btn:hover,
+  .outline-btn:active,
+  .start-game-btn:hover,
+  .start-game-btn:active,
+  .settings-secondary-btn:hover,
+  .settings-secondary-btn:active,
+  .settings-toggle-btn:hover,
+  .settings-toggle-btn:active,
+  .night-mode-toggle-btn:hover,
+  .night-mode-toggle-btn:active,
+  .modal-close-btn:hover,
+  .modal-close-btn:active,
+  .order-move-btn:hover,
+  .order-move-btn:active,
+  .sort-choice:hover,
+  .sort-choice:active,
+  .lookup-back-btn:hover,
+  .lookup-back-btn:active,
+  .grid-scope-pill:hover,
+  .grid-scope-pill:active,
+  .home-config-option:hover .option-content,
+  .home-config-option:active .option-content,
+  .option-box:hover,
+  .option-box:active,
+  .group-box:hover,
+  .group-box:active,
+  .blitz-card:hover,
+  .blitz-card:active {
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+
+  .ghost-btn:hover,
+  .ghost-btn:active,
+  .order-move-btn:hover,
+  .order-move-btn:active {
+    color: inherit !important;
+  }
+}
