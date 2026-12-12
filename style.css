@@ -7864,3 +7864,76 @@ a,
     color: inherit !important;
   }
 }
+
+/* Vertically stacked Modes (Endless/Blitz/Man Up & Daily Quiz/Guess the Player/The Grid) on desktop & mobile */
+#homeModesRow .home-config-options,
+#homeDailyGamesRow .home-config-options {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+#homeModesRow .home-config-option,
+#homeDailyGamesRow .home-config-option {
+  width: auto !important;
+  flex: 0 0 auto !important;
+}
+
+#homeModesRow .option-content,
+#homeDailyGamesRow .option-content {
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 4px 12px !important;
+}
+
+#homeModesRow .option-name,
+#homeDailyGamesRow .option-name {
+  font-size: 1.14rem !important;
+}
+
+@media (min-width: 601px) {
+  .home-config-card {
+    gap: 18px !important;
+  }
+
+  .home-row-divider {
+    width: 320px !important;
+    max-width: 70% !important;
+    margin: 2px auto !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-title-group {
+    margin: 26px 0 0 0 !important;
+  }
+
+  .home-config-card {
+    gap: 12px !important;
+  }
+
+  #homeModesRow .home-config-options,
+  #homeDailyGamesRow .home-config-options {
+    gap: 6px !important;
+  }
+
+  #homeModesRow .option-content,
+  #homeDailyGamesRow .option-content {
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 4px 10px !important;
+  }
+
+  #homeModesRow .option-name,
+  #homeDailyGamesRow .option-name {
+    font-size: 0.98rem !important;
+  }
+
+  .home-row-divider {
+    width: 76% !important;
+    margin: 2px auto !important;
+  }
+}
