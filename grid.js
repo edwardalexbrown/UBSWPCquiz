@@ -127,7 +127,8 @@ function buildGeoGridProfiles(genderFilter) {
     const seasonKeys = Object.keys(SEASONS_DATA).sort();
     seasonKeys.forEach(sKey => {
       const sObj = SEASONS_DATA[sKey];
-      if (!sObj || sObj.nonBucs) return;
+      if (!sObj) return;
+      const isNonBucs = Boolean(sObj.nonBucs);
       const seasonLabel = sObj.season || sKey;
       (sObj.players || []).forEach(p => {
         if (genderFilter !== 'All' && p.gender !== genderFilter) return;
@@ -142,6 +143,8 @@ function buildGeoGridProfiles(genderFilter) {
             wins: 0,
             draws: 0,
             losses: 0,
+            eusaApps: 0,
+            eusaGoals: 0,
             seasons: new Set(),
             scoringSeasons: new Set(),
             debutSeason: null,
@@ -168,6 +171,11 @@ function buildGeoGridProfiles(genderFilter) {
         }
         const pApps = p.appearances || 0;
         const pGoals = p.goals || 0;
+        if (isNonBucs) {
+          rec.eusaApps += pApps;
+          rec.eusaGoals += pGoals;
+          return;
+        }
         const pWins = p.wins || 0;
         rec.apps += pApps;
         rec.goals += pGoals;
@@ -377,6 +385,11 @@ function buildGeoGridCategories(profiles, genderFilter) {
 
   // 25. Away-day scorer
   addCat('away_scorer', 'away', 'Away-Day Scorer', 'Scored in an away match', p => p.scoredAway);
+
+  // 25b. EUSA 2023
+  addCat('eusa_2023_app', 'eusa', 'Appeared at EUSA 2023', 'Played at EUSA 2023 (Miskolc)', p => p.eusaApps > 0);
+  addCat('eusa_2023_goal', 'eusa', 'Scored at EUSA 2023', 'Scored at EUSA 2023 (Miskolc)', p => p.eusaGoals > 0);
+  addCat('eusa_2023_3plus', 'eusa', '3+ Goals at EUSA 2023', 'Scored 3+ goals at EUSA 2023', p => p.eusaGoals >= 3);
 
   // 26 & extra #13, #14. Name initials & lengths (always enforced >= 3 answers per cell)
   const firstLetterCounts = new Map();
