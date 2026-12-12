@@ -318,7 +318,7 @@ for m in matches:
 # first such match so missing pre-2023 scoresheets don't inflate the count.
 by_player = defaultdict(list)
 for m in matches:
-    if m.get('nonBucs') or not m['scorersRecorded']:
+    if not m['scorersRecorded']:
         continue
     for p in m['players']:
         by_player[norm(p['name'])].append((m, p['goals']))
@@ -346,11 +346,12 @@ for t in milestones:
     milestones[t].sort(key=lambda r: (r['apps'], r['player']))
 peaks.sort(key=lambda r: (-r['goals'], r['name']))
 
-# ---------------------------------------------------------------- careers (guess-the-player game, BUCS-only)
+# ---------------------------------------------------------------- careers (guess-the-player game + overall career totals, incl. EUSA 2023)
+def season_sort_key(s):
+    return '22-23z' if s == 'EUSA 2023' else s
+
 careers = {}
 for m in matches:
-    if m.get('nonBucs'):
-        continue
     for p in m['players']:
         k = norm(p['name'])
         c = careers.setdefault(k, {'name': display(spellings[k]), 'gender': defaultdict(int), 'squads': defaultdict(int),
@@ -366,7 +367,7 @@ for m in matches:
             c['bestGame'] = max(c['bestGame'], p['goals'])
 career_list = []
 for k, c in careers.items():
-    seasons = sorted(c['seasons'])
+    seasons = sorted(c['seasons'], key=season_sort_key)
     career_list.append({
         'name': c['name'], 'gender': max(c['gender'], key=c['gender'].get),
         'squads': sorted(c['squads'], key=lambda s: ['Open 1', 'Open 2', 'Female 1', 'Female 2'].index(s)),
@@ -374,7 +375,7 @@ for k, c in careers.items():
         'squadApps': dict(c['squads']), 'debut': season_long(seasons[0]), 'lastSeason': season_long(seasons[-1]),
         'seasonCount': len(seasons), 'apps': c['apps'], 'goals': c['goals'], 'bestGame': c['bestGame'],
         'majors': c['majors'], 'captain': bool(captains_page.get(k)),
-        'captainSeasons': sorted(season_long(s) for s, _ in captains_page.get(k, set())),
+        'captainSeasons': sorted((season_long(s) for s, _ in captains_page.get(k, set())), key=season_sort_key),
     })
 career_list.sort(key=lambda r: (-r['apps'], r['name']))
 
