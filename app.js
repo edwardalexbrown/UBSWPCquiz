@@ -4603,7 +4603,7 @@ function showSummary() {
   if (restartBtn) restartBtn.textContent = 'Begin New Series';
 
   document.getElementById('finalStreakDisplay').textContent = `Final Streak: ${gameState.currentStreak}`;
-  document.getElementById('finalPbDisplay').textContent = `Personal Best (${gameState.gameMode === 'milestones' ? 'Milestones' : 'Endless'}): ${gameState.highScores[gameState.gameMode]}`;
+  document.getElementById('finalPbDisplay').textContent = `Personal Best (Endless): ${gameState.highScores[gameState.gameMode]}`;
   updateTopRecordUI();
   updateSettingsVisibility();
 }
