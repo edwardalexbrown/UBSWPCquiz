@@ -850,11 +850,20 @@
 
         <div class="modal-body stats-modal-body">
           <div class="challenge-tabs" id="challengeTabs" role="tablist">
-            <button type="button" class="challenge-tab active" data-tab="host" onclick="switchChallengeTab('host')" role="tab" aria-selected="true">Host</button>
-            <button type="button" class="challenge-tab" data-tab="join" onclick="switchChallengeTab('join')" role="tab" aria-selected="false">Join</button>
+            <button type="button" class="challenge-tab active" data-tab="join" onclick="switchChallengeTab('join')" role="tab" aria-selected="true">Join</button>
+            <button type="button" class="challenge-tab" data-tab="host" onclick="switchChallengeTab('host')" role="tab" aria-selected="false">Host</button>
           </div>
 
-          <div class="challenge-block" id="challengeHostPanel">
+          <div class="challenge-block" id="challengeJoinPanel">
+            <div class="challenge-block-title">Join with 6-Digit Code</div>
+            <div class="challenge-join-row">
+              <input type="text" id="challengeJoinInput" class="stats-search-input challenge-code-input" placeholder="e.g. 482-915" inputmode="numeric" maxlength="7" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();joinChallengeByCode();}">
+              <button type="button" class="outline-btn challenge-go-btn" onclick="joinChallengeByCode()">Play</button>
+            </div>
+            <div id="challengeJoinError" class="stats-meta-note challenge-error" style="display: none;"></div>
+          </div>
+
+          <div class="challenge-block" id="challengeHostPanel" style="display: none;">
             <div class="stats-controls-row challenge-select-row">
               <select id="chTeamSelect" class="stats-select" aria-label="Team" onchange="refreshGeneratedChallengeCode()">
                 <option value="0">All Squads</option>
@@ -908,15 +917,6 @@
             </div>
 
             <button type="button" class="outline-btn full-btn" onclick="startCreatedChallenge()">Start Man Up</button>
-          </div>
-
-          <div class="challenge-block" id="challengeJoinPanel" style="display: none;">
-            <div class="challenge-block-title">Join with 6-Digit Code</div>
-            <div class="challenge-join-row">
-              <input type="text" id="challengeJoinInput" class="stats-search-input challenge-code-input" placeholder="e.g. 482-915" inputmode="numeric" maxlength="7" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();joinChallengeByCode();}">
-              <button type="button" class="outline-btn challenge-go-btn" onclick="joinChallengeByCode()">Play</button>
-            </div>
-            <div id="challengeJoinError" class="stats-meta-note challenge-error" style="display: none;"></div>
           </div>
         </div>
 
@@ -1103,7 +1103,7 @@
 
   <script src="data.js?v=20261212d"></script>
   <script src="match_stats.js?v=20261212d"></script>
-  <script src="app.js?v=20261212l"></script>
+  <script src="app.js?v=20261212m"></script>
   <script src="guess.js?v=20261212b"></script>
   <script src="grid.js?v=20261212e"></script>
 </body>

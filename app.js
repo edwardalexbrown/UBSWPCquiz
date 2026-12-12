@@ -5979,7 +5979,7 @@ function openChallengeModal(prefillCode = null) {
   }
   rerollChallengeCode();
   modal.style.display = 'flex';
-  switchChallengeTab(prefillCode ? 'join' : 'host');
+  switchChallengeTab('join');
 }
 
 function closeChallengeModal() {
