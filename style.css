@@ -7983,3 +7983,55 @@ a,
     margin-bottom: 12dvh !important;
   }
 }
+
+/* Player Lookup & Leaderboards popups: no outer border, borderless Close, and remove unnecessary detail lines */
+#playerLookupModal .settings-modal,
+body.theme-maroon #playerLookupModal .settings-modal,
+body.dark-mode #playerLookupModal .settings-modal,
+#leaderboardModal .settings-modal,
+body.theme-maroon #leaderboardModal .settings-modal,
+body.dark-mode #leaderboardModal .settings-modal {
+  border: none !important;
+  outline: none !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38) !important;
+}
+
+#playerLookupModal .modal-footer,
+body.theme-maroon #playerLookupModal .modal-footer,
+body.dark-mode #playerLookupModal .modal-footer,
+#playerLookupModal .modal-body,
+body.theme-maroon #playerLookupModal .modal-body,
+body.dark-mode #playerLookupModal .modal-body,
+#leaderboardModal .modal-footer,
+body.theme-maroon #leaderboardModal .modal-footer,
+body.dark-mode #leaderboardModal .modal-footer,
+#leaderboardModal .modal-body,
+body.theme-maroon #leaderboardModal .modal-body,
+body.dark-mode #leaderboardModal .modal-body {
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+#playerLookupModal .modal-footer button,
+#playerLookupModal .modal-footer button:hover,
+body.theme-maroon #playerLookupModal .modal-footer button,
+body.theme-maroon #playerLookupModal .modal-footer button:hover,
+body.dark-mode #playerLookupModal .modal-footer button,
+body.dark-mode #playerLookupModal .modal-footer button:hover,
+#leaderboardModal .modal-footer button,
+#leaderboardModal .modal-footer button:hover,
+body.theme-maroon #leaderboardModal .modal-footer button,
+body.theme-maroon #leaderboardModal .modal-footer button:hover,
+body.dark-mode #leaderboardModal .modal-footer button,
+body.dark-mode #leaderboardModal .modal-footer button:hover {
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+}
+
+#playerLookupModal .lookup-rank-note,
+#leaderboardModal #lbMetaNote {
+  display: none !important;
+}
