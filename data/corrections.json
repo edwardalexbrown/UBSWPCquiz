@@ -45,6 +45,9 @@
     ],
     "25-26|2nd": [
       "Mikey Sydenham"
+    ],
+    "EUSA 2023|1st": [
+      "Ben Naish"
     ]
   },
   "notCaptains": [
@@ -2324,6 +2327,221 @@
         {
           "name": "Simon Halstead",
           "goals": 0
+        }
+      ]
+    }
+  ],
+  "extraSeasons": [
+    {
+      "season": "EUSA 2023",
+      "seasonKey": "EUSA 2023",
+      "nonBucs": true,
+      "teams": {
+        "1st": {
+          "name": "Bristol Men's 1",
+          "teamId": "eusa-2023-1st"
+        }
+      },
+      "matches": [
+        {
+          "team": "1st",
+          "fixtureId": "eusa-2023-m2",
+          "date": "2023-07-14",
+          "home": false,
+          "opponent": "University of Debrecen",
+          "competition": "EUSA Water Polo 2023 (Group A)",
+          "bs": 5,
+          "os": 25,
+          "source": "EUSA Water Polo Championship 2023 (Match #2)",
+          "players": [
+            { "name": "Andrei Delikatny", "goals": 4 },
+            { "name": "Matthew Cilliers", "goals": 1 },
+            { "name": "Simon Halstead", "goals": 0 },
+            { "name": "Edward Pauling", "goals": 0 },
+            { "name": "James Allan", "goals": 0 },
+            { "name": "Max Rowley Sanchez", "goals": 0 },
+            { "name": "Callum Fawkes", "goals": 0 },
+            { "name": "Charlie Shay", "goals": 0 },
+            { "name": "Botond Marosi", "goals": 0 },
+            { "name": "Harry Collins", "goals": 0 },
+            { "name": "Ben Naish", "goals": 0 },
+            { "name": "Sasha Lamb", "goals": 0 }
+          ]
+        },
+        {
+          "team": "1st",
+          "fixtureId": "eusa-2023-m5",
+          "date": "2023-07-14",
+          "home": false,
+          "opponent": "Corvinus University of Budapest",
+          "competition": "EUSA Water Polo 2023 (Group A)",
+          "bs": 5,
+          "os": 21,
+          "source": "EUSA Water Polo Championship 2023 (Match #5)",
+          "players": [
+            { "name": "Botond Marosi", "goals": 2 },
+            { "name": "James Allan", "goals": 1 },
+            { "name": "Andrei Delikatny", "goals": 1 },
+            { "name": "Ben Naish", "goals": 1 },
+            { "name": "Simon Halstead", "goals": 0 },
+            { "name": "Edward Pauling", "goals": 0 },
+            { "name": "Max Rowley Sanchez", "goals": 0 },
+            { "name": "Callum Fawkes", "goals": 0 },
+            { "name": "Charlie Shay", "goals": 0 },
+            { "name": "Matthew Cilliers", "goals": 0 },
+            { "name": "Harry Collins", "goals": 0 },
+            { "name": "Sasha Lamb", "goals": 0 }
+          ]
+        },
+        {
+          "team": "1st",
+          "fixtureId": "eusa-2023-m7",
+          "date": "2023-07-15",
+          "home": true,
+          "opponent": "Delft University of Technology",
+          "competition": "EUSA Water Polo 2023 (Group A)",
+          "bs": 8,
+          "os": 4,
+          "source": "EUSA Water Polo Championship 2023 (Match #7)",
+          "players": [
+            { "name": "James Allan", "goals": 2 },
+            { "name": "Matthew Cilliers", "goals": 2 },
+            { "name": "Andrei Delikatny", "goals": 2 },
+            { "name": "Botond Marosi", "goals": 1 },
+            { "name": "Ben Naish", "goals": 1 },
+            { "name": "Simon Halstead", "goals": 0 },
+            { "name": "Edward Pauling", "goals": 0 },
+            { "name": "Max Rowley Sanchez", "goals": 0 },
+            { "name": "Callum Fawkes", "goals": 0 },
+            { "name": "Charlie Shay", "goals": 0 },
+            { "name": "Harry Collins", "goals": 0 },
+            { "name": "Sasha Lamb", "goals": 0 }
+          ]
+        },
+        {
+          "team": "1st",
+          "fixtureId": "eusa-2023-m14",
+          "date": "2023-07-16",
+          "home": true,
+          "opponent": "Budapest Business School",
+          "competition": "EUSA Water Polo 2023 (Group A)",
+          "bs": 4,
+          "os": 23,
+          "source": "EUSA Water Polo Championship 2023 (Match #14)",
+          "players": [
+            { "name": "Botond Marosi", "goals": 2 },
+            { "name": "James Allan", "goals": 1 },
+            { "name": "Charlie Shay", "goals": 1 },
+            { "name": "Simon Halstead", "goals": 0 },
+            { "name": "Edward Pauling", "goals": 0 },
+            { "name": "Max Rowley Sanchez", "goals": 0 },
+            { "name": "Callum Fawkes", "goals": 0 },
+            { "name": "Matthew Cilliers", "goals": 0 },
+            { "name": "Harry Collins", "goals": 0 },
+            { "name": "Andrei Delikatny", "goals": 0 },
+            { "name": "Ben Naish", "goals": 0 },
+            { "name": "Sasha Lamb", "goals": 0 }
+          ]
+        },
+        {
+          "team": "1st",
+          "fixtureId": "eusa-2023-m19",
+          "date": "2023-07-17",
+          "home": false,
+          "opponent": "University of Oxford",
+          "competition": "EUSA Water Polo 2023 (Group A)",
+          "bs": 10,
+          "os": 8,
+          "source": "EUSA Water Polo Championship 2023 (Match #19)",
+          "players": [
+            { "name": "Max Rowley Sanchez", "goals": 3 },
+            { "name": "Ben Naish", "goals": 3 },
+            { "name": "James Allan", "goals": 1 },
+            { "name": "Callum Fawkes", "goals": 1 },
+            { "name": "Charlie Shay", "goals": 1 },
+            { "name": "Botond Marosi", "goals": 1 },
+            { "name": "Simon Halstead", "goals": 0 },
+            { "name": "Edward Pauling", "goals": 0 },
+            { "name": "Matthew Cilliers", "goals": 0 },
+            { "name": "Harry Collins", "goals": 0 },
+            { "name": "Andrei Delikatny", "goals": 0 },
+            { "name": "Sasha Lamb", "goals": 0 }
+          ]
+        },
+        {
+          "team": "1st",
+          "fixtureId": "eusa-2023-m20",
+          "date": "2023-07-17",
+          "home": true,
+          "opponent": "University of Pécs",
+          "competition": "EUSA Water Polo 2023 (Group A)",
+          "bs": 0,
+          "os": 6,
+          "source": "EUSA Water Polo Championship 2023 (Match #20)",
+          "players": [
+            { "name": "Simon Halstead", "goals": 0 },
+            { "name": "Edward Pauling", "goals": 0 },
+            { "name": "James Allan", "goals": 0 },
+            { "name": "Max Rowley Sanchez", "goals": 0 },
+            { "name": "Callum Fawkes", "goals": 0 },
+            { "name": "Charlie Shay", "goals": 0 },
+            { "name": "Matthew Cilliers", "goals": 0 },
+            { "name": "Botond Marosi", "goals": 0 },
+            { "name": "Harry Collins", "goals": 0 },
+            { "name": "Andrei Delikatny", "goals": 0 },
+            { "name": "Ben Naish", "goals": 0 },
+            { "name": "Sasha Lamb", "goals": 0 }
+          ]
+        },
+        {
+          "team": "1st",
+          "fixtureId": "eusa-2023-m22",
+          "date": "2023-07-18",
+          "home": true,
+          "opponent": "University of Oxford",
+          "competition": "EUSA Water Polo 2023 (Placement 5-7th)",
+          "bs": 11,
+          "os": 4,
+          "source": "EUSA Water Polo Championship 2023 (Match #22)",
+          "players": [
+            { "name": "Matthew Cilliers", "goals": 4 },
+            { "name": "Callum Fawkes", "goals": 2 },
+            { "name": "Ben Naish", "goals": 2 },
+            { "name": "James Allan", "goals": 1 },
+            { "name": "Andrei Delikatny", "goals": 1 },
+            { "name": "Sasha Lamb", "goals": 1 },
+            { "name": "Simon Halstead", "goals": 0 },
+            { "name": "Edward Pauling", "goals": 0 },
+            { "name": "Max Rowley Sanchez", "goals": 0 },
+            { "name": "Charlie Shay", "goals": 0 },
+            { "name": "Botond Marosi", "goals": 0 },
+            { "name": "Harry Collins", "goals": 0 }
+          ]
+        },
+        {
+          "team": "1st",
+          "fixtureId": "eusa-2023-m24",
+          "date": "2023-07-18",
+          "home": false,
+          "opponent": "Delft University of Technology",
+          "competition": "EUSA Water Polo 2023 (Placement 5-7th)",
+          "bs": 4,
+          "os": 6,
+          "source": "EUSA Water Polo Championship 2023 (Match #24)",
+          "players": [
+            { "name": "James Allan", "goals": 3 },
+            { "name": "Botond Marosi", "goals": 1 },
+            { "name": "Simon Halstead", "goals": 0 },
+            { "name": "Edward Pauling", "goals": 0 },
+            { "name": "Max Rowley Sanchez", "goals": 0 },
+            { "name": "Callum Fawkes", "goals": 0 },
+            { "name": "Charlie Shay", "goals": 0 },
+            { "name": "Matthew Cilliers", "goals": 0 },
+            { "name": "Harry Collins", "goals": 0 },
+            { "name": "Andrei Delikatny", "goals": 0 },
+            { "name": "Ben Naish", "goals": 0 },
+            { "name": "Sasha Lamb", "goals": 0 }
+          ]
         }
       ]
     }

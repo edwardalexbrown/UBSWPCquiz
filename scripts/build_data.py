@@ -33,11 +33,11 @@ ALIASES = corr.get('aliases', {})
 
 
 def season_long(s):             # '25-26' -> '2025/26'
-    return '20' + s[:2] + '/' + s[3:]
+    return '20' + s[:2] + '/' + s[3:] if re.match(r'^\d{2}-\d{2}$', s) else s
 
 
 def season_key(s):              # '25-26' -> '2025-26'
-    return '20' + s[:2] + '-' + s[3:]
+    return '20' + s[:2] + '-' + s[3:] if re.match(r'^\d{2}-\d{2}$', s) else s
 
 
 def norm(name):
@@ -143,7 +143,31 @@ for season, sv in raw['seasons'].items():
                 'home': bristol_home, 'opponent': opponent, 'bs': bs, 'os': os_,
                 'result': 'W' if bs > os_ else 'L' if bs < os_ else 'D',
                 'players': players, 'attributed': sum(p['goals'] for p in players), 'source': source,
+                'nonBucs': False,
             })
+
+for es in corr.get('extraSeasons', []):
+    es_season = es['season']
+    es_non_bucs = bool(es.get('nonBucs', True))
+    for label, tinfo in (es.get('teams') or {}).items():
+        tname = tinfo.get('name') or ('Bristol ' + label)
+        team_names[(es_season, label)] = tname
+    for em in es.get('matches') or []:
+        label = em['team']
+        tname = team_names[(es_season, label)]
+        players = [{'name': p['name'], 'goals': p.get('goals', 0), 'majors': p.get('majors', 0),
+                    'captain': False, 'potm': False} for p in (em.get('players') or [])]
+        for p in players:
+            spellings[norm(p['name'])][p['name']] += 1
+        bs, os_ = int(em['bs']), int(em['os'])
+        matches.append({
+            'season': es_season, 'label': label, 'squad': SQUAD[label], 'gender': GENDER[label], 'teamName': tname,
+            'fixtureId': em['fixtureId'], 'date': em['date'], 'competition': em.get('competition') or '',
+            'home': bool(em.get('home', True)), 'opponent': em['opponent'], 'bs': bs, 'os': os_,
+            'result': 'W' if bs > os_ else 'L' if bs < os_ else 'D',
+            'players': players, 'attributed': sum(p['goals'] for p in players), 'source': em.get('source', es_season),
+            'nonBucs': es_non_bucs,
+        })
 
 matches.sort(key=lambda m: (m['date'], m['label']))
 missing_corr = set(corr_sheets) - {(m['season'], m['label'], m['fixtureId']) for m in matches if m['source'] != 'BUCS Play'}
@@ -216,6 +240,54 @@ for season, sv in raw['seasons'].items():
                         'communitySlug': (sv.get('root') or '/').split('/')[1],
                         'goalsRecorded': any(t['scorersRecorded'] for t in teams), 'teams': teams, 'players': plist}
 
+for es in corr.get('extraSeasons', []):
+    es_season = es['season']
+    es_key = es.get('seasonKey') or season_key(es_season)
+    es_non_bucs = bool(es.get('nonBucs', True))
+    sm = [m for m in matches if m['season'] == es_season]
+    teams = []
+    for label, tinfo in (es.get('teams') or {}).items():
+        tm = [m for m in sm if m['label'] == label]
+        if not tm:
+            continue
+        rec = {'wins': sum(m['result'] == 'W' for m in tm), 'draws': sum(m['result'] == 'D' for m in tm),
+               'losses': sum(m['result'] == 'L' for m in tm), 'goalsFor': sum(m['bs'] for m in tm),
+               'goalsAgainst': sum(m['os'] for m in tm)}
+        teams.append({'name': team_names[(es_season, label)], 'teamId': tinfo.get('teamId', f'{es_key}-{label}'),
+                      'gender': GENDER[label], 'squad': SQUAD[label], 'record': rec,
+                      'scorersRecorded': recorded[(es_season, label)]})
+    players = {}
+    for m in sm:
+        for p in m['players']:
+            k = norm(p['name'])
+            if k not in players:
+                players[k] = {'name': display(spellings[k]), 'gender': m['gender'], 'teams': [],
+                              'appearances': 0, 'goals': 0, 'goalApps': 0, 'wins': 0, 'draws': 0, 'losses': 0,
+                              'majors': 0, 'squadGoals': {}, 'squadAppearances': {}, 'squadGoalApps': {}}
+            r = players[k]
+            if m['teamName'] not in r['teams']:
+                r['teams'].append(m['teamName'])
+            r['appearances'] += 1
+            r[{'W': 'wins', 'D': 'draws', 'L': 'losses'}[m['result']]] += 1
+            r['majors'] += p['majors']
+            for key in (m['teamName'], m['squad']):
+                r['squadAppearances'][key] = r['squadAppearances'].get(key, 0) + 1
+                r['squadGoals'].setdefault(key, 0)
+                r['squadGoalApps'].setdefault(key, 0)
+            if recorded[(es_season, m['label'])]:
+                r['goals'] += p['goals']
+                r['goalApps'] += 1
+                for key in (m['teamName'], m['squad']):
+                    r['squadGoals'][key] += p['goals']
+                    r['squadGoalApps'][key] += 1
+    plist = sorted(players.values(), key=lambda r: (-r['goals'], -r['appearances'], r['name']))
+    for r in plist:
+        r['goalsPerAppearance'] = round(r['goals'] / r['goalApps'], 3) if r['goalApps'] else 0
+        r['winRatio'] = round(r['wins'] / r['appearances'], 3) if r['appearances'] else 0
+    seasons_data[es_key] = {'season': es_season, 'communityId': None, 'communitySlug': es_key.lower().replace(' ', '-'),
+                            'nonBucs': es_non_bucs,
+                            'goalsRecorded': any(t['scorersRecorded'] for t in teams), 'teams': teams, 'players': plist}
+
 # ---------------------------------------------------------------- MATCH_STATS
 def roster_out(m):
     rows = sorted(({'name': display(spellings[norm(p['name'])]), 'goals': p['goals']} for p in m['players']),
@@ -239,13 +311,14 @@ for m in matches:
         'topScorer': scorers[0] if scorers else None,
         'runnerUp': scorers[1] if len(scorers) > 1 else None,
         'source': m['source'],
+        'nonBucs': m.get('nonBucs', False),
     })
 
 # Milestones and peaks only use matches whose scorers were recorded, counting appearances from the
 # first such match so missing pre-2023 scoresheets don't inflate the count.
 by_player = defaultdict(list)
 for m in matches:
-    if not m['scorersRecorded']:
+    if m.get('nonBucs') or not m['scorersRecorded']:
         continue
     for p in m['players']:
         by_player[norm(p['name'])].append((m, p['goals']))
@@ -273,9 +346,11 @@ for t in milestones:
     milestones[t].sort(key=lambda r: (r['apps'], r['player']))
 peaks.sort(key=lambda r: (-r['goals'], r['name']))
 
-# ---------------------------------------------------------------- careers (guess-the-player game)
+# ---------------------------------------------------------------- careers (guess-the-player game, BUCS-only)
 careers = {}
 for m in matches:
+    if m.get('nonBucs'):
+        continue
     for p in m['players']:
         k = norm(p['name'])
         c = careers.setdefault(k, {'name': display(spellings[k]), 'gender': defaultdict(int), 'squads': defaultdict(int),
@@ -306,7 +381,7 @@ career_list.sort(key=lambda r: (-r['apps'], r['name']))
 # ---------------------------------------------------------------- coverage notes for the Data panel
 gaps = []
 for m in matches:
-    if m['season'] < '23-24':
+    if m.get('nonBucs') or m['season'] < '23-24':
         continue
     why = None
     if not m['players']:

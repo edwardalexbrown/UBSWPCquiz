@@ -127,6 +127,7 @@ function buildGeoGridProfiles(genderFilter) {
     const seasonKeys = Object.keys(SEASONS_DATA).sort();
     seasonKeys.forEach(sKey => {
       const sObj = SEASONS_DATA[sKey];
+      if (!sObj || sObj.nonBucs) return;
       const seasonLabel = sObj.season || sKey;
       (sObj.players || []).forEach(p => {
         if (genderFilter !== 'All' && p.gender !== genderFilter) return;
@@ -195,6 +196,7 @@ function buildGeoGridProfiles(genderFilter) {
 
   if (typeof MATCH_STATS !== 'undefined' && Array.isArray(MATCH_STATS.matches)) {
     MATCH_STATS.matches.forEach(m => {
+      if (m.nonBucs) return;
       const oppShort = normalizeGridOpp(m.opponent);
       const oppLower = oppShort.toLowerCase();
       const isWelsh = WELSH_OPPONENTS.some(w => oppLower === w || oppLower.startsWith(w));

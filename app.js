@@ -984,11 +984,24 @@ const SQUAD_LABEL = {
   'Open 1': 'Open 1s', 'Open 2': 'Open 2s', 'Female 1': "Women's 1s", 'Female 2': "Women's 2s",
   "Women's 1": "Women's 1s", "Women's 2": "Women's 2s"
 };
-// Newest first, e.g. ['2026/27', '2025/26', ...], straight from the data so new seasons appear automatically.
+function isNonBucsSeason(seasonName) {
+  const k = seasonKeyMap[seasonName] || seasonName;
+  return Boolean(typeof SEASONS_DATA !== 'undefined' && SEASONS_DATA[k] && SEASONS_DATA[k].nonBucs);
+}
+function sortSeasonsNewestFirst(seasons) {
+  return [...seasons].sort((a, b) => {
+    const na = isNonBucsSeason(a) ? 1 : 0;
+    const nb = isNonBucsSeason(b) ? 1 : 0;
+    if (na !== nb) return na - nb;
+    return b.localeCompare(a);
+  });
+}
+// Newest first, e.g. ['2026/27', '2025/26', ...], with non-BUCS seasons (e.g. EUSA 2023) at the end.
 const ALL_SEASONS = (typeof SEASONS_DATA !== 'undefined')
-  ? Object.keys(SEASONS_DATA).sort().reverse().map(k => SEASONS_DATA[k].season) : [];
+  ? sortSeasonsNewestFirst(Object.keys(SEASONS_DATA).map(k => SEASONS_DATA[k].season)) : [];
 // Seasons where BUCS Play has scorers for at least one Bristol team (goal questions only use these).
-const GOAL_SEASONS = ALL_SEASONS.filter(s => SEASONS_DATA[s.replace('/', '-')].goalsRecorded);
+const GOAL_SEASONS = ALL_SEASONS.filter(s => SEASONS_DATA[seasonKeyMap[s]] && SEASONS_DATA[seasonKeyMap[s]].goalsRecorded);
+const BUCS_GOAL_SEASONS = GOAL_SEASONS.filter(s => !isNonBucsSeason(s));
 
 function squadShort(teamOrSquad) {
   const std = standardizeSquad(teamOrSquad);
@@ -1000,10 +1013,13 @@ function seasonFromShort(s) {          // '25-26' -> '2025/26'
 }
 
 function seasonRangeLabel(seasons) {
-  const s = [...seasons].sort();
-  if (s.length === 0) return 'no seasons selected';
-  if (s.length === 1) return `${s[0]} only`;
-  return `${s[0]} to ${s[s.length - 1]}`;
+  const bucs = seasons.filter(s => !isNonBucsSeason(s)).sort();
+  const extra = seasons.filter(s => isNonBucsSeason(s)).sort();
+  if (bucs.length === 0 && extra.length === 0) return 'no seasons selected';
+  const bucsLabel = bucs.length === 0 ? '' : (bucs.length === 1 ? `${bucs[0]} only` : `${bucs[0]} to ${bucs[bucs.length - 1]}`);
+  if (extra.length === 0) return bucsLabel;
+  if (bucs.length === 0) return extra.length === 1 ? `${extra[0]} only` : extra.join(' & ');
+  return `${bucsLabel} + ${extra.join(', ')}`;
 }
 
 function activeGoalSeasons() {
@@ -1038,7 +1054,10 @@ function levelSeasons(list) {
 // Context line for player questions: which teams and which seasons the numbers cover.
 function scopeText(gender, goals) {
   const seasons = goals ? goalSeasonsFor(gender) : gameState.activeSeasons;
-  return `${squadsLabel(gender)} · BUCS matches ${seasonRangeLabel(seasons)}`;
+  const hasBucs = seasons.some(s => !isNonBucsSeason(s));
+  const hasExtra = seasons.some(s => isNonBucsSeason(s));
+  const prefix = hasBucs && !hasExtra ? 'BUCS matches' : (hasExtra && !hasBucs ? 'matches' : 'BUCS & EUSA matches');
+  return `${squadsLabel(gender)} · ${prefix} ${seasonRangeLabel(seasons)}`;
 }
 
 function oppShort(opponent) {
@@ -1065,7 +1084,7 @@ function activeMatches(requireScorers) {
 // Recent seasons are easier to remember: easy questions stick to the last two seasons in play,
 // medium to the last three, hard to everything.
 function recentSeasonsForLevel() {
-  const sorted = [...gameState.activeSeasons].sort().reverse();
+  const sorted = sortSeasonsNewestFirst(gameState.activeSeasons);
   const lvl = getLevel();
   return lvl === 'easy' ? sorted.slice(0, 2) : (lvl === 'medium' ? sorted.slice(0, 3) : sorted);
 }
@@ -1293,9 +1312,7 @@ function buildDataset(selectedSeasons, selectedTeams) {
       .map(t => (canonicalSquads.includes(t) ? t : (SQUAD_DATA_KEY[standardizeSquad(t)] || t)))
       .filter(t => canonicalSquads.includes(t))
   );
-  const shortSeasonSet = new Set(
-    (selectedSeasons || []).map(s => (seasonKeyMap[s] || String(s).replace('/', '-')).slice(2))
-  );
+  const selectedSeasonSet = new Set(selectedSeasons || []);
 
   // Build exact per-squad W-D-L per player (and per season) from MATCH_STATS.matches
   const wdlTotalMap = new Map();
@@ -1303,10 +1320,10 @@ function buildDataset(selectedSeasons, selectedTeams) {
   const hasMatchStats = typeof MATCH_STATS !== 'undefined' && Array.isArray(MATCH_STATS.matches);
   if (hasMatchStats) {
     MATCH_STATS.matches.forEach(m => {
-      if (!shortSeasonSet.has(m.season)) return;
+      const fullSeason = seasonFromShort(m.season);
+      if (!selectedSeasonSet.has(fullSeason)) return;
       if (!selectedSquadSet.has(m.squad)) return;
       if (!Array.isArray(m.roster)) return;
-      const fullSeason = seasonFromShort(m.season);
       m.roster.forEach(rp => {
         if (!rp || !rp.name) return;
         const pKey = rp.name.toLowerCase();
@@ -1503,7 +1520,7 @@ function generateSquadSeasonTopScorerQuestion(rng, isDaily = false, category = '
     if (category === 'mens') allSquadKeys = ['Open 1', 'Open 2'];
     else if (category === 'womens') allSquadKeys = ['Female 1', 'Female 2'];
   }
-  const allSeasons = GOAL_SEASONS;
+  const allSeasons = isDaily ? BUCS_GOAL_SEASONS : GOAL_SEASONS;
   const candidateSquadKeys = isDaily ? allSquadKeys : gameState.activeTeams.filter(t => squadDisplayMap[t]);
   const candidateSeasons = levelSeasons(isDaily ? allSeasons : activeGoalSeasons());
   if (candidateSquadKeys.length === 0 || candidateSeasons.length === 0) return null;
@@ -1646,7 +1663,7 @@ function generateSquadSeasonHighestGpgQuestion(rng, isDaily = false, category = 
     if (category === 'mens') allSquadKeys = ['Open 1', 'Open 2'];
     else if (category === 'womens') allSquadKeys = ['Female 1', 'Female 2'];
   }
-  const allSeasons = GOAL_SEASONS;
+  const allSeasons = isDaily ? BUCS_GOAL_SEASONS : GOAL_SEASONS;
   const candidateSquadKeys = isDaily ? allSquadKeys : gameState.activeTeams.filter(t => squadDisplayMap[t]);
   const candidateSeasons = levelSeasons(isDaily ? allSeasons : activeGoalSeasons());
   if (candidateSquadKeys.length === 0 || candidateSeasons.length === 0) return null;
@@ -2740,6 +2757,7 @@ function generateScoreBuilderQuestion(rng, isDaily = false, category = 'mixed') 
   if (typeof MATCH_STATS !== 'undefined' && MATCH_STATS.matches && MATCH_STATS.matches.length > 0) {
     let sourceMatches = MATCH_STATS.matches;
     if (isDaily) {
+      sourceMatches = sourceMatches.filter(m => !m.nonBucs);
       if (category === 'mens') {
         sourceMatches = sourceMatches.filter(m => (m.bristolTeam.toLowerCase().includes('open') || m.bristolTeam.toLowerCase().includes("men's")) && !m.bristolTeam.toLowerCase().includes("women"));
       } else if (category === 'womens') {
@@ -2816,9 +2834,8 @@ function generateMissingStarterQuestion(rng, isDaily = false, category = 'mixed'
   if (!rng) rng = Math.random;
   if (typeof MATCH_STATS === 'undefined' || !MATCH_STATS.matches || MATCH_STATS.matches.length === 0) return null;
 
-  const seasonMap = { '21-22': '2021/22', '22-23': '2022/23', '23-24': '2023/24', '24-25': '2024/25', '25-26': '2025/26', '26-27': '2026/27' };
-
   let candidateMatches = MATCH_STATS.matches.filter(m => {
+    if (isDaily && m.nonBucs) return false;
     if (!m.roster || !Array.isArray(m.roster) || !m.scorersRecorded) return false;
     // Must have at least 2 goalscorers with >= 1 goal
     const scorers = m.roster.filter(p => p && p.goals >= 1);
@@ -2835,7 +2852,7 @@ function generateMissingStarterQuestion(rng, isDaily = false, category = 'mixed'
     }
     if (gameState.activeSeasons && gameState.activeSeasons.length > 0) {
       candidateMatches = candidateMatches.filter(m => {
-        const fullSeason = seasonMap[m.season] || m.season;
+        const fullSeason = seasonFromShort(m.season);
         return gameState.activeSeasons.includes(fullSeason);
       });
     }
@@ -3138,7 +3155,7 @@ function generateOverUnderSeasonGoalsQuestion(players, rng, isDaily = false, cat
   if (!rng) rng = Math.random;
   if (!players || players.length === 0) return null;
 
-  const allSeasons = GOAL_SEASONS;
+  const allSeasons = isDaily ? BUCS_GOAL_SEASONS : GOAL_SEASONS;
   const candidateSeasons = levelSeasons(isDaily ? allSeasons : activeGoalSeasons());
   if (candidateSeasons.length === 0) return null;
 
@@ -3221,7 +3238,7 @@ function generateOverUnderGameGoalsQuestion(rng, isDaily = false, category = 'mi
   if (!rng) rng = Math.random;
   if (typeof MATCH_STATS === 'undefined' || !MATCH_STATS.matches || MATCH_STATS.matches.length === 0) return null;
 
-  let candidateMatches = MATCH_STATS.matches.filter(m => m.scorersRecorded);
+  let candidateMatches = MATCH_STATS.matches.filter(m => m.scorersRecorded && (!isDaily || !m.nonBucs));
   if (isDaily && category === 'womens') {
     candidateMatches = candidateMatches.filter(m => m.gender === 'Female');
   }
@@ -3231,10 +3248,9 @@ function generateOverUnderGameGoalsQuestion(rng, isDaily = false, category = 'mi
     if (gameState.activeTeams && gameState.activeTeams.length > 0) {
       candidateMatches = candidateMatches.filter(m => squadMatchesActive(m.bristolTeam));
     }
-    const seasonMap = { '21-22': '2021/22', '22-23': '2022/23', '23-24': '2023/24', '24-25': '2024/25', '25-26': '2025/26', '26-27': '2026/27' };
     if (gameState.activeSeasons && gameState.activeSeasons.length > 0) {
       candidateMatches = candidateMatches.filter(m => {
-        const fullSeason = seasonMap[m.season] || m.season;
+        const fullSeason = seasonFromShort(m.season);
         return gameState.activeSeasons.includes(fullSeason);
       });
     }
@@ -5070,7 +5086,7 @@ function computeDirectoryStats(seasonScope = 'all', teamScope = 'all') {
   const targetSeasonKeys = Array.isArray(seasonScope)
     ? [...new Set(seasonScope.map(s => String(s).replace('/', '-')).filter(k => SEASONS_DATA[k]))]
     : (seasonScope === 'all'
-      ? Object.keys(SEASONS_DATA)
+      ? Object.keys(SEASONS_DATA).filter(k => !(SEASONS_DATA[k] && SEASONS_DATA[k].nonBucs))
       : [String(seasonScope).replace('/', '-')].filter(k => SEASONS_DATA[k]));
   if (targetSeasonKeys.length === 0) return [];
 
