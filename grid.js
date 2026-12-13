@@ -355,7 +355,7 @@ function buildGeoGridCategories(profiles, genderFilter) {
   profiles.slice(0, 8).forEach(star => {
     if (star.apps >= 15) {
       addCat(`tm_${star.name}`, 'teammate', `Played w/ ${star.name}`, `Teammate of ${star.name}`, p => p.teammates.has(star.name));
-      addCat(`no_tm_${star.name}`, 'teammate', `Never Played w/ ${star.name}`, `Never played a match with ${star.name}`, p => !p.teammates.has(star.name));
+      addCat(`no_tm_${star.name}`, 'teammate', `Never Played w/ ${star.name}`, `Never played a match with ${star.name}`, p => p.name !== star.name && !p.teammates.has(star.name));
     }
   });
 

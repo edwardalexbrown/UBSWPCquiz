@@ -7815,7 +7815,19 @@ body.dark-mode #settingsModal .modal-footer button:hover,
 body.theme-maroon #challengeModal .modal-footer button,
 body.theme-maroon #challengeModal .modal-footer button:hover,
 body.dark-mode #challengeModal .modal-footer button,
-body.dark-mode #challengeModal .modal-footer button:hover {
+body.dark-mode #challengeModal .modal-footer button:hover,
+#gridAnswersOverlay .modal-footer button,
+#gridAnswersOverlay .modal-footer button:hover,
+body.theme-maroon #gridAnswersOverlay .modal-footer button,
+body.theme-maroon #gridAnswersOverlay .modal-footer button:hover,
+body.dark-mode #gridAnswersOverlay .modal-footer button,
+body.dark-mode #gridAnswersOverlay .modal-footer button:hover,
+#gridSearchOverlay .modal-footer button,
+#gridSearchOverlay .modal-footer button:hover,
+body.theme-maroon #gridSearchOverlay .modal-footer button,
+body.theme-maroon #gridSearchOverlay .modal-footer button:hover,
+body.dark-mode #gridSearchOverlay .modal-footer button,
+body.dark-mode #gridSearchOverlay .modal-footer button:hover {
   border: none !important;
   outline: none !important;
   background: transparent !important;
