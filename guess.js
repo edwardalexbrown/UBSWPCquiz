@@ -239,7 +239,7 @@ function guessShareText() {
   const careers = new Map(careersFor(st.category).map(p => [p.name, p]));
   const emoji = { hit: '🟩', near: '🟨', miss: '⬛' };
   const lines = st.guesses.map(n => GUESS_COLUMNS.map(c => emoji[compareClue(c.key, careers.get(n), st.answer).state]).join(''));
-  return `UBSWPC Guess the Player ${formatFixtureDate(st.dateStr)} (${guessCategoryLabel(st.category)}) ${st.won ? st.guesses.length : 'X'}/${GUESS_MAX}\n${lines.join('\n')}`;
+  return `UBSWPC Guess the Player ${formatFixtureDate(st.dateStr)} (${guessCategoryLabel(st.category)}) ${st.won ? st.guesses.length : 'X'}/${GUESS_MAX}\n${lines.join('\n')}\nPlay: ${GAME_URL}`;
 }
 
 function copyGuessResult() {

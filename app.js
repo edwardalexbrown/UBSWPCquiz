@@ -19,6 +19,9 @@ function safeStorageSet(key, value) {
   }
 }
 
+// Link added to the end of copied daily results so friends can tap it to play.
+const GAME_URL = 'https://edwardalexbrown.github.io/UBSWPCquiz/';
+
 function copyTextToClipboard(text, onSuccess, onFail) {
   const fallbackCopy = () => {
     try {
@@ -5082,7 +5085,7 @@ function showDailyResults() {
   if (breakdownEl) {
     breakdownEl.style.display = 'flex';
     const recapLine = dState.results.map((r, i) => `Q${i + 1}: ${r.isCorrect ? `+${r.pts}` : '0'}`).join(' | ');
-    const shareText = `UBSWPC Mastermind Daily (${catLabel}) — ${dStr}\nScore: ${totalScore}/${maxPts} (${correctCount}/${totalQ}) (${attemptTag}) • ${timeFormatted}\n${recapLine}`;
+    const shareText = `UBSWPC Mastermind Daily (${catLabel}) — ${dStr}\nScore: ${totalScore}/${maxPts} (${correctCount}/${totalQ}) (${attemptTag}) • ${timeFormatted}\n${recapLine}\nPlay: ${GAME_URL}`;
 
     const rowsHtml = dState.results.map((r, i) => `
       <div class="challenge-breakdown-row">
